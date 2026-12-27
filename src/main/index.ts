@@ -624,8 +624,6 @@ async function runCoachingPipeline(): Promise<void> {
   isAnalyzing = true;
   const startedAt = Date.now();
 
-  sendToRenderer('overlay:stop-speech');
-
   // 메인 HUD가 숨겨져 있어도 오버레이 텍스트 모드라면 게임 포커스를 방해하지 않고 자막만 띄울 수 있게 유지
   if (
     cfg.outputMode !== 'overlay_text' &&

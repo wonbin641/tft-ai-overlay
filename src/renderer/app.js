@@ -163,7 +163,11 @@
   function showStatusBanner(phase, message, detail) {
     if (phase === 'idle') {
       el.statusBanner.classList.add('hidden');
-      setStatusDot('idle', `대기 중 (${state?.config?.hotkeyCapture || 'F10'})`);
+      if (isSpeakingNow) {
+        setStatusDot('speaking', '훈수 음성 재생 중');
+      } else {
+        setStatusDot('idle', `대기 중 (${state?.config?.hotkeyCapture || 'F10'})`);
+      }
       return;
     }
 
@@ -194,7 +198,16 @@
     }
   }
 
+  let isSpeakingNow = false;
+  /** @type {string | null} */
+  let queuedSpeechText = null;
+  /** @type {SpeechSynthesisUtterance | null} */
+  let activeUtterance = null;
+
   function stopAllAudio() {
+    queuedSpeechText = null;
+    isSpeakingNow = false;
+    activeUtterance = null;
     if ('speechSynthesis' in window) {
       try {
         window.speechSynthesis.cancel();
@@ -213,21 +226,62 @@
     return koVoices.find((v) => /sunhi|injoon|heami|google/i.test(v.name)) || koVoices[0];
   }
 
-  function speakWithSystemTts(text) {
+  /**
+   * Windows 한국어 TTS 낭독
+   * - interrupt=false(자동 훈수 도착): 현재 재생 중인 음성을 절대 끊지 않고, 끝난 직후 이어서 재생
+   * - interrupt=true(다시 듣기/미리듣기/기록 클릭): 즉시 현재 음성을 바꾸어 재생
+   */
+  function speakWithSystemTts(text, options = {}) {
     if (!('speechSynthesis' in window) || !text) {
-      setSpeakingUI(false);
+      if (!isSpeakingNow) setSpeakingUI(false);
       return;
     }
-    stopAllAudio();
+
+    const interrupt = options.interrupt !== false;
+    const currentlySpeaking =
+      isSpeakingNow || window.speechSynthesis.speaking || window.speechSynthesis.pending;
+
+    if (!interrupt && currentlySpeaking) {
+      // 재생 중인 음성은 유지하고, 가장 최신 훈수만 끝나자마자 이어서 읽도록 대기열에 보관
+      queuedSpeechText = text;
+      return;
+    }
+
+    if (interrupt) {
+      stopAllAudio();
+    }
+
     const utterance = new SpeechSynthesisUtterance(text);
     utterance.lang = 'ko-KR';
     utterance.volume = state?.config?.ttsVolume ?? 0.9;
     utterance.rate = state?.config?.ttsSpeed ?? 1.1;
     const voice = pickKoreanSystemVoice();
     if (voice) utterance.voice = voice;
-    utterance.onstart = () => setSpeakingUI(true);
-    utterance.onend = () => setSpeakingUI(false);
-    utterance.onerror = () => setSpeakingUI(false);
+
+    activeUtterance = utterance;
+    isSpeakingNow = true;
+
+    const handleDone = () => {
+      if (activeUtterance !== utterance) return;
+      activeUtterance = null;
+      isSpeakingNow = false;
+      if (queuedSpeechText) {
+        const nextText = queuedSpeechText;
+        queuedSpeechText = null;
+        speakWithSystemTts(nextText, { interrupt: false });
+      } else {
+        setSpeakingUI(false);
+      }
+    };
+
+    utterance.onstart = () => {
+      if (activeUtterance !== utterance) return;
+      isSpeakingNow = true;
+      setSpeakingUI(true);
+    };
+    utterance.onend = handleDone;
+    utterance.onerror = handleDone;
+
     setSpeakingUI(true);
     window.speechSynthesis.speak(utterance);
   }
@@ -941,7 +995,8 @@
     showStatusBanner('idle', '');
     renderAdviceEntry(entry);
     if (entry.audio?.engine === 'system' && entry.outputModeUsed !== 'overlay_text') {
-      speakWithSystemTts(entry.advice.spokenScript);
+      // 이전 훈수 음성이 아직 재생 중이면 끊지 않고 끝난 직후 이어서 낭독
+      speakWithSystemTts(entry.advice.spokenScript, { interrupt: false });
     }
   });
 

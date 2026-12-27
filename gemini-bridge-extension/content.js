@@ -428,30 +428,38 @@
       return;
     }
 
-    // 기존 내용 정리
-    try {
-      const sel = window.getSelection();
-      if (sel) {
-        const range = document.createRange();
-        range.selectNodeContents(composer);
-        sel.removeAllRanges();
-        sel.addRange(range);
-        document.execCommand('delete', false);
+    // 1) 기존 내용 확실히 비우기 (백그라운드 탭에서 execCommand('delete')가 실패해도 DOM을 직접 비움)
+    if ((composer.innerText || '').trim()) {
+      try {
+        const sel = window.getSelection();
+        if (sel) {
+          const range = document.createRange();
+          range.selectNodeContents(composer);
+          sel.removeAllRanges();
+          sel.addRange(range);
+          document.execCommand('delete', false);
+        }
+      } catch {
+        // ignore
       }
-    } catch {
-      composer.textContent = '';
+      if ((composer.innerText || '').trim()) {
+        composer.innerHTML = '';
+      }
     }
 
-    // 포커스가 있는 경우 execCommand('insertText') 우선 시도
-    let inserted = false;
-    try {
-      inserted = document.execCommand('insertText', false, promptText);
-    } catch {
-      inserted = false;
+    // 2) 브라우저 창이 실제 포커스된 경우에만 execCommand('insertText') 시도
+    if (document.hasFocus()) {
+      try {
+        document.execCommand('insertText', false, promptText);
+      } catch {
+        // ignore
+      }
     }
 
-    // 백그라운드 창이라 execCommand가 실패하면 Quill/Angular DOM에 직접 <p> 라인 주입 + InputEvent 발행
-    if (!inserted || !(composer.innerText || '').trim()) {
+    // 3) 실제 DOM 텍스트가 비어 있을 때만 직접 <p> 주입 (execCommand 반환값만 보고 중복 삽입하는 버그 차단)
+    //    주의: InputEvent(inputType:'insertText', data:promptText)를 쓰면 Quill/Angular가 data를 한 번 더 삽입하므로
+    //    반드시 순수 Event('input')만 발행한다!
+    if (!(composer.innerText || '').trim()) {
       composer.classList.remove('ql-blank');
       composer.innerHTML = '';
       const lines = promptText.split('\n');
@@ -464,14 +472,17 @@
         }
         composer.appendChild(p);
       }
-      composer.dispatchEvent(
-        new InputEvent('input', {
-          bubbles: true,
-          cancelable: true,
-          inputType: 'insertText',
-          data: promptText,
-        })
-      );
+      composer.dispatchEvent(new Event('input', { bubbles: true }));
+      composer.dispatchEvent(new Event('change', { bubbles: true }));
+    }
+
+    // 4) Quill 모델 전환(Helium→Neon 등) 직후 텍스트가 2배로 중복 반영되었는지 최종 안전 검사
+    const currentLen = (composer.innerText || '').trim().length;
+    const expectedLen = promptText.trim().length;
+    if (expectedLen > 20 && currentLen > expectedLen * 1.65) {
+      composer.innerHTML = '';
+      composer.textContent = promptText;
+      composer.dispatchEvent(new Event('input', { bubbles: true }));
       composer.dispatchEvent(new Event('change', { bubbles: true }));
     }
   }
@@ -644,6 +655,7 @@
   }
 
   let runningJobId = null;
+  const startedJobIds = new Set();
 
   async function handleUploadAndAsk(job) {
     const startedAt = Date.now();
@@ -699,10 +711,12 @@
       );
       insertPromptText(composer, job.promptText);
 
-      // Send 버튼 활성화 대기 후 클릭 (최대 8초, wall-clock 제한)
+      // Send 버튼 활성화 대기 후 1회 클릭 (최대 8초, wall-clock 제한)
       const sendBtn = await waitUntil(() => findSendButton(inputArea), 8000, 150, inputArea);
+      let clickedSendBtn = false;
       if (sendBtn) {
         sendBtn.click();
+        clickedSendBtn = true;
       } else {
         composer.focus();
         composer.dispatchEvent(
@@ -717,18 +731,21 @@
         );
       }
 
-      // 실제 전송 시작 확인 (최대 4초) — 실패 시 1회 재전송
+      // 실제 전송 시작 확인 (Neon 등 추론 모델 전환 직후 지연을 고려해 최대 6초 대기)
+      // 첨부 미리보기가 사라졌거나 입력창이 비었거나 user-query가 늘었거나 생성 시작되면 전송 완료로 판단
       const checkSubmitted = () =>
         isGeminiGenerating() ||
         countUserQueries() > prevUserQueries ||
-        !(composer.innerText || '').trim();
+        !(composer.innerText || '').trim() ||
+        countAttachmentPreviews(inputArea, file.name) === 0;
 
-      let submitted = await waitUntil(checkSubmitted, 4000, 200, document.body);
-      if (!submitted) {
+      let submitted = await waitUntil(checkSubmitted, 6000, 200, document.body);
+      // 모든 신호가 전혀 변하지 않고 텍스트·첨부·활성 전송 버튼이 그대로 남아 있을 때만 1회 안전 재시도
+      if (!submitted && (composer.innerText || '').trim()) {
         const retryBtn = findSendButton(inputArea);
         if (retryBtn) {
           retryBtn.click();
-        } else {
+        } else if (!clickedSendBtn) {
           composer.focus();
           composer.dispatchEvent(
             new KeyboardEvent('keydown', {
@@ -741,7 +758,7 @@
             })
           );
         }
-        submitted = await waitUntil(checkSubmitted, 3500, 200, document.body);
+        submitted = await waitUntil(checkSubmitted, 4000, 200, document.body);
       }
 
       reportProgress(job.jobId, 'waiting_reply', '전송 완료 · Gemini 응답 대기 중...');
@@ -771,9 +788,17 @@
       return false;
     }
 
-    // v1.2.2 비동기 즉시 ACK 방식 (sendMessage 채널 타임아웃 원천 차단)
+    // v1.2.2+ 비동기 즉시 ACK 방식 (동일 jobId 중복 실행 방지)
     if (msg.type === 'TFT_START_JOB' && msg.job) {
       sendResponse({ accepted: true });
+      if (startedJobIds.has(msg.job.jobId)) {
+        return false;
+      }
+      startedJobIds.add(msg.job.jobId);
+      if (startedJobIds.size > 40) {
+        const first = startedJobIds.values().next().value;
+        startedJobIds.delete(first);
+      }
       void handleUploadAndAsk(msg.job).then((res) => {
         reportFinalResult(msg.job.jobId, res);
       });

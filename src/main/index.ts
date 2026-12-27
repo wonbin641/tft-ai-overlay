@@ -1,0 +1,973 @@
+import * as path from 'node:path';
+import * as crypto from 'node:crypto';
+import {
+  app,
+  BrowserWindow,
+  globalShortcut,
+  ipcMain,
+  Menu,
+  screen,
+  Tray,
+} from 'electron';
+import {
+  AppConfig,
+  CoachingEntry,
+  HotkeyActionKey,
+  HotkeyUpdateResult,
+  LatestMetaSnapshot,
+  OutputMode,
+  OverlayStateSnapshot,
+  OverlayStatusEvent,
+  SetLookupDictionary,
+  SubtitlePayload,
+} from '../shared/types';
+import { ConfigStore, DEFAULT_CONFIG, normalizeAccelerator } from './configStore';
+import { LocalTftCoach } from './localCoach';
+import {
+  loadSavedMetaSnapshot,
+  loadSavedSetLookup,
+  syncLatestPatchMeta,
+} from './metaCollector';
+import { captureGameScreen } from './screenCapture';
+import { createTrayIcon } from './trayIcon';
+
+const PROJECT_ROOT = path.resolve(__dirname, '../..');
+const EXPANDED_WIDTH = 420;
+const EXPANDED_HEIGHT = 640;
+const COMPACT_WIDTH = 350;
+const COMPACT_HEIGHT = 56;
+const SUBTITLE_WIDTH = 820;
+const SUBTITLE_HEIGHT = 210;
+const MAX_HISTORY = 12;
+const META_AUTO_REFRESH_TTL_MS = 6 * 60 * 60 * 1000;
+
+let mainWindow: BrowserWindow | null = null;
+let subtitleWindow: BrowserWindow | null = null;
+let subtitleHideTimer: NodeJS.Timeout | null = null;
+let isSubtitleVisible = false;
+
+let tray: Tray | null = null;
+let configStore: ConfigStore;
+let coach: LocalTftCoach;
+let metaStorageDir = '';
+let latestMeta: LatestMetaSnapshot | null = null;
+let setLookup: SetLookupDictionary | null = null;
+let isSyncingMeta = false;
+let lastMetaError: string | undefined;
+
+let isClickThrough = false;
+let isCompact = false;
+let isAnalyzing = false;
+let activeRequestSeq = 0;
+let isQuitting = false;
+let lastExpandedHeight = EXPANDED_HEIGHT;
+let lastExpandedWidth = EXPANDED_WIDTH;
+let history: CoachingEntry[] = [];
+
+let hotkeysRegistered = {
+  capture: false,
+  toggleOutputMode: false,
+  clickThrough: false,
+  visibility: false,
+  stopSpeech: false,
+};
+
+function sendToRenderer(channel: string, payload?: unknown): void {
+  if (!mainWindow || mainWindow.isDestroyed()) return;
+  mainWindow.webContents.send(channel, payload);
+}
+
+function emitStatus(event: OverlayStatusEvent): void {
+  sendToRenderer('overlay:status', event);
+}
+
+function buildMetaSummary(): OverlayStateSnapshot['metaSummary'] {
+  if (!latestMeta) {
+    return {
+      loaded: false,
+      syncing: isSyncingMeta,
+      effectivePatch: '-',
+      effectivePatchDate: '-',
+      generatedAt: '',
+      activeSources: 0,
+      totalSources: 5,
+      compCount: 0,
+      excludedStaleCount: 0,
+      error: lastMetaError,
+    };
+  }
+  const activeSources = latestMeta.sources.filter(
+    (s) => s.status === 'ok' || s.status === 'partial'
+  ).length;
+  const excludedStaleCount = latestMeta.sources.reduce((sum, s) => sum + s.excludedStale, 0);
+  return {
+    loaded: true,
+    syncing: isSyncingMeta,
+    effectivePatch: latestMeta.anchor.effectivePatch,
+    effectivePatchDate: latestMeta.anchor.effectivePatchDate,
+    generatedAt: latestMeta.generatedAt,
+    activeSources,
+    totalSources: latestMeta.sources.length,
+    compCount: latestMeta.consensusComps.length,
+    excludedStaleCount,
+    error: lastMetaError,
+  };
+}
+
+function getEffectiveOpacity(): number {
+  const cfg = configStore.get();
+  return isClickThrough
+    ? Math.max(0.45, Number((cfg.overlayOpacity * 0.85).toFixed(2)))
+    : cfg.overlayOpacity;
+}
+
+function getStateSnapshot(): OverlayStateSnapshot {
+  return {
+    config: configStore.get(),
+    effectiveOpacity: getEffectiveOpacity(),
+    clickThrough: isClickThrough,
+    compact: isCompact,
+    visible: Boolean(mainWindow && !mainWindow.isDestroyed() && mainWindow.isVisible()),
+    subtitleVisible: isSubtitleVisible,
+    turnCount: coach.getTurnCount(),
+    hotkeysRegistered: { ...hotkeysRegistered },
+    history: [...history],
+    metaSummary: buildMetaSummary(),
+  };
+}
+
+function broadcastState(): void {
+  sendToRenderer('overlay:state-changed', getStateSnapshot());
+  updateTrayMenu();
+}
+
+function positionSubtitleWindow(): void {
+  if (!subtitleWindow || subtitleWindow.isDestroyed()) return;
+  const cfg = configStore.get();
+  const workArea = screen.getPrimaryDisplay().workArea;
+  const width = Math.min(SUBTITLE_WIDTH, workArea.width - 40);
+  const x = Math.round(workArea.x + (workArea.width - width) / 2);
+  const y =
+    cfg.overlayTextPosition === 'bottom'
+      ? workArea.y + workArea.height - SUBTITLE_HEIGHT - 130
+      : workArea.y + 38;
+
+  subtitleWindow.setBounds({ x, y, width, height: SUBTITLE_HEIGHT });
+  subtitleWindow.setContentProtection(false);
+  subtitleWindow.setAlwaysOnTop(true, 'screen-saver');
+}
+
+function createSubtitleWindow(): void {
+  const workArea = screen.getPrimaryDisplay().workArea;
+  const width = Math.min(SUBTITLE_WIDTH, workArea.width - 40);
+  const x = Math.round(workArea.x + (workArea.width - width) / 2);
+  const y = workArea.y + 38;
+
+  subtitleWindow = new BrowserWindow({
+    x,
+    y,
+    width,
+    height: SUBTITLE_HEIGHT,
+    frame: false,
+    transparent: true,
+    resizable: false,
+    movable: false,
+    minimizable: false,
+    maximizable: false,
+    hasShadow: false,
+    alwaysOnTop: true,
+    skipTaskbar: true,
+    focusable: false,
+    show: false,
+    title: 'TFT 훈수 오버레이 텍스트',
+    webPreferences: {
+      preload: path.join(__dirname, 'subtitlePreload.js'),
+      contextIsolation: true,
+      nodeIntegration: false,
+      sandbox: false,
+    },
+  });
+
+  subtitleWindow.setIgnoreMouseEvents(true);
+  subtitleWindow.setVisibleOnAllWorkspaces(true, { visibleOnFullScreen: true });
+  subtitleWindow.setAlwaysOnTop(true, 'screen-saver');
+  subtitleWindow.setContentProtection(false);
+
+  const subtitleHtml = path.join(__dirname, '../../src/renderer/subtitle.html');
+  void subtitleWindow.loadFile(subtitleHtml);
+}
+
+function hideSubtitleOverlay(): void {
+  if (subtitleHideTimer) {
+    clearTimeout(subtitleHideTimer);
+    subtitleHideTimer = null;
+  }
+  isSubtitleVisible = false;
+  if (subtitleWindow && !subtitleWindow.isDestroyed()) {
+    subtitleWindow.webContents.send('subtitle:update', { visible: false });
+    subtitleWindow.hide();
+  }
+  broadcastState();
+}
+
+function showSubtitleOverlay(payload: Omit<SubtitlePayload, 'visible' | 'fontSize' | 'durationSec' | 'captureHotkey' | 'outputMode'>): void {
+  if (!subtitleWindow || subtitleWindow.isDestroyed()) {
+    createSubtitleWindow();
+  }
+  if (!subtitleWindow || subtitleWindow.isDestroyed()) return;
+
+  const cfg = configStore.get();
+  positionSubtitleWindow();
+
+  if (subtitleHideTimer) {
+    clearTimeout(subtitleHideTimer);
+    subtitleHideTimer = null;
+  }
+
+  const fullPayload: SubtitlePayload = {
+    ...payload,
+    visible: true,
+    fontSize: cfg.overlayTextFontSize,
+    durationSec: cfg.overlayTextDurationSec,
+    captureHotkey: cfg.hotkeyCapture,
+    outputMode: cfg.outputMode,
+  };
+
+  subtitleWindow.showInactive();
+  subtitleWindow.setAlwaysOnTop(true, 'screen-saver');
+  subtitleWindow.webContents.send('subtitle:update', fullPayload);
+  isSubtitleVisible = true;
+
+  if (cfg.overlayTextDurationSec > 0) {
+    subtitleHideTimer = setTimeout(() => {
+      hideSubtitleOverlay();
+    }, cfg.overlayTextDurationSec * 1000);
+  }
+  broadcastState();
+}
+
+function showEntryInSubtitle(entry: CoachingEntry): void {
+  showSubtitleOverlay({
+    urgency: entry.advice.urgency,
+    stageSummary: entry.advice.stageSummary,
+    headline: entry.advice.headline,
+    spokenScript: entry.advice.spokenScript,
+    actionItems: entry.advice.actionItems,
+  });
+}
+
+function applyWindowVisualSettings(): void {
+  if (!mainWindow || mainWindow.isDestroyed()) return;
+  // 주의: Windows에서 transparent: true 창에 setOpacity()를 호출하면
+  // SetLayeredWindowAttributes(LWA_ALPHA)가 DWM 알파 채널과 충돌해 창이 완전히 투명(안 보임)해짐.
+  // 따라서 창 투명도는 setOpacity() 대신 렌더러 CSS(#overlay-shell opacity)로만 안전하게 제어함.
+  mainWindow.setContentProtection(false);
+  mainWindow.setAlwaysOnTop(true, 'screen-saver');
+  positionSubtitleWindow();
+}
+
+function setClickThroughMode(enabled: boolean): boolean {
+  isClickThrough = enabled;
+  if (mainWindow && !mainWindow.isDestroyed()) {
+    if (enabled) {
+      mainWindow.setIgnoreMouseEvents(true, { forward: true });
+    } else {
+      mainWindow.setIgnoreMouseEvents(false);
+    }
+    applyWindowVisualSettings();
+  }
+  broadcastState();
+  return isClickThrough;
+}
+
+function setCompactMode(compact: boolean): boolean {
+  if (!mainWindow || mainWindow.isDestroyed()) return isCompact;
+  if (isCompact === compact) return isCompact;
+
+  const bounds = mainWindow.getBounds();
+  if (compact) {
+    lastExpandedWidth = Math.max(320, bounds.width);
+    lastExpandedHeight = Math.max(360, bounds.height);
+    isCompact = true;
+    mainWindow.setMinimumSize(300, COMPACT_HEIGHT);
+    mainWindow.setBounds({
+      x: bounds.x,
+      y: bounds.y,
+      width: Math.min(bounds.width, COMPACT_WIDTH),
+      height: COMPACT_HEIGHT,
+    });
+  } else {
+    isCompact = false;
+    mainWindow.setMinimumSize(320, 360);
+    mainWindow.setBounds({
+      x: bounds.x,
+      y: bounds.y,
+      width: lastExpandedWidth,
+      height: lastExpandedHeight,
+    });
+  }
+
+  broadcastState();
+  return isCompact;
+}
+
+function toggleOverlayVisibility(): void {
+  if (!mainWindow || mainWindow.isDestroyed()) return;
+  if (mainWindow.isVisible()) {
+    mainWindow.hide();
+  } else {
+    mainWindow.showInactive();
+    mainWindow.setAlwaysOnTop(true, 'screen-saver');
+  }
+  broadcastState();
+}
+
+function switchOutputMode(nextMode: OutputMode): OverlayStateSnapshot {
+  configStore.update({ outputMode: nextMode });
+
+  if (nextMode === 'overlay_text') {
+    // 음성 즉시 중지 후, 최근 훈수가 있으면 바로 오버레이 텍스트 자막으로 전환 표시
+    sendToRenderer('overlay:stop-speech');
+    if (history.length > 0) {
+      showEntryInSubtitle(history[0]);
+    }
+  } else if (nextMode === 'voice') {
+    hideSubtitleOverlay();
+  } else if (nextMode === 'both') {
+    if (history.length > 0) {
+      showEntryInSubtitle(history[0]);
+    }
+  }
+
+  broadcastState();
+  return getStateSnapshot();
+}
+
+function cycleOutputMode(): void {
+  const cur = configStore.get().outputMode;
+  const next: OutputMode =
+    cur === 'voice' ? 'overlay_text' : cur === 'overlay_text' ? 'both' : 'voice';
+  switchOutputMode(next);
+}
+
+function registerGlobalHotkeys(): void {
+  globalShortcut.unregisterAll();
+  const cfg = configStore.get();
+
+  const safeRegister = (accelerator: string, handler: () => void): boolean => {
+    try {
+      return globalShortcut.register(accelerator, handler);
+    } catch {
+      return false;
+    }
+  };
+
+  hotkeysRegistered = {
+    capture: safeRegister(cfg.hotkeyCapture, () => {
+      void runCoachingPipeline();
+    }),
+    toggleOutputMode: safeRegister(cfg.hotkeyToggleOutputMode, () => {
+      cycleOutputMode();
+    }),
+    clickThrough: safeRegister(cfg.hotkeyToggleClickThrough, () => {
+      setClickThroughMode(!isClickThrough);
+    }),
+    visibility: safeRegister(cfg.hotkeyToggleVisibility, () => {
+      toggleOverlayVisibility();
+    }),
+    stopSpeech: safeRegister(cfg.hotkeyStopSpeech, () => {
+      sendToRenderer('overlay:stop-speech');
+      hideSubtitleOverlay();
+    }),
+  };
+
+  if (tray) {
+    tray.setToolTip(`롤토체스 무API AI 훈수 오버레이 (${cfg.hotkeyCapture}: 화면 캡처)`);
+  }
+  broadcastState();
+}
+
+function updateSingleHotkey(action: HotkeyActionKey, rawAccelerator: string): HotkeyUpdateResult {
+  const cfg = configStore.get();
+  const normalized = normalizeAccelerator(rawAccelerator, '');
+  if (!normalized) {
+    return {
+      ok: false,
+      message: '지원하지 않는 키 형식입니다. F1~F12, Insert, Alt+Q 등 다른 키를 눌러주세요.',
+      snapshot: getStateSnapshot(),
+    };
+  }
+
+  // 다른 단축키와 중복 검사
+  const allKeys: HotkeyActionKey[] = [
+    'hotkeyCapture',
+    'hotkeyToggleOutputMode',
+    'hotkeyToggleClickThrough',
+    'hotkeyToggleVisibility',
+    'hotkeyStopSpeech',
+  ];
+  for (const k of allKeys) {
+    if (k !== action && cfg[k].toLowerCase() === normalized.toLowerCase()) {
+      return {
+        ok: false,
+        message: `[${normalized}] 키는 이미 다른 단축키에 할당되어 있습니다.`,
+        snapshot: getStateSnapshot(),
+      };
+    }
+  }
+
+  const previous = cfg[action];
+  configStore.update({ [action]: normalized } as Partial<AppConfig>);
+  registerGlobalHotkeys();
+
+  const statusMap: Record<HotkeyActionKey, boolean> = {
+    hotkeyCapture: hotkeysRegistered.capture,
+    hotkeyToggleOutputMode: hotkeysRegistered.toggleOutputMode,
+    hotkeyToggleClickThrough: hotkeysRegistered.clickThrough,
+    hotkeyToggleVisibility: hotkeysRegistered.visibility,
+    hotkeyStopSpeech: hotkeysRegistered.stopSpeech,
+  };
+
+  if (!statusMap[action]) {
+    // 등록 실패 시 이전 키로 안전 복구
+    configStore.update({ [action]: previous } as Partial<AppConfig>);
+    registerGlobalHotkeys();
+    return {
+      ok: false,
+      message: `[${normalized}] 키를 등록할 수 없습니다(다른 프로그램과 충돌 또는 시스템 예약 키). 이전 키 [${previous}]를 유지합니다.`,
+      snapshot: getStateSnapshot(),
+    };
+  }
+
+  return {
+    ok: true,
+    message: `단축키가 [${normalized}]로 즉시 변경되었습니다.`,
+    snapshot: getStateSnapshot(),
+  };
+}
+
+function updateTrayMenu(): void {
+  if (!tray) return;
+  const cfg = configStore.get();
+  const isVisible = Boolean(mainWindow && !mainWindow.isDestroyed() && mainWindow.isVisible());
+
+  const contextMenu = Menu.buildFromTemplate([
+    {
+      label: `지금 화면 캡처 & 훈수 (${cfg.hotkeyCapture})`,
+      click: () => {
+        void runCoachingPipeline();
+      },
+    },
+    {
+      label: `출력 모드: ${
+        cfg.outputMode === 'voice'
+          ? '🔊 음성'
+          : cfg.outputMode === 'overlay_text'
+          ? '💬 오버레이 텍스트'
+          : '🔊+💬 음성+텍스트'
+      } (${cfg.hotkeyToggleOutputMode} 전환)`,
+      click: () => cycleOutputMode(),
+    },
+    {
+      label: `음성·자막 중지 (${cfg.hotkeyStopSpeech})`,
+      click: () => {
+        sendToRenderer('overlay:stop-speech');
+        hideSubtitleOverlay();
+      },
+    },
+    { type: 'separator' },
+    {
+      label: isVisible
+        ? `오버레이 숨기기 (${cfg.hotkeyToggleVisibility})`
+        : `오버레이 표시 (${cfg.hotkeyToggleVisibility})`,
+      click: () => toggleOverlayVisibility(),
+    },
+    {
+      label: `클릭 투과 잠금 (${cfg.hotkeyToggleClickThrough})`,
+      type: 'checkbox',
+      checked: isClickThrough,
+      click: () => setClickThroughMode(!isClickThrough),
+    },
+    {
+      label: '새 판 시작 (턴 기억 초기화)',
+      click: () => {
+        coach.resetMatchContext();
+        broadcastState();
+      },
+    },
+    {
+      label: `최신 패치 메타 동기화 (${latestMeta?.anchor.effectivePatch || '동기화'})`,
+      click: () => {
+        void refreshMetaInBackground();
+      },
+    },
+    { type: 'separator' },
+    {
+      label: '종료',
+      click: () => {
+        isQuitting = true;
+        app.quit();
+      },
+    },
+  ]);
+
+  tray.setContextMenu(contextMenu);
+}
+
+async function refreshMetaInBackground(): Promise<{
+  ok: boolean;
+  snapshot: LatestMetaSnapshot | null;
+  error?: string;
+}> {
+  if (isSyncingMeta) {
+    return { ok: true, snapshot: latestMeta };
+  }
+  isSyncingMeta = true;
+  lastMetaError = undefined;
+  broadcastState();
+
+  try {
+    latestMeta = await syncLatestPatchMeta(PROJECT_ROOT, metaStorageDir);
+    setLookup = loadSavedSetLookup(PROJECT_ROOT, metaStorageDir);
+    sendToRenderer('overlay:meta-updated', latestMeta);
+    return { ok: true, snapshot: latestMeta };
+  } catch (err) {
+    lastMetaError = err instanceof Error ? err.message : String(err);
+    return { ok: false, snapshot: latestMeta, error: lastMetaError };
+  } finally {
+    isSyncingMeta = false;
+    broadcastState();
+  }
+}
+
+async function runCoachingPipeline(): Promise<void> {
+  if (isAnalyzing) {
+    emitStatus({
+      phase: 'analyzing',
+      message: '이미 화면을 로컬 분석하는 중입니다...',
+    });
+    return;
+  }
+
+  const cfg = configStore.get();
+  const seq = ++activeRequestSeq;
+  isAnalyzing = true;
+  const startedAt = Date.now();
+
+  sendToRenderer('overlay:stop-speech');
+
+  // 메인 HUD가 숨겨져 있어도 오버레이 텍스트 모드라면 게임 포커스를 방해하지 않고 자막만 띄울 수 있게 유지
+  if (
+    cfg.outputMode !== 'overlay_text' &&
+    mainWindow &&
+    !mainWindow.isDestroyed() &&
+    !mainWindow.isVisible()
+  ) {
+    mainWindow.showInactive();
+    mainWindow.setAlwaysOnTop(true, 'screen-saver');
+  }
+
+  let hidMainForCapture = false;
+  let hidSubForCapture = false;
+
+  try {
+    emitStatus({
+      phase: 'capturing',
+      message: '인게임 화면 캡처 중...',
+    });
+
+    if (cfg.excludeOverlayFromCapture) {
+      if (mainWindow && !mainWindow.isDestroyed() && mainWindow.isVisible()) {
+        mainWindow.hide();
+        hidMainForCapture = true;
+      }
+      if (subtitleWindow && !subtitleWindow.isDestroyed() && subtitleWindow.isVisible()) {
+        subtitleWindow.hide();
+        hidSubForCapture = true;
+      }
+      if (hidMainForCapture || hidSubForCapture) {
+        await new Promise((resolve) => setTimeout(resolve, 90));
+      }
+    }
+
+    const capture = await captureGameScreen(cfg.captureMode);
+
+    if (hidMainForCapture && mainWindow && !mainWindow.isDestroyed()) {
+      mainWindow.showInactive();
+      mainWindow.setAlwaysOnTop(true, 'screen-saver');
+      hidMainForCapture = false;
+    }
+    if (hidSubForCapture && subtitleWindow && !subtitleWindow.isDestroyed()) {
+      subtitleWindow.showInactive();
+      subtitleWindow.setAlwaysOnTop(true, 'screen-saver');
+      hidSubForCapture = false;
+    }
+
+    if (seq !== activeRequestSeq) return;
+
+    emitStatus({
+      phase: 'analyzing',
+      message: latestMeta
+        ? `로컬 OCR + ${latestMeta.anchor.effectivePatch} 메타 분석 중...`
+        : '로컬 OCR 화면 분석 중...',
+      detail: capture.sourceName,
+    });
+
+    const { advice, turnCount } = await coach.analyzeScreenshot(
+      capture.pngBuffer,
+      capture.sourceName,
+      cfg,
+      PROJECT_ROOT,
+      latestMeta,
+      setLookup
+    );
+
+    if (seq !== activeRequestSeq) return;
+
+    const audio: CoachingEntry['audio'] = {
+      engine: cfg.outputMode === 'overlay_text' ? 'none' : 'system',
+    };
+
+    const entry: CoachingEntry = {
+      id: crypto.randomUUID(),
+      timestamp: new Date().toLocaleTimeString('ko-KR', {
+        hour: '2-digit',
+        minute: '2-digit',
+        second: '2-digit',
+      }),
+      captureSourceName: capture.sourceName,
+      thumbnailDataUrl: capture.thumbnailDataUrl,
+      advice,
+      audio,
+      outputModeUsed: cfg.outputMode,
+      elapsedMs: Date.now() - startedAt,
+      turnCount,
+      engineLabel: `로컬 OCR + ${latestMeta?.anchor.effectivePatch || '최신'} 메타 (무API)`,
+    };
+
+    history = [entry, ...history].slice(0, MAX_HISTORY);
+
+    // 오버레이 텍스트 모드 또는 동시 모드이면 클릭투과 자막 오버레이 창 즉시 표시
+    if (cfg.outputMode === 'overlay_text' || cfg.outputMode === 'both') {
+      showEntryInSubtitle(entry);
+    } else {
+      hideSubtitleOverlay();
+    }
+
+    if (isCompact && cfg.outputMode === 'voice') {
+      setCompactMode(false);
+    }
+
+    sendToRenderer('overlay:coaching-result', entry);
+    broadcastState();
+  } catch (err) {
+    if (hidMainForCapture && mainWindow && !mainWindow.isDestroyed()) {
+      mainWindow.showInactive();
+      mainWindow.setAlwaysOnTop(true, 'screen-saver');
+    }
+    if (hidSubForCapture && subtitleWindow && !subtitleWindow.isDestroyed()) {
+      subtitleWindow.showInactive();
+      subtitleWindow.setAlwaysOnTop(true, 'screen-saver');
+    }
+    const detail = err instanceof Error ? err.message : String(err);
+    emitStatus({
+      phase: 'error',
+      message: '로컬 화면 분석에 실패했습니다.',
+      detail,
+    });
+  } finally {
+    isAnalyzing = false;
+  }
+}
+
+function createOverlayWindow(): void {
+  const cfg = configStore.get();
+  const primaryWorkArea = screen.getPrimaryDisplay().workArea;
+
+  const defaultX = primaryWorkArea.x + primaryWorkArea.width - EXPANDED_WIDTH - 20;
+  const defaultY = primaryWorkArea.y + 44;
+
+  const initialBounds = cfg.bounds ?? {
+    x: defaultX,
+    y: defaultY,
+    width: EXPANDED_WIDTH,
+    height: EXPANDED_HEIGHT,
+  };
+
+  const displays = screen.getAllDisplays();
+  const isInsideAnyDisplay = displays.some((d) => {
+    const b = d.workArea;
+    return (
+      initialBounds.x >= b.x - 100 &&
+      initialBounds.x < b.x + b.width - 60 &&
+      initialBounds.y >= b.y - 40 &&
+      initialBounds.y < b.y + b.height - 40
+    );
+  });
+
+  const safeBounds = isInsideAnyDisplay
+    ? initialBounds
+    : { x: defaultX, y: defaultY, width: EXPANDED_WIDTH, height: EXPANDED_HEIGHT };
+
+  mainWindow = new BrowserWindow({
+    x: safeBounds.x,
+    y: safeBounds.y,
+    width: safeBounds.width,
+    height: safeBounds.height,
+    minWidth: 320,
+    minHeight: 360,
+    frame: false,
+    transparent: true,
+    resizable: true,
+    hasShadow: false,
+    alwaysOnTop: true,
+    skipTaskbar: false,
+    focusable: true,
+    icon: createTrayIcon(),
+    title: 'TFT AI 훈수 오버레이',
+    webPreferences: {
+      preload: path.join(__dirname, 'preload.js'),
+      contextIsolation: true,
+      nodeIntegration: false,
+      sandbox: false,
+    },
+  });
+
+  mainWindow.setVisibleOnAllWorkspaces(true, { visibleOnFullScreen: true });
+  applyWindowVisualSettings();
+
+  const htmlPath = path.join(__dirname, '../../src/renderer/index.html');
+  void mainWindow.loadFile(htmlPath);
+  mainWindow.once('ready-to-show', () => {
+    if (!mainWindow || mainWindow.isDestroyed()) return;
+    mainWindow.show();
+    mainWindow.moveTop();
+    mainWindow.focus();
+  });
+
+  let saveBoundsTimer: NodeJS.Timeout | null = null;
+  const scheduleBoundsSave = () => {
+    if (isCompact || !mainWindow || mainWindow.isDestroyed()) return;
+    if (saveBoundsTimer) clearTimeout(saveBoundsTimer);
+    saveBoundsTimer = setTimeout(() => {
+      if (!mainWindow || mainWindow.isDestroyed() || isCompact) return;
+      const b = mainWindow.getBounds();
+      configStore.update({ bounds: b });
+    }, 400);
+  };
+
+  mainWindow.on('moved', scheduleBoundsSave);
+  mainWindow.on('resized', scheduleBoundsSave);
+
+  mainWindow.on('close', (event) => {
+    if (!isQuitting) {
+      event.preventDefault();
+      mainWindow?.hide();
+      broadcastState();
+    }
+  });
+}
+
+function setupIpcHandlers(): void {
+  ipcMain.handle('overlay:get-state', () => getStateSnapshot());
+
+  ipcMain.handle('overlay:update-config', (_event, partial: Partial<AppConfig>) => {
+    const prev = configStore.get();
+    const updated = configStore.update(partial);
+
+    applyWindowVisualSettings();
+
+    const hotkeysChanged =
+      prev.hotkeyCapture !== updated.hotkeyCapture ||
+      prev.hotkeyToggleOutputMode !== updated.hotkeyToggleOutputMode ||
+      prev.hotkeyToggleClickThrough !== updated.hotkeyToggleClickThrough ||
+      prev.hotkeyToggleVisibility !== updated.hotkeyToggleVisibility ||
+      prev.hotkeyStopSpeech !== updated.hotkeyStopSpeech;
+
+    if (hotkeysChanged) {
+      registerGlobalHotkeys();
+    } else {
+      broadcastState();
+    }
+
+    return getStateSnapshot();
+  });
+
+  ipcMain.handle(
+    'overlay:set-hotkey',
+    (_event, args: { action: HotkeyActionKey; accelerator: string }) => {
+      return updateSingleHotkey(args.action, args.accelerator);
+    }
+  );
+
+  ipcMain.handle('overlay:reset-hotkeys', () => {
+    configStore.update({
+      hotkeyCapture: DEFAULT_CONFIG.hotkeyCapture,
+      hotkeyToggleOutputMode: DEFAULT_CONFIG.hotkeyToggleOutputMode,
+      hotkeyToggleClickThrough: DEFAULT_CONFIG.hotkeyToggleClickThrough,
+      hotkeyToggleVisibility: DEFAULT_CONFIG.hotkeyToggleVisibility,
+      hotkeyStopSpeech: DEFAULT_CONFIG.hotkeyStopSpeech,
+    });
+    registerGlobalHotkeys();
+    return {
+      ok: true,
+      message: '모든 단축키가 기본값(F10 / F7 / F9 / F8 / F11)으로 복원되었습니다.',
+      snapshot: getStateSnapshot(),
+    };
+  });
+
+  ipcMain.handle('overlay:set-output-mode', (_event, mode: OutputMode) => {
+    return switchOutputMode(mode);
+  });
+
+  ipcMain.handle('overlay:show-subtitle-entry', (_event, entry: CoachingEntry) => {
+    if (entry?.advice) {
+      sendToRenderer('overlay:stop-speech');
+      showEntryInSubtitle(entry);
+    }
+  });
+
+  ipcMain.handle('overlay:preview-subtitle', () => {
+    const patch = latestMeta?.anchor.effectivePatch || '19.2b';
+    showSubtitleOverlay({
+      urgency: 'high',
+      stageSummary: `3-2 스테이지 · 레벨 6 · 48골드 · ${patch} 메타`,
+      headline: '48골드 이자 경계선! 대기석 정리해서 50이자 챙기세요',
+      spokenScript:
+        '지금 48골드라 딱 2골드만 채우면 50이자입니다! 대기석 안 쓰는 기물 정리하고 전쟁기계 애쉬 각으로 가세요!',
+      actionItems: [
+        '대기석 불필요한 기물을 팔아 50골드 이자를 완성하세요.',
+        '애쉬 핵심템: 무한의 대검 / 최후의 속삭임 / 죽음의 검 우선 제작',
+      ],
+    });
+  });
+
+  ipcMain.handle('overlay:hide-subtitle', () => {
+    hideSubtitleOverlay();
+  });
+
+  ipcMain.handle('overlay:trigger-capture', async () => {
+    await runCoachingPipeline();
+  });
+
+  ipcMain.handle('overlay:reset-match', () => {
+    coach.resetMatchContext();
+    broadcastState();
+    return getStateSnapshot();
+  });
+
+  ipcMain.handle('overlay:toggle-click-through', () => {
+    return setClickThroughMode(!isClickThrough);
+  });
+
+  ipcMain.handle('overlay:set-compact', (_event, compact: boolean) => {
+    return setCompactMode(Boolean(compact));
+  });
+
+  ipcMain.handle('overlay:hide', () => {
+    if (mainWindow && !mainWindow.isDestroyed()) {
+      mainWindow.hide();
+      broadcastState();
+    }
+  });
+
+  ipcMain.handle('overlay:quit', () => {
+    isQuitting = true;
+    app.quit();
+  });
+
+  ipcMain.handle('overlay:get-meta', () => latestMeta);
+
+  ipcMain.handle('overlay:sync-meta', async () => {
+    return refreshMetaInBackground();
+  });
+}
+
+function setupTray(): void {
+  tray = new Tray(createTrayIcon());
+  tray.setToolTip(`롤토체스 무API AI 훈수 오버레이 (${configStore.get().hotkeyCapture}: 화면 캡처)`);
+  tray.on('click', () => {
+    toggleOverlayVisibility();
+  });
+  updateTrayMenu();
+}
+
+const gotSingleInstanceLock = app.requestSingleInstanceLock();
+if (!gotSingleInstanceLock) {
+  app.quit();
+} else {
+  app.on('second-instance', () => {
+    if (mainWindow && !mainWindow.isDestroyed()) {
+      mainWindow.show();
+      mainWindow.focus();
+    }
+  });
+
+  app.whenReady().then(() => {
+    const userDataDir = app.getPath('userData');
+    configStore = new ConfigStore(userDataDir);
+    metaStorageDir = path.join(userDataDir, 'meta');
+    coach = new LocalTftCoach();
+    latestMeta = loadSavedMetaSnapshot(PROJECT_ROOT, metaStorageDir);
+    setLookup = loadSavedSetLookup(PROJECT_ROOT, metaStorageDir);
+
+    setupIpcHandlers();
+    createOverlayWindow();
+    createSubtitleWindow();
+    setupTray();
+    registerGlobalHotkeys();
+
+    const cfg = configStore.get();
+    if (process.env.TFT_OVERLAY_SMOKE_TEST !== '1' && cfg.autoSyncMetaOnStartup) {
+      const generatedTs = latestMeta?.generatedAt ? Date.parse(latestMeta.generatedAt) : 0;
+      const isStale =
+        !latestMeta ||
+        !setLookup ||
+        Number.isNaN(generatedTs) ||
+        Date.now() - generatedTs > META_AUTO_REFRESH_TTL_MS;
+      if (isStale) {
+        void refreshMetaInBackground();
+      }
+    }
+
+    if (process.env.TFT_OVERLAY_SMOKE_TEST === '1' && mainWindow) {
+      let rendererErrors = 0;
+      mainWindow.webContents.on('console-message', (_e, level, message) => {
+        if (level >= 2) {
+          rendererErrors += 1;
+          console.error('[RENDERER_ERROR]', message);
+        }
+      });
+      mainWindow.webContents.once('did-finish-load', () => {
+        setTimeout(() => {
+          console.log(
+            JSON.stringify({
+              smoke: 'TFT_OVERLAY_SMOKE_OK',
+              rendererErrors,
+              apiFree: true,
+              hotkeysRegistered,
+            })
+          );
+          isQuitting = true;
+          tray?.destroy();
+          subtitleWindow?.destroy();
+          app.exit(rendererErrors > 0 ? 1 : 0);
+        }, 800);
+      });
+    }
+  });
+
+  app.on('will-quit', () => {
+    globalShortcut.unregisterAll();
+    tray?.destroy();
+    if (subtitleWindow && !subtitleWindow.isDestroyed()) {
+      subtitleWindow.destroy();
+    }
+  });
+
+  app.on('window-all-closed', () => {
+    if (process.platform !== 'darwin') {
+      app.quit();
+    }
+  });
+}

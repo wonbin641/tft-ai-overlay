@@ -1,0 +1,179 @@
+import * as fs from 'node:fs';
+import * as path from 'node:path';
+import { AppConfig } from '../shared/types';
+
+export const DEFAULT_CONFIG: AppConfig = {
+  persona: 'spicy',
+  outputMode: 'voice',
+  overlayTextPosition: 'top',
+  overlayTextFontSize: 'large',
+  overlayTextDurationSec: 15,
+  ttsVolume: 0.9,
+  ttsSpeed: 1.1,
+  overlayOpacity: 0.92,
+  captureMode: 'auto',
+  rememberMatchContext: true,
+  excludeOverlayFromCapture: false,
+  autoInjectLatestMeta: true,
+  autoSyncMetaOnStartup: true,
+  customNote: '',
+  hotkeyCapture: 'F10',
+  hotkeyToggleOutputMode: 'F7',
+  hotkeyToggleClickThrough: 'F9',
+  hotkeyToggleVisibility: 'F8',
+  hotkeyStopSpeech: 'F11',
+};
+
+function clamp(value: number, min: number, max: number, fallback: number): number {
+  if (typeof value !== 'number' || Number.isNaN(value)) {
+    return fallback;
+  }
+  return Math.min(max, Math.max(min, value));
+}
+
+export function normalizeAccelerator(raw: unknown, fallback: string): string {
+  if (typeof raw !== 'string') return fallback;
+  const trimmed = raw.trim();
+  if (!trimmed || trimmed.length > 48) return fallback;
+  // Electron Accelerator 허용 문자만 유지
+  if (!/^[A-Za-z0-9+`\-=[\]\\;',./ ]+$/.test(trimmed)) return fallback;
+  return trimmed;
+}
+
+export function sanitizeConfig(raw: Partial<AppConfig> | null | undefined): AppConfig {
+  const input = raw ?? {};
+
+  const validPersonas = new Set(['challenger', 'spicy', 'pro']);
+  const validOutputModes = new Set(['voice', 'overlay_text', 'both']);
+  const validPositions = new Set(['top', 'bottom']);
+  const validFontSizes = new Set(['normal', 'large', 'xlarge']);
+  const validCaptureModes = new Set(['auto', 'primary', 'cursor']);
+
+  const config: AppConfig = {
+    persona:
+      typeof input.persona === 'string' && validPersonas.has(input.persona)
+        ? (input.persona as AppConfig['persona'])
+        : DEFAULT_CONFIG.persona,
+    outputMode:
+      typeof input.outputMode === 'string' && validOutputModes.has(input.outputMode)
+        ? (input.outputMode as AppConfig['outputMode'])
+        : DEFAULT_CONFIG.outputMode,
+    overlayTextPosition:
+      typeof input.overlayTextPosition === 'string' && validPositions.has(input.overlayTextPosition)
+        ? (input.overlayTextPosition as AppConfig['overlayTextPosition'])
+        : DEFAULT_CONFIG.overlayTextPosition,
+    overlayTextFontSize:
+      typeof input.overlayTextFontSize === 'string' && validFontSizes.has(input.overlayTextFontSize)
+        ? (input.overlayTextFontSize as AppConfig['overlayTextFontSize'])
+        : DEFAULT_CONFIG.overlayTextFontSize,
+    overlayTextDurationSec: clamp(
+      Number(input.overlayTextDurationSec),
+      0,
+      60,
+      DEFAULT_CONFIG.overlayTextDurationSec
+    ),
+    ttsVolume: clamp(Number(input.ttsVolume), 0, 1, DEFAULT_CONFIG.ttsVolume),
+    ttsSpeed: clamp(Number(input.ttsSpeed), 0.75, 1.5, DEFAULT_CONFIG.ttsSpeed),
+    overlayOpacity: clamp(Number(input.overlayOpacity), 0.35, 1, DEFAULT_CONFIG.overlayOpacity),
+    captureMode:
+      typeof input.captureMode === 'string' && validCaptureModes.has(input.captureMode)
+        ? (input.captureMode as AppConfig['captureMode'])
+        : DEFAULT_CONFIG.captureMode,
+    rememberMatchContext:
+      typeof input.rememberMatchContext === 'boolean'
+        ? input.rememberMatchContext
+        : DEFAULT_CONFIG.rememberMatchContext,
+    excludeOverlayFromCapture:
+      typeof input.excludeOverlayFromCapture === 'boolean'
+        ? input.excludeOverlayFromCapture
+        : DEFAULT_CONFIG.excludeOverlayFromCapture,
+    autoInjectLatestMeta:
+      typeof input.autoInjectLatestMeta === 'boolean'
+        ? input.autoInjectLatestMeta
+        : DEFAULT_CONFIG.autoInjectLatestMeta,
+    autoSyncMetaOnStartup:
+      typeof input.autoSyncMetaOnStartup === 'boolean'
+        ? input.autoSyncMetaOnStartup
+        : DEFAULT_CONFIG.autoSyncMetaOnStartup,
+    customNote: typeof input.customNote === 'string' ? input.customNote.slice(0, 300) : '',
+    hotkeyCapture: normalizeAccelerator(input.hotkeyCapture, DEFAULT_CONFIG.hotkeyCapture),
+    hotkeyToggleOutputMode: normalizeAccelerator(
+      input.hotkeyToggleOutputMode,
+      DEFAULT_CONFIG.hotkeyToggleOutputMode
+    ),
+    hotkeyToggleClickThrough: normalizeAccelerator(
+      input.hotkeyToggleClickThrough,
+      DEFAULT_CONFIG.hotkeyToggleClickThrough
+    ),
+    hotkeyToggleVisibility: normalizeAccelerator(
+      input.hotkeyToggleVisibility,
+      DEFAULT_CONFIG.hotkeyToggleVisibility
+    ),
+    hotkeyStopSpeech: normalizeAccelerator(
+      input.hotkeyStopSpeech,
+      DEFAULT_CONFIG.hotkeyStopSpeech
+    ),
+  };
+
+  if (
+    input.bounds &&
+    typeof input.bounds.x === 'number' &&
+    typeof input.bounds.y === 'number' &&
+    typeof input.bounds.width === 'number' &&
+    typeof input.bounds.height === 'number'
+  ) {
+    config.bounds = {
+      x: Math.round(input.bounds.x),
+      y: Math.round(input.bounds.y),
+      width: Math.max(300, Math.round(input.bounds.width)),
+      height: Math.max(120, Math.round(input.bounds.height)),
+    };
+  }
+
+  return config;
+}
+
+export class ConfigStore {
+  private readonly filePath: string;
+  private cached: AppConfig;
+
+  constructor(storageDir: string) {
+    this.filePath = path.join(storageDir, 'config.json');
+    this.cached = this.loadFromDisk();
+  }
+
+  private loadFromDisk(): AppConfig {
+    try {
+      if (fs.existsSync(this.filePath)) {
+        const rawText = fs.readFileSync(this.filePath, 'utf-8');
+        const parsed = JSON.parse(rawText) as Partial<AppConfig>;
+        return sanitizeConfig(parsed);
+      }
+    } catch {
+      // 손상 시 기본 설정으로 복구
+    }
+    return sanitizeConfig(DEFAULT_CONFIG);
+  }
+
+  get(): AppConfig {
+    return { ...this.cached };
+  }
+
+  update(partial: Partial<AppConfig>): AppConfig {
+    const merged: Partial<AppConfig> = {
+      ...this.cached,
+      ...partial,
+    };
+    this.cached = sanitizeConfig(merged);
+    this.saveToDisk();
+    return this.get();
+  }
+
+  private saveToDisk(): void {
+    const dir = path.dirname(this.filePath);
+    if (!fs.existsSync(dir)) {
+      fs.mkdirSync(dir, { recursive: true });
+    }
+    fs.writeFileSync(this.filePath, JSON.stringify(this.cached, null, 2), 'utf-8');
+  }
+}

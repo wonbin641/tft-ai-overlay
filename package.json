@@ -1,0 +1,75 @@
+{
+  "name": "tft-ai-overlay",
+  "version": "1.0.0",
+  "description": "롤토체스(TFT) 무API 로컬 OCR 화면 분석 · 음성/오버레이 텍스트 훈수 PC 오버레이",
+  "main": "dist/main/index.js",
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "start": "npm run build && electron .",
+    "dev": "tsc -p tsconfig.json && electron .",
+    "test": "node --test tests/*.test.mjs",
+    "typecheck": "tsc --noEmit",
+    "fetch:patches": "node scripts/fetch-patch-notes.mjs",
+    "analyze:patches": "node scripts/analyze-patch-notes.mjs",
+    "sync:meta": "npm run build && node scripts/sync-latest-meta.mjs",
+    "pack:win": "npm run build && node scripts/generate-icon.mjs && electron-builder --win portable zip --x64"
+  },
+  "build": {
+    "appId": "com.tft.ai.overlay.local",
+    "productName": "TFT AI Overlay",
+    "asar": false,
+    "directories": {
+      "output": "release",
+      "buildResources": "build"
+    },
+    "files": [
+      "package.json",
+      "dist/**/*",
+      "src/renderer/**/*",
+      "scripts/win-ocr.ps1",
+      "data/meta/**/*",
+      "data/patch-notes/index.json",
+      "data/patch-notes/patches/2026/2026-12-15_teamfight-tactics-patch-19-2.md",
+      "!node_modules/**/*"
+    ],
+    "win": {
+      "icon": "build/icon.ico",
+      "signAndEditExecutable": false,
+      "target": [
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "zip",
+          "arch": [
+            "x64"
+          ]
+        }
+      ]
+    },
+    "portable": {
+      "artifactName": "TFT-AI-Overlay-${version}-Portable.exe"
+    },
+    "nsis": {
+      "oneClick": true
+    }
+  },
+  "keywords": [
+    "tft",
+    "teamfight-tactics",
+    "overlay",
+    "local-ocr",
+    "ai-coach",
+    "electron"
+  ],
+  "license": "MIT",
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "electron": "^35.0.0",
+    "electron-builder": "^26.18.0",
+    "typescript": "^5.8.2"
+  }
+}

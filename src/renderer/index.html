@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta
+    http-equiv="Content-Security-Policy"
+    content="default-src 'self'; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self';"
+  />
+  <title>TFT AI 훈수 오버레이 (무API 로컬)</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div id="overlay-shell" class="overlay-shell">
+    <!-- 상단 드래그 헤더 바 -->
+    <header class="hud-header">
+      <div class="brand-area">
+        <span id="status-dot" class="status-dot idle" title="대기 중"></span>
+        <span class="hex-emblem" aria-hidden="true">◆</span>
+        <span class="brand-title">TFT 훈수</span>
+        <span id="patch-pill" class="patch-pill hidden" title="연동된 최신 패치">19.2b</span>
+        <button id="hotkey-pill" class="hotkey-pill clickable-pill" title="클릭하여 캡처 단축키 변경">F10</button>
+      </div>
+
+      <div class="header-actions">
+        <button id="btn-capture" class="icon-btn primary-glow" title="지금 화면 캡처 및 훈수 받기">
+          ⚡
+        </button>
+        <button id="btn-toggle-output" class="icon-btn" title="출력 모드 전환: 음성 ↔ 오버레이 텍스트">
+          🔊
+        </button>
+        <button id="btn-stop-audio" class="icon-btn hidden" title="음성/자막 즉시 중지">
+          ■
+        </button>
+        <button id="btn-lock" class="icon-btn" title="클릭 투과 잠금 전환">
+          🔓
+        </button>
+        <button id="btn-compact" class="icon-btn" title="오버레이 접기/펼치기">
+          ▾
+        </button>
+        <button id="btn-hide" class="icon-btn" title="트레이로 숨기기">
+          ✕
+        </button>
+      </div>
+    </header>
+
+    <!-- 클릭 투과 잠금 안내 배너 -->
+    <div id="lock-banner" class="lock-banner hidden">
+      <span>🔒 클릭 투과 잠금 ON</span>
+      <span id="lock-hint" class="lock-hint">F9 해제 · F10 훈수</span>
+    </div>
+
+    <!-- 메인 본문 (접힘 모드에서는 숨김) -->
+    <div id="hud-body" class="hud-body">
+      <!-- 탭 네비게이션 -->
+      <nav class="tab-bar tab-bar-4">
+        <button class="tab-btn active" data-tab="coach">훈수</button>
+        <button class="tab-btn" data-tab="meta">
+          메타 <span id="meta-patch-badge" class="count-badge">-</span>
+        </button>
+        <button class="tab-btn" data-tab="history">
+          기록 <span id="history-count" class="count-badge">0</span>
+        </button>
+        <button class="tab-btn" data-tab="settings">설정</button>
+      </nav>
+
+      <!-- 실시간 진행 상태 바 -->
+      <div id="status-banner" class="status-banner hidden">
+        <div class="status-row">
+          <span id="status-spinner" class="spinner"></span>
+          <span id="status-text" class="status-text">준비 중...</span>
+        </div>
+        <div id="status-detail" class="status-detail hidden"></div>
+      </div>
+
+      <!-- 1. 훈수 탭 -->
+      <section id="tab-coach" class="tab-panel active">
+        <!-- 음성 ↔ 오버레이 텍스트 출력 모드 3단 전환 바 -->
+        <div class="output-mode-bar" title="훈수 전달 방식 선택">
+          <button class="mode-chip active" data-output-mode="voice">🔊 음성 훈수</button>
+          <button class="mode-chip" data-output-mode="overlay_text">💬 오버레이 텍스트</button>
+          <button class="mode-chip" data-output-mode="both">🔊+💬 동시</button>
+        </div>
+
+        <!-- 페르소나 빠른 전환 바 -->
+        <div class="persona-strip">
+          <button class="persona-chip" data-persona="spicy">🌶 매운맛 훈수</button>
+          <button class="persona-chip" data-persona="challenger">🏆 챌린저 코치</button>
+          <button class="persona-chip" data-persona="pro">📊 프로 분석가</button>
+        </div>
+
+        <!-- 대기 상태 안내 -->
+        <div id="empty-state" class="empty-state">
+          <div class="local-badge">✨ API 키 불필요 · 100% 무료 로컬 OCR + 최신 메타</div>
+          <button id="hero-keycap" class="keycap-hero clickable-keycap" title="클릭하여 단축키 변경">F10</button>
+          <div id="empty-title" class="empty-title">인게임에서 F10을 눌러 훈수를 받으세요</div>
+          <p class="empty-desc">
+            외부 API 없이 Windows 한국어 OCR과 최신 패치 통계 메타로 보드·골드·특성·상점을 즉시 분석해 음성 또는 게임 위 오버레이 텍스트로 알려줍니다.
+          </p>
+
+          <button id="btn-hero-capture" class="hex-btn gold full-width">
+            ⚡ 지금 화면으로 바로 훈수 테스트
+          </button>
+
+          <div class="shortcut-grid">
+            <div class="shortcut-item"><kbd id="sc-capture">F10</kbd><span>화면 캡처 · 훈수</span></div>
+            <div class="shortcut-item"><kbd id="sc-output">F7</kbd><span>음성↔텍스트 전환</span></div>
+            <div class="shortcut-item"><kbd id="sc-lock">F9</kbd><span>클릭 투과 잠금</span></div>
+            <div class="shortcut-item"><kbd id="sc-hide">F8</kbd><span>오버레이 숨김/표시</span></div>
+          </div>
+
+          <div class="tip-box">
+            💡 롤토체스 비디오 설정을 <strong>테두리 없는 창 모드(Borderless)</strong>로 두면 게임 위에 오버레이와 자막 텍스트가 안정적으로 표시됩니다.
+          </div>
+        </div>
+
+        <!-- 훈수 결과 카드 -->
+        <div id="advice-container" class="advice-container hidden">
+          <div class="advice-meta-row">
+            <span id="urgency-badge" class="urgency-badge medium">⚡ 추천</span>
+            <span id="stage-summary" class="stage-summary">분석 완료</span>
+            <span id="elapsed-chip" class="elapsed-chip">0.0초</span>
+          </div>
+
+          <div class="hex-card headline-card">
+            <div class="headline-top">
+              <span id="turn-badge" class="turn-badge">1턴 분석</span>
+              <button id="btn-reset-match" class="mini-link-btn" title="이전 판 기억 초기화">
+                ↺ 새 판
+              </button>
+            </div>
+            <h1 id="advice-headline" class="advice-headline"></h1>
+          </div>
+
+          <ul id="action-list" class="action-list"></ul>
+
+          <!-- 훈수 대사 + 음성/오버레이 텍스트 전환 컨트롤 -->
+          <div class="hex-card speech-card">
+            <div class="speech-header">
+              <div class="speech-title-wrap">
+                <span id="equalizer" class="equalizer" aria-hidden="true">
+                  <i></i><i></i><i></i><i></i>
+                </span>
+                <span class="speech-label">훈수 브리핑</span>
+                <span id="tts-engine-badge" class="engine-badge">무API 로컬</span>
+              </div>
+              <div class="speech-controls">
+                <button id="btn-show-as-text" class="mini-btn cyan" title="이 훈수를 게임 화면 위 오버레이 텍스트 자막으로 띄우기">
+                  💬 텍스트 띄우기
+                </button>
+                <button id="btn-replay-audio" class="mini-btn" title="Windows 한국어 음성으로 다시 듣기">
+                  🔊 듣기
+                </button>
+                <button id="btn-stop-audio-inline" class="mini-btn danger hidden">■ 중지</button>
+              </div>
+            </div>
+            <p id="spoken-script" class="spoken-script"></p>
+            <div id="subtitle-active-row" class="subtitle-active-row hidden">
+              <span>💬 게임 화면 위에 오버레이 텍스트 자막 표시 중</span>
+              <button id="btn-hide-subtitle" class="mini-link-btn">자막 닫기</button>
+            </div>
+          </div>
+
+          <!-- 캡처 미리보기 + OCR 인식 정보 -->
+          <details class="capture-details">
+            <summary>
+              <span>캡처 화면 및 로컬 OCR 인식 보기</span>
+              <span id="capture-source-label" class="source-label"></span>
+            </summary>
+            <div id="ocr-telemetry-chips" class="ocr-chips"></div>
+            <div class="capture-preview-wrap">
+              <img id="capture-thumbnail" class="capture-thumbnail" alt="최근 캡처 화면" />
+            </div>
+          </details>
+        </div>
+      </section>
+
+      <!-- 2. 최신 메타 탭 -->
+      <section id="tab-meta" class="tab-panel">
+        <div class="hex-card meta-header-card">
+          <div class="meta-header-top">
+            <div>
+              <div id="meta-patch-title" class="meta-patch-title">최신 패치 메타 미연동</div>
+              <div id="meta-patch-sub" class="meta-patch-sub">동기화 버튼을 눌러 최신 패치 이후 통계를 불러오세요.</div>
+            </div>
+            <button id="btn-sync-meta" class="mini-btn gold" type="button">↻ 동기화</button>
+          </div>
+          <div id="meta-source-pills" class="source-pill-list"></div>
+        </div>
+
+        <details id="meta-patch-notes-box" class="capture-details hidden" open>
+          <summary>
+            <span>최신 패치 핵심 변경점</span>
+            <span id="meta-midpatch-tag" class="source-label"></span>
+          </summary>
+          <ul id="meta-patch-highlights" class="meta-highlight-list"></ul>
+        </details>
+
+        <div class="meta-section-label">최신 패치 이후 멀티 사이트 추천 조합</div>
+        <div id="meta-comps-list" class="meta-comps-list">
+          <div class="empty-history">최신 메타 데이터가 아직 없습니다. 상단 <strong>↻ 동기화</strong> 버튼을 눌러주세요.</div>
+        </div>
+      </section>
+
+      <!-- 3. 기록 탭 -->
+      <section id="tab-history" class="tab-panel">
+        <div class="history-header-row">
+          <span class="section-caption">이번 세션 훈수 기록 (최대 12건)</span>
+          <button id="btn-reset-match-history" class="mini-btn">↺ 새 판 시작</button>
+        </div>
+        <div id="history-list" class="history-list">
+          <div class="empty-history">아직 훈수 기록이 없습니다. 단축키를 눌러 첫 분석을 시작해보세요.</div>
+        </div>
+      </section>
+
+      <!-- 4. 설정 탭 -->
+      <section id="tab-settings" class="tab-panel">
+        <div class="settings-form">
+          <!-- 단축키 변경 카드 (최상단 배치) -->
+          <div class="hex-card hotkey-card">
+            <div class="hotkey-card-head">
+              <div>
+                <div class="section-title-gold">⌨ 단축키 변경 (원하는 키로 자유 설정)</div>
+                <div class="tiny-muted">버튼을 누른 뒤 키보드에서 원하는 키 또는 조합키(예: F6, Insert, Alt+Q)를 누르세요.</div>
+              </div>
+              <button id="btn-reset-hotkeys" class="mini-btn" type="button">기본값</button>
+            </div>
+
+            <div class="hotkey-editor-list">
+              <div class="hotkey-row">
+                <span class="hotkey-label">인게임 캡처 · 훈수</span>
+                <button class="hotkey-record-btn" data-hotkey-action="hotkeyCapture" type="button">F10</button>
+              </div>
+              <div class="hotkey-row">
+                <span class="hotkey-label">음성 ↔ 오버레이 텍스트 전환</span>
+                <button class="hotkey-record-btn" data-hotkey-action="hotkeyToggleOutputMode" type="button">F7</button>
+              </div>
+              <div class="hotkey-row">
+                <span class="hotkey-label">클릭 투과 잠금</span>
+                <button class="hotkey-record-btn" data-hotkey-action="hotkeyToggleClickThrough" type="button">F9</button>
+              </div>
+              <div class="hotkey-row">
+                <span class="hotkey-label">오버레이 숨김/표시</span>
+                <button class="hotkey-record-btn" data-hotkey-action="hotkeyToggleVisibility" type="button">F8</button>
+              </div>
+              <div class="hotkey-row">
+                <span class="hotkey-label">음성·자막 즉시 중지</span>
+                <button class="hotkey-record-btn" data-hotkey-action="hotkeyStopSpeech" type="button">F11</button>
+              </div>
+            </div>
+            <div id="hotkey-feedback" class="hotkey-feedback hidden"></div>
+          </div>
+
+          <!-- 음성 / 오버레이 텍스트 출력 설정 -->
+          <div class="field-row-2">
+            <div class="field-group">
+              <label for="cfg-output-mode">훈수 출력 방식</label>
+              <select id="cfg-output-mode" class="hex-select">
+                <option value="voice">🔊 음성 훈수 (Windows 무료 TTS)</option>
+                <option value="overlay_text">💬 오버레이 텍스트 자막 (무음)</option>
+                <option value="both">🔊+💬 음성 + 오버레이 텍스트 동시</option>
+              </select>
+            </div>
+
+            <div class="field-group">
+              <label for="cfg-persona">훈수 말투</label>
+              <select id="cfg-persona" class="hex-select">
+                <option value="spicy">매운맛 팩트폭격 훈수</option>
+                <option value="challenger">친절한 챌린저 코치</option>
+                <option value="pro">차분한 프로 분석가</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="field-row-3">
+            <div class="field-group">
+              <label for="cfg-text-position">자막 위치</label>
+              <select id="cfg-text-position" class="hex-select">
+                <option value="top">화면 상단</option>
+                <option value="bottom">화면 하단</option>
+              </select>
+            </div>
+
+            <div class="field-group">
+              <label for="cfg-text-fontsize">자막 크기</label>
+              <select id="cfg-text-fontsize" class="hex-select">
+                <option value="normal">보통</option>
+                <option value="large">크게 (추천)</option>
+                <option value="xlarge">아주 크게</option>
+              </select>
+            </div>
+
+            <div class="field-group">
+              <label for="cfg-text-duration">표시 시간</label>
+              <select id="cfg-text-duration" class="hex-select">
+                <option value="10">10초</option>
+                <option value="15">15초</option>
+                <option value="25">25초</option>
+                <option value="0">계속 유지</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="preview-action-row">
+            <button id="btn-preview-subtitle" class="mini-btn cyan" type="button">💬 오버레이 텍스트 미리보기</button>
+            <button id="btn-preview-voice" class="mini-btn" type="button">🔊 무료 음성 미리듣기</button>
+          </div>
+
+          <div class="divider"></div>
+
+          <div class="field-row-2">
+            <div class="field-group">
+              <label for="cfg-tts-volume">음성 볼륨 <span id="lbl-volume">90%</span></label>
+              <input id="cfg-tts-volume" type="range" min="0" max="100" step="5" value="90" />
+            </div>
+
+            <div class="field-group">
+              <label for="cfg-tts-speed">읽기 속도 <span id="lbl-speed">1.10x</span></label>
+              <input id="cfg-tts-speed" type="range" min="0.8" max="1.45" step="0.05" value="1.1" />
+            </div>
+          </div>
+
+          <div class="field-row-2">
+            <div class="field-group">
+              <label for="cfg-capture-mode">캡처 대상</label>
+              <select id="cfg-capture-mode" class="hex-select">
+                <option value="auto">자동 (롤토체스 창 우선)</option>
+                <option value="primary">주 모니터 전체</option>
+                <option value="cursor">마우스 위치 모니터</option>
+              </select>
+            </div>
+
+            <div class="field-group">
+              <label for="cfg-opacity">오버레이 투명도 <span id="lbl-opacity">92%</span></label>
+              <input id="cfg-opacity" type="range" min="40" max="100" step="2" value="92" />
+            </div>
+          </div>
+
+          <div class="checkbox-list">
+            <label class="checkbox-item">
+              <input id="cfg-remember-context" type="checkbox" checked />
+              <span>같은 판 턴 기억 유지 (직전 골드·스테이지 흐름 반영)</span>
+            </label>
+            <label class="checkbox-item">
+              <input id="cfg-exclude-overlay" type="checkbox" checked />
+              <span>화면 캡처 시 이 오버레이 창 및 자막 자동 제외</span>
+            </label>
+            <label class="checkbox-item">
+              <input id="cfg-auto-inject-meta" type="checkbox" checked />
+              <span>훈수 시 최신 패치·멀티사이트 통계 메타 자동 반영</span>
+            </label>
+            <label class="checkbox-item">
+              <input id="cfg-auto-sync-meta" type="checkbox" checked />
+              <span>앱 실행 시 최신 패치 메타 백그라운드 자동 동기화</span>
+            </label>
+          </div>
+
+          <div class="field-group">
+            <label for="cfg-custom-note">추가 플레이 스타일 메모 (선택)</label>
+            <textarea
+              id="cfg-custom-note"
+              class="hex-textarea"
+              rows="2"
+              placeholder="예: 연패 운영보다 초반 피 관리 위주로 훈수해줘"
+            ></textarea>
+          </div>
+
+          <div class="settings-footer">
+            <button id="btn-save-settings" class="hex-btn gold">설정 저장</button>
+            <button id="btn-quit-app" class="hex-btn danger-outline" type="button">완전 종료</button>
+          </div>
+          <div id="settings-saved-toast" class="saved-toast hidden">설정이 저장되었습니다.</div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <!-- 캡처 확대 모달 -->
+  <div id="image-modal" class="image-modal hidden">
+    <img id="modal-image" alt="확대 캡처 이미지" />
+  </div>
+
+  <script src="./app.js"></script>
+</body>
+</html>

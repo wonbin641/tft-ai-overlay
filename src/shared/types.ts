@@ -1,0 +1,241 @@
+export type CoachPersona = 'challenger' | 'spicy' | 'pro';
+
+export type OutputMode = 'voice' | 'overlay_text' | 'both';
+
+export type OverlayTextPosition = 'top' | 'bottom';
+
+export type OverlayTextFontSize = 'normal' | 'large' | 'xlarge';
+
+export type CaptureMode = 'auto' | 'primary' | 'cursor';
+
+export type UrgencyLevel = 'high' | 'medium' | 'low';
+
+export type HotkeyActionKey =
+  | 'hotkeyCapture'
+  | 'hotkeyToggleOutputMode'
+  | 'hotkeyToggleClickThrough'
+  | 'hotkeyToggleVisibility'
+  | 'hotkeyStopSpeech';
+
+export interface OverlayBounds {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+}
+
+export interface AppConfig {
+  persona: CoachPersona;
+  outputMode: OutputMode;
+  overlayTextPosition: OverlayTextPosition;
+  overlayTextFontSize: OverlayTextFontSize;
+  overlayTextDurationSec: number; // 0 = 다음 캡처 전까지 유지, 8~30초 자동 숨김
+  ttsVolume: number; // 0.0 ~ 1.0
+  ttsSpeed: number; // 0.75 ~ 1.5
+  overlayOpacity: number; // 0.35 ~ 1.0
+  captureMode: CaptureMode;
+  rememberMatchContext: boolean;
+  excludeOverlayFromCapture: boolean;
+  autoInjectLatestMeta: boolean;
+  autoSyncMetaOnStartup: boolean;
+  customNote: string;
+  hotkeyCapture: string; // 기본값: 'F10' (원하는 키로 변경 가능)
+  hotkeyToggleOutputMode: string; // 기본값: 'F7' (음성 ↔ 오버레이 텍스트 전환)
+  hotkeyToggleClickThrough: string; // 기본값: 'F9'
+  hotkeyToggleVisibility: string; // 기본값: 'F8'
+  hotkeyStopSpeech: string; // 기본값: 'F11'
+  bounds?: OverlayBounds;
+}
+
+export interface DetectedScreenTelemetry {
+  isLikelyTft: boolean;
+  stage: string | null;
+  level: number | null;
+  gold: number | null;
+  hp: number | null;
+  activeTraits: string[];
+  shopChampions: string[];
+  detectedChampions: string[];
+  augmentSelectionOpen: boolean;
+  detectedAugments: string[];
+  matchedCompName: string | null;
+  ocrLineCount: number;
+  ocrElapsedMs: number;
+}
+
+export interface CoachingAdvice {
+  stageSummary: string;
+  headline: string;
+  urgency: UrgencyLevel;
+  actionItems: string[];
+  spokenScript: string;
+  telemetry?: DetectedScreenTelemetry;
+}
+
+export interface AudioPayload {
+  engine: 'system' | 'none';
+}
+
+export interface CoachingEntry {
+  id: string;
+  timestamp: string;
+  captureSourceName: string;
+  thumbnailDataUrl: string;
+  advice: CoachingAdvice;
+  audio: AudioPayload;
+  outputModeUsed: OutputMode;
+  elapsedMs: number;
+  turnCount: number;
+  engineLabel: string;
+}
+
+export interface SubtitlePayload {
+  visible: boolean;
+  urgency: UrgencyLevel;
+  stageSummary: string;
+  headline: string;
+  spokenScript: string;
+  actionItems: string[];
+  fontSize: OverlayTextFontSize;
+  durationSec: number;
+  captureHotkey: string;
+  outputMode: OutputMode;
+}
+
+export type OverlayStatusPhase =
+  | 'idle'
+  | 'capturing'
+  | 'analyzing'
+  | 'speaking'
+  | 'error';
+
+export interface OverlayStatusEvent {
+  phase: OverlayStatusPhase;
+  message: string;
+  detail?: string;
+}
+
+export interface PatchAnchorInfo {
+  setNumber: number;
+  setName: string;
+  basePatch: string;
+  basePatchDate: string;
+  effectivePatch: string;
+  effectivePatchDate: string;
+  midPatchNotes: string[];
+  patchHighlights: {
+    traits: string[];
+    champions: string[];
+    itemsAndAugments: string[];
+    systemChanges: string[];
+  };
+  sourceUrl: string;
+}
+
+export interface SourceFreshnessAudit {
+  sourceId: 'metatft' | 'opgg' | 'lolchess' | 'tacticstools' | 'tftacademy';
+  sourceName: string;
+  url: string;
+  status: 'ok' | 'partial' | 'skipped' | 'error';
+  detectedPatch: string | null;
+  dataWindowLabel: string;
+  strictlyPostPatch: boolean;
+  totalFetched: number;
+  keptAfterFilter: number;
+  excludedStale: number;
+  excludedSamples: string[];
+  sampleGames?: number;
+  errorMessage?: string;
+}
+
+export interface CarryBuildInfo {
+  champion: string;
+  items: string[];
+  star?: number;
+  role?: string;
+}
+
+export interface MetaCompEntry {
+  id: string;
+  name: string;
+  tier: 'S' | 'A' | 'B' | 'C';
+  sources: string[];
+  sourceCount: number;
+  avgPlacement: number | null;
+  top4Rate: number | null;
+  winRate: number | null;
+  sampleGames: number;
+  playstyle: string;
+  units: string[];
+  traits: string[];
+  coreBuilds: CarryBuildInfo[];
+  augments: string[];
+  latestUpdatedAt?: string;
+  postPatchVerified: boolean;
+}
+
+export interface MetaStatItem {
+  name: string;
+  apiName: string;
+  cost?: number;
+  avgPlacement: number;
+  top4Rate: number;
+  winRate: number;
+  games: number;
+}
+
+export interface SetLookupDictionary {
+  setNumber: number;
+  updatedAt: string;
+  champions: Array<{ name: string; cost: number; traits: string[] }>;
+  traits: string[];
+  items: string[];
+  augments: string[];
+}
+
+export interface LatestMetaSnapshot {
+  generatedAt: string;
+  anchor: PatchAnchorInfo;
+  sources: SourceFreshnessAudit[];
+  consensusComps: MetaCompEntry[];
+  topUnits: MetaStatItem[];
+  topItems: MetaStatItem[];
+  topTraits: MetaStatItem[];
+  coachPromptContext: string;
+}
+
+export interface HotkeyUpdateResult {
+  ok: boolean;
+  message: string;
+  snapshot: OverlayStateSnapshot;
+}
+
+export interface OverlayStateSnapshot {
+  config: AppConfig;
+  effectiveOpacity: number;
+  clickThrough: boolean;
+  compact: boolean;
+  visible: boolean;
+  subtitleVisible: boolean;
+  turnCount: number;
+  hotkeysRegistered: {
+    capture: boolean;
+    toggleOutputMode: boolean;
+    clickThrough: boolean;
+    visibility: boolean;
+    stopSpeech: boolean;
+  };
+  history: CoachingEntry[];
+  metaSummary: {
+    loaded: boolean;
+    syncing: boolean;
+    effectivePatch: string;
+    effectivePatchDate: string;
+    generatedAt: string;
+    activeSources: number;
+    totalSources: number;
+    compCount: number;
+    excludedStaleCount: number;
+    error?: string;
+  };
+}

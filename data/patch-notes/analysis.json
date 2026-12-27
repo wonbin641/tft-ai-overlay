@@ -1,0 +1,1427 @@
+{
+  "generatedAt": "2026-12-27T05:40:16.629Z",
+  "overview": {
+    "totalPatches": 168,
+    "dateRange": {
+      "from": "2020-01-07",
+      "to": "2026-12-15"
+    },
+    "firstVersion": "10.1",
+    "latestVersion": "19.2",
+    "totalChars": 1482620,
+    "avgCharsPerPatch": 8825,
+    "totalBullets": 20501,
+    "totalChangeArrows": 11854,
+    "avgArrowsPerPatch": 70.6,
+    "avgDaysBetweenPatches": 15.17,
+    "realMidPatchCount": 83,
+    "realMidPatchRate": 49.4,
+    "anyRevisionCount": 104,
+    "anyRevisionRate": 61.9,
+    "longestGaps": [
+      {
+        "fromVersion": "16.1",
+        "fromDate": "2025-12-02",
+        "toVersion": "16.2",
+        "toDate": "2026-01-07",
+        "days": 36
+      },
+      {
+        "fromVersion": "12.23",
+        "fromDate": "2022-12-06",
+        "toVersion": "13.1",
+        "toDate": "2023-01-10",
+        "days": 35
+      },
+      {
+        "fromVersion": "13.24",
+        "fromDate": "2023-12-05",
+        "toVersion": "14.1",
+        "toDate": "2024-01-09",
+        "days": 35
+      },
+      {
+        "fromVersion": "10.25",
+        "fromDate": "2020-12-08",
+        "toVersion": "11.1",
+        "toDate": "2021-01-05",
+        "days": 28
+      },
+      {
+        "fromVersion": "11.24",
+        "fromDate": "2021-12-07",
+        "toVersion": "12.1",
+        "toDate": "2022-01-04",
+        "days": 28
+      },
+      {
+        "fromVersion": "12.5",
+        "fromDate": "2022-03-01",
+        "toVersion": "12.6",
+        "toDate": "2022-03-29",
+        "days": 28
+      }
+    ]
+  },
+  "byYear": [
+    {
+      "year": 2020,
+      "patchCount": 25,
+      "avgChars": 3422,
+      "totalChars": 85562,
+      "avgArrows": 33.1,
+      "totalArrows": 828,
+      "avgBullets": 63.4,
+      "realMidPatchCount": 13,
+      "realMidPatchRate": 52,
+      "anyRevisionCount": 14,
+      "buffMentions": 145,
+      "nerfMentions": 104,
+      "buffToNerfRatio": 1.39
+    },
+    {
+      "year": 2021,
+      "patchCount": 24,
+      "avgChars": 6835,
+      "totalChars": 164037,
+      "avgArrows": 45.6,
+      "totalArrows": 1094,
+      "avgBullets": 84.8,
+      "realMidPatchCount": 12,
+      "realMidPatchRate": 50,
+      "anyRevisionCount": 16,
+      "buffMentions": 269,
+      "nerfMentions": 296,
+      "buffToNerfRatio": 0.91
+    },
+    {
+      "year": 2022,
+      "patchCount": 23,
+      "avgChars": 8765,
+      "totalChars": 201594,
+      "avgArrows": 74.7,
+      "totalArrows": 1717,
+      "avgBullets": 114.3,
+      "realMidPatchCount": 14,
+      "realMidPatchRate": 60.9,
+      "anyRevisionCount": 18,
+      "buffMentions": 324,
+      "nerfMentions": 292,
+      "buffToNerfRatio": 1.11
+    },
+    {
+      "year": 2023,
+      "patchCount": 23,
+      "avgChars": 12090,
+      "totalChars": 278062,
+      "avgArrows": 94.1,
+      "totalArrows": 2165,
+      "avgBullets": 151.3,
+      "realMidPatchCount": 12,
+      "realMidPatchRate": 52.2,
+      "anyRevisionCount": 16,
+      "buffMentions": 410,
+      "nerfMentions": 313,
+      "buffToNerfRatio": 1.31
+    },
+    {
+      "year": 2024,
+      "patchCount": 24,
+      "avgChars": 10634,
+      "totalChars": 255220,
+      "avgArrows": 72.9,
+      "totalArrows": 1749,
+      "avgBullets": 125.6,
+      "realMidPatchCount": 11,
+      "realMidPatchRate": 45.8,
+      "anyRevisionCount": 15,
+      "buffMentions": 395,
+      "nerfMentions": 258,
+      "buffToNerfRatio": 1.53
+    },
+    {
+      "year": 2025,
+      "patchCount": 24,
+      "avgChars": 9690,
+      "totalChars": 232561,
+      "avgArrows": 88.9,
+      "totalArrows": 2134,
+      "avgBullets": 156.8,
+      "realMidPatchCount": 8,
+      "realMidPatchRate": 33.3,
+      "anyRevisionCount": 11,
+      "buffMentions": 368,
+      "nerfMentions": 250,
+      "buffToNerfRatio": 1.47
+    },
+    {
+      "year": 2026,
+      "patchCount": 25,
+      "avgChars": 10623,
+      "totalChars": 265584,
+      "avgArrows": 86.7,
+      "totalArrows": 2167,
+      "avgBullets": 159.8,
+      "realMidPatchCount": 13,
+      "realMidPatchRate": 52,
+      "anyRevisionCount": 14,
+      "buffMentions": 411,
+      "nerfMentions": 341,
+      "buffToNerfRatio": 1.21
+    }
+  ],
+  "bySet": [
+    {
+      "id": "2",
+      "name": "세트 2: 격동하는 원소 (후반)",
+      "era": "midset",
+      "mechanic": "원소 칸",
+      "firstVersion": "10.1",
+      "lastVersion": "10.5",
+      "firstDate": "2020-01-07",
+      "lastDate": "2020-03-03",
+      "approxDays": 70,
+      "patchCount": 5,
+      "avgChars": 2448,
+      "avgArrows": 27.2,
+      "totalArrows": 136,
+      "realMidPatchCount": 2,
+      "realMidPatchRate": 40
+    },
+    {
+      "id": "3",
+      "name": "세트 3: 갤럭시",
+      "era": "midset",
+      "mechanic": "은하계",
+      "firstVersion": "10.6",
+      "lastVersion": "10.11",
+      "firstDate": "2020-03-17",
+      "lastDate": "2020-05-27",
+      "approxDays": 85,
+      "patchCount": 6,
+      "avgChars": 3733,
+      "avgArrows": 33.2,
+      "totalArrows": 199,
+      "realMidPatchCount": 2,
+      "realMidPatchRate": 33.3
+    },
+    {
+      "id": "3.5",
+      "name": "세트 3.5: 별들의 귀환",
+      "era": "midset",
+      "mechanic": "은하계 확장",
+      "firstVersion": "10.12",
+      "lastVersion": "10.18",
+      "firstDate": "2020-06-09",
+      "lastDate": "2020-09-01",
+      "approxDays": 98,
+      "patchCount": 7,
+      "avgChars": 3334,
+      "avgArrows": 36.1,
+      "totalArrows": 253,
+      "realMidPatchCount": 4,
+      "realMidPatchRate": 57.1
+    },
+    {
+      "id": "4",
+      "name": "세트 4: 운명",
+      "era": "midset",
+      "mechanic": "선택받은 자",
+      "firstVersion": "10.19",
+      "lastVersion": "11.1",
+      "firstDate": "2020-09-15",
+      "lastDate": "2021-01-05",
+      "approxDays": 126,
+      "patchCount": 8,
+      "avgChars": 3664,
+      "avgArrows": 32,
+      "totalArrows": 256,
+      "realMidPatchCount": 5,
+      "realMidPatchRate": 62.5
+    },
+    {
+      "id": "4.5",
+      "name": "세트 4.5: 야수의 축제",
+      "era": "midset",
+      "mechanic": "행운의 등불",
+      "firstVersion": "11.2",
+      "lastVersion": "11.8",
+      "firstDate": "2021-01-20",
+      "lastDate": "2021-04-13",
+      "approxDays": 97,
+      "patchCount": 7,
+      "avgChars": 4386,
+      "avgArrows": 30.4,
+      "totalArrows": 213,
+      "realMidPatchCount": 3,
+      "realMidPatchRate": 42.9
+    },
+    {
+      "id": "5",
+      "name": "세트 5: 심판",
+      "era": "midset",
+      "mechanic": "그림자 아이템·무기고",
+      "firstVersion": "11.9",
+      "lastVersion": "11.14",
+      "firstDate": "2021-04-27",
+      "lastDate": "2021-07-07",
+      "approxDays": 85,
+      "patchCount": 6,
+      "avgChars": 6938,
+      "avgArrows": 45.8,
+      "totalArrows": 275,
+      "realMidPatchCount": 3,
+      "realMidPatchRate": 50
+    },
+    {
+      "id": "5.5",
+      "name": "세트 5.5: 영웅의 여명",
+      "era": "midset",
+      "mechanic": "찬란한 아이템·신성한 축복",
+      "firstVersion": "11.15",
+      "lastVersion": "11.21",
+      "firstDate": "2021-07-20",
+      "lastDate": "2021-10-19",
+      "approxDays": 105,
+      "patchCount": 7,
+      "avgChars": 5719,
+      "avgArrows": 42.3,
+      "totalArrows": 296,
+      "realMidPatchCount": 4,
+      "realMidPatchRate": 57.1
+    },
+    {
+      "id": "6",
+      "name": "세트 6: 기계와 장치",
+      "era": "midset",
+      "mechanic": "마법공학 증강 (최초 도입)",
+      "firstVersion": "11.22",
+      "lastVersion": "12.3",
+      "firstDate": "2021-11-02",
+      "lastDate": "2022-02-01",
+      "approxDays": 105,
+      "patchCount": 6,
+      "avgChars": 11766,
+      "avgArrows": 76.2,
+      "totalArrows": 457,
+      "realMidPatchCount": 3,
+      "realMidPatchRate": 50
+    },
+    {
+      "id": "6.5",
+      "name": "세트 6.5: 네온의 밤",
+      "era": "midset",
+      "mechanic": "증강 확장",
+      "firstVersion": "12.4",
+      "lastVersion": "12.10",
+      "firstDate": "2022-02-15",
+      "lastDate": "2022-05-24",
+      "approxDays": 112,
+      "patchCount": 7,
+      "avgChars": 7403,
+      "avgArrows": 66.6,
+      "totalArrows": 466,
+      "realMidPatchCount": 4,
+      "realMidPatchRate": 57.1
+    },
+    {
+      "id": "7",
+      "name": "세트 7: 용의 땅",
+      "era": "midset",
+      "mechanic": "용(2칸 유닛)·보물 용",
+      "firstVersion": "12.11",
+      "lastVersion": "12.16",
+      "firstDate": "2022-06-07",
+      "lastDate": "2022-08-23",
+      "approxDays": 91,
+      "patchCount": 6,
+      "avgChars": 10848,
+      "avgArrows": 97.8,
+      "totalArrows": 587,
+      "realMidPatchCount": 4,
+      "realMidPatchRate": 66.7
+    },
+    {
+      "id": "7.5",
+      "name": "세트 7.5: 미지의 영역",
+      "era": "midset",
+      "mechanic": "용 확장·보물 용 변형",
+      "firstVersion": "12.17",
+      "lastVersion": "12.22",
+      "firstDate": "2022-09-06",
+      "lastDate": "2022-11-15",
+      "approxDays": 84,
+      "patchCount": 6,
+      "avgChars": 7709,
+      "avgArrows": 61.2,
+      "totalArrows": 367,
+      "realMidPatchCount": 4,
+      "realMidPatchRate": 66.7
+    },
+    {
+      "id": "8",
+      "name": "세트 8: 괴물 습격!",
+      "era": "midset",
+      "mechanic": "영웅 증강·아이템 모루",
+      "firstVersion": "12.23",
+      "lastVersion": "13.5",
+      "firstDate": "2022-12-06",
+      "lastDate": "2023-03-07",
+      "approxDays": 105,
+      "patchCount": 5,
+      "avgChars": 14212,
+      "avgArrows": 117,
+      "totalArrows": 585,
+      "realMidPatchCount": 2,
+      "realMidPatchRate": 40
+    },
+    {
+      "id": "8.5",
+      "name": "세트 8.5: 치명적 오류!!",
+      "era": "midset",
+      "mechanic": "오류 공동 선택",
+      "firstVersion": "13.6",
+      "lastVersion": "13.11",
+      "firstDate": "2023-03-21",
+      "lastDate": "2023-05-31",
+      "approxDays": 85,
+      "patchCount": 6,
+      "avgChars": 8143,
+      "avgArrows": 54.3,
+      "totalArrows": 326,
+      "realMidPatchCount": 2,
+      "realMidPatchRate": 33.3
+    },
+    {
+      "id": "9",
+      "name": "세트 9: 룬테라 리포지드",
+      "era": "midset",
+      "mechanic": "지역 차원문·전설",
+      "firstVersion": "13.12",
+      "lastVersion": "13.17",
+      "firstDate": "2023-06-13",
+      "lastDate": "2023-08-29",
+      "approxDays": 91,
+      "patchCount": 6,
+      "avgChars": 13717,
+      "avgArrows": 105.5,
+      "totalArrows": 633,
+      "realMidPatchCount": 3,
+      "realMidPatchRate": 50
+    },
+    {
+      "id": "9.5",
+      "name": "세트 9.5: 수평선 너머로",
+      "era": "midset",
+      "mechanic": "차원문 확장 (마지막 미드셋)",
+      "firstVersion": "13.18",
+      "lastVersion": "13.22",
+      "firstDate": "2023-09-12",
+      "lastDate": "2023-11-07",
+      "approxDays": 70,
+      "patchCount": 5,
+      "avgChars": 13083,
+      "avgArrows": 111.6,
+      "totalArrows": 558,
+      "realMidPatchCount": 4,
+      "realMidPatchRate": 80
+    },
+    {
+      "id": "10",
+      "name": "세트 10: 리믹스 럼블",
+      "era": "three_set",
+      "mechanic": "헤드라이너·10레벨·연 3세트 시작",
+      "firstVersion": "13.23",
+      "lastVersion": "14.5",
+      "firstDate": "2023-11-20",
+      "lastDate": "2024-03-05",
+      "approxDays": 120,
+      "patchCount": 7,
+      "avgChars": 9930,
+      "avgArrows": 70.9,
+      "totalArrows": 496,
+      "realMidPatchCount": 2,
+      "realMidPatchRate": 28.6
+    },
+    {
+      "id": "11",
+      "name": "세트 11: 먹물 우화",
+      "era": "three_set",
+      "mechanic": "조우자",
+      "firstVersion": "14.6",
+      "lastVersion": "14.14",
+      "firstDate": "2024-03-19",
+      "lastDate": "2024-07-16",
+      "approxDays": 133,
+      "patchCount": 9,
+      "avgChars": 9136,
+      "avgArrows": 51.3,
+      "totalArrows": 462,
+      "realMidPatchCount": 4,
+      "realMidPatchRate": 44.4
+    },
+    {
+      "id": "12",
+      "name": "세트 12: 마법 아수라장",
+      "era": "three_set",
+      "mechanic": "주술·프라이팬 도입",
+      "firstVersion": "14.15",
+      "lastVersion": "14.22",
+      "firstDate": "2024-07-30",
+      "lastDate": "2024-11-05",
+      "approxDays": 112,
+      "patchCount": 8,
+      "avgChars": 12389,
+      "avgArrows": 94.4,
+      "totalArrows": 755,
+      "realMidPatchCount": 6,
+      "realMidPatchRate": 75
+    },
+    {
+      "id": "13",
+      "name": "세트 13: 아케인의 세계로",
+      "era": "three_set",
+      "mechanic": "이상 현상·6코스트·버전 세트 동기화",
+      "firstVersion": "14.23",
+      "lastVersion": "13.8 (2025)",
+      "firstDate": "2024-11-19",
+      "lastDate": "2025-03-18",
+      "approxDays": 133,
+      "patchCount": 8,
+      "avgChars": 9525,
+      "avgArrows": 88,
+      "totalArrows": 704,
+      "realMidPatchCount": 3,
+      "realMidPatchRate": 37.5
+    },
+    {
+      "id": "14",
+      "name": "세트 14: 사이버 시티",
+      "era": "three_set",
+      "mechanic": "해킹·핵심 아이템 개편(14.5)",
+      "firstVersion": "14.1 (2025)",
+      "lastVersion": "14.8 (2025)",
+      "firstDate": "2025-04-01",
+      "lastDate": "2025-07-15",
+      "approxDays": 119,
+      "patchCount": 8,
+      "avgChars": 8304,
+      "avgArrows": 67.3,
+      "totalArrows": 538,
+      "realMidPatchCount": 1,
+      "realMidPatchRate": 12.5
+    },
+    {
+      "id": "15",
+      "name": "세트 15: K.O. 콜로세움",
+      "era": "three_set",
+      "mechanic": "파워 업·아오 신의 승천",
+      "firstVersion": "15.1",
+      "lastVersion": "15.9",
+      "firstDate": "2025-07-29",
+      "lastDate": "2025-11-18",
+      "approxDays": 126,
+      "patchCount": 9,
+      "avgChars": 10944,
+      "avgArrows": 88.2,
+      "totalArrows": 794,
+      "realMidPatchCount": 4,
+      "realMidPatchRate": 44.4
+    },
+    {
+      "id": "16",
+      "name": "세트 16: 신화와 전설",
+      "era": "three_set",
+      "mechanic": "해금 유닛 체계 최초 도입",
+      "firstVersion": "16.1",
+      "lastVersion": "16.8",
+      "firstDate": "2025-12-02",
+      "lastDate": "2026-03-31",
+      "approxDays": 133,
+      "patchCount": 8,
+      "avgChars": 11396,
+      "avgArrows": 128,
+      "totalArrows": 1024,
+      "realMidPatchCount": 3,
+      "realMidPatchRate": 37.5
+    },
+    {
+      "id": "17",
+      "name": "세트 17: 우주의 신들",
+      "era": "three_set",
+      "mechanic": "우주의 신·신의 축복",
+      "firstVersion": "17.1",
+      "lastVersion": "17.9",
+      "firstDate": "2026-04-14",
+      "lastDate": "2026-08-11",
+      "approxDays": 133,
+      "patchCount": 9,
+      "avgChars": 8519,
+      "avgArrows": 81.2,
+      "totalArrows": 731,
+      "realMidPatchCount": 4,
+      "realMidPatchRate": 44.4
+    },
+    {
+      "id": "18",
+      "name": "세트 18: 신비의 숲",
+      "era": "three_set",
+      "mechanic": "수호령·단독 클라이언트 초기 버전",
+      "firstVersion": "18.1",
+      "lastVersion": "18.7",
+      "firstDate": "2026-08-25",
+      "lastDate": "2026-11-17",
+      "approxDays": 98,
+      "patchCount": 7,
+      "avgChars": 13109,
+      "avgArrows": 84.1,
+      "totalArrows": 589,
+      "realMidPatchCount": 6,
+      "realMidPatchRate": 85.7
+    },
+    {
+      "id": "19",
+      "name": "세트 19: 프리즘 투어",
+      "era": "three_set",
+      "mechanic": "해금 체계 복귀·언리얼 엔진 전환",
+      "firstVersion": "19.1",
+      "lastVersion": "19.2",
+      "firstDate": "2026-12-01",
+      "lastDate": "2026-12-15",
+      "approxDays": 28,
+      "patchCount": 2,
+      "avgChars": 15002,
+      "avgArrows": 77,
+      "totalArrows": 154,
+      "realMidPatchCount": 1,
+      "realMidPatchRate": 50
+    }
+  ],
+  "eraComparison": {
+    "midsetEra": {
+      "label": "미드셋(.5) 체제 (세트 3~9.5, 2020.03~2023.11)",
+      "patchCount": 88,
+      "avgChars": 7827,
+      "avgArrows": 62.2,
+      "realMidPatchRate": 53.4
+    },
+    "threeSetEra": {
+      "label": "연 3세트 체제 (세트 10~19, 2023.11~2026.12)",
+      "patchCount": 75,
+      "avgChars": 10421,
+      "avgArrows": 83.3,
+      "realMidPatchRate": 45.3
+    }
+  },
+  "setLifecycleCurve": [
+    {
+      "stage": "1. 세트 출시 (.1)",
+      "samplePatches": 9,
+      "avgChars": 14530,
+      "avgArrows": 94.7,
+      "realMidPatchRate": 88.9
+    },
+    {
+      "stage": "2. 첫 대형 밸런스 (.2)",
+      "samplePatches": 9,
+      "avgChars": 14484,
+      "avgArrows": 129.9,
+      "realMidPatchRate": 66.7
+    },
+    {
+      "stage": "3. 초반 메타 정착 (.3~.4)",
+      "samplePatches": 18,
+      "avgChars": 12675,
+      "avgArrows": 104.8,
+      "realMidPatchRate": 44.4
+    },
+    {
+      "stage": "4. 중후반 미세 조정",
+      "samplePatches": 19,
+      "avgChars": 9049,
+      "avgArrows": 81.6,
+      "realMidPatchRate": 36.8
+    },
+    {
+      "stage": "5. 대회/전략가의 왕관 직전",
+      "samplePatches": 9,
+      "avgChars": 5090,
+      "avgArrows": 33.6,
+      "realMidPatchRate": 33.3
+    },
+    {
+      "stage": "6. 세트 피날레/예능 (마지막)",
+      "samplePatches": 9,
+      "avgChars": 4950,
+      "avgArrows": 37,
+      "realMidPatchRate": 11.1
+    }
+  ],
+  "byMonth": [
+    {
+      "month": 1,
+      "patchCount": 13,
+      "avgChars": 10046,
+      "avgArrows": 91.1,
+      "realMidPatchRate": 38.5
+    },
+    {
+      "month": 2,
+      "patchCount": 14,
+      "avgChars": 7079,
+      "avgArrows": 60.9,
+      "realMidPatchRate": 35.7
+    },
+    {
+      "month": 3,
+      "patchCount": 17,
+      "avgChars": 6855,
+      "avgArrows": 53.6,
+      "realMidPatchRate": 35.3
+    },
+    {
+      "month": 4,
+      "patchCount": 16,
+      "avgChars": 8918,
+      "avgArrows": 67.8,
+      "realMidPatchRate": 50
+    },
+    {
+      "month": 5,
+      "patchCount": 15,
+      "avgChars": 6461,
+      "avgArrows": 54.1,
+      "realMidPatchRate": 33.3
+    },
+    {
+      "month": 6,
+      "patchCount": 14,
+      "avgChars": 8974,
+      "avgArrows": 73.9,
+      "realMidPatchRate": 42.9
+    },
+    {
+      "month": 7,
+      "patchCount": 13,
+      "avgChars": 8282,
+      "avgArrows": 61,
+      "realMidPatchRate": 53.8
+    },
+    {
+      "month": 8,
+      "patchCount": 15,
+      "avgChars": 8893,
+      "avgArrows": 76.7,
+      "realMidPatchRate": 53.3
+    },
+    {
+      "month": 9,
+      "patchCount": 15,
+      "avgChars": 11692,
+      "avgArrows": 90.4,
+      "realMidPatchRate": 60
+    },
+    {
+      "month": 10,
+      "patchCount": 14,
+      "avgChars": 8270,
+      "avgArrows": 65.1,
+      "realMidPatchRate": 78.6
+    },
+    {
+      "month": 11,
+      "patchCount": 14,
+      "avgChars": 6917,
+      "avgArrows": 44.9,
+      "realMidPatchRate": 57.1
+    },
+    {
+      "month": 12,
+      "patchCount": 8,
+      "avgChars": 17766,
+      "avgArrows": 142.1,
+      "realMidPatchRate": 62.5
+    }
+  ],
+  "topByArrows": [
+    {
+      "version": "16.1",
+      "date": "2025-12-02",
+      "setName": "세트 16: 신화와 전설",
+      "arrows": 331,
+      "chars": 24021,
+      "hasRealMidPatch": true,
+      "title": "전략적 팀 전투 16.1 패치"
+    },
+    {
+      "version": "13.1",
+      "date": "2023-01-10",
+      "setName": "세트 8: 괴물 습격!",
+      "arrows": 252,
+      "chars": 24082,
+      "hasRealMidPatch": true,
+      "title": "[#5] 13.1 전략적 팀 전투 패치 노트 (수정)"
+    },
+    {
+      "version": "13.18",
+      "date": "2023-09-12",
+      "setName": "세트 9.5: 수평선 너머로",
+      "arrows": 247,
+      "chars": 26022,
+      "hasRealMidPatch": true,
+      "title": "[#1] 13.18 전략적 팀 전투 패치 노트 (수정)"
+    },
+    {
+      "version": "13.13",
+      "date": "2023-06-27",
+      "setName": "세트 9: 룬테라 리포지드",
+      "arrows": 219,
+      "chars": 19510,
+      "hasRealMidPatch": true,
+      "title": "[#4] 13.13 전략적 팀 전투 패치 노트 (수정)"
+    },
+    {
+      "version": "11.24",
+      "date": "2021-12-07",
+      "setName": "세트 6: 기계와 장치",
+      "arrows": 196,
+      "chars": 33124,
+      "hasRealMidPatch": true,
+      "title": "[#2] 11.24 전략적 팀 전투 패치 노트(수정)"
+    },
+    {
+      "version": "14.17",
+      "date": "2024-08-27",
+      "setName": "세트 12: 마법 아수라장",
+      "arrows": 183,
+      "chars": 15005,
+      "hasRealMidPatch": true,
+      "title": "14.17 전략적 팀 전투 패치 노트"
+    },
+    {
+      "version": "18.2",
+      "date": "2026-09-09",
+      "setName": "세트 18: 신비의 숲",
+      "arrows": 182,
+      "chars": 19013,
+      "hasRealMidPatch": true,
+      "title": "전략적 팀 전투 18.2 패치"
+    },
+    {
+      "version": "14.24",
+      "date": "2024-12-10",
+      "setName": "세트 13: 아케인의 세계로",
+      "arrows": 177,
+      "chars": 19591,
+      "hasRealMidPatch": false,
+      "title": "[#1] 14.24 전략적 팀 전투 패치 노트 (수정)"
+    },
+    {
+      "version": "17.2",
+      "date": "2026-04-28",
+      "setName": "세트 17: 우주의 신들",
+      "arrows": 177,
+      "chars": 16975,
+      "hasRealMidPatch": true,
+      "title": "전략적 팀 전투 17.2 패치"
+    },
+    {
+      "version": "12.14",
+      "date": "2022-07-26",
+      "setName": "세트 7: 용의 땅",
+      "arrows": 176,
+      "chars": 14736,
+      "hasRealMidPatch": true,
+      "title": "[#2] 12.14 전략적 팀 전투 패치 노트 (수정)"
+    }
+  ],
+  "topByChars": [
+    {
+      "version": "11.24",
+      "date": "2021-12-07",
+      "setName": "세트 6: 기계와 장치",
+      "chars": 33124,
+      "arrows": 196,
+      "hasRealMidPatch": true,
+      "title": "[#2] 11.24 전략적 팀 전투 패치 노트(수정)"
+    },
+    {
+      "version": "13.18",
+      "date": "2023-09-12",
+      "setName": "세트 9.5: 수평선 너머로",
+      "chars": 26022,
+      "arrows": 247,
+      "hasRealMidPatch": true,
+      "title": "[#1] 13.18 전략적 팀 전투 패치 노트 (수정)"
+    },
+    {
+      "version": "14.18",
+      "date": "2024-09-10",
+      "setName": "세트 12: 마법 아수라장",
+      "chars": 24330,
+      "arrows": 139,
+      "hasRealMidPatch": true,
+      "title": "[#2] 14.18 전략적 팀 전투 패치 노트(수정)"
+    },
+    {
+      "version": "13.1",
+      "date": "2023-01-10",
+      "setName": "세트 8: 괴물 습격!",
+      "chars": 24082,
+      "arrows": 252,
+      "hasRealMidPatch": true,
+      "title": "[#5] 13.1 전략적 팀 전투 패치 노트 (수정)"
+    },
+    {
+      "version": "16.1",
+      "date": "2025-12-02",
+      "setName": "세트 16: 신화와 전설",
+      "chars": 24021,
+      "arrows": 331,
+      "hasRealMidPatch": true,
+      "title": "전략적 팀 전투 16.1 패치"
+    },
+    {
+      "version": "14.24",
+      "date": "2024-12-10",
+      "setName": "세트 13: 아케인의 세계로",
+      "chars": 19591,
+      "arrows": 177,
+      "hasRealMidPatch": false,
+      "title": "[#1] 14.24 전략적 팀 전투 패치 노트 (수정)"
+    },
+    {
+      "version": "13.13",
+      "date": "2023-06-27",
+      "setName": "세트 9: 룬테라 리포지드",
+      "chars": 19510,
+      "arrows": 219,
+      "hasRealMidPatch": true,
+      "title": "[#4] 13.13 전략적 팀 전투 패치 노트 (수정)"
+    },
+    {
+      "version": "18.2",
+      "date": "2026-09-09",
+      "setName": "세트 18: 신비의 숲",
+      "chars": 19013,
+      "arrows": 182,
+      "hasRealMidPatch": true,
+      "title": "전략적 팀 전투 18.2 패치"
+    },
+    {
+      "version": "13.14",
+      "date": "2023-07-18",
+      "setName": "세트 9: 룬테라 리포지드",
+      "chars": 18696,
+      "arrows": 116,
+      "hasRealMidPatch": true,
+      "title": "[#3] 13.14 전략적 팀 전투 패치 노트 (수정)"
+    },
+    {
+      "version": "13.6",
+      "date": "2023-03-21",
+      "setName": "세트 8.5: 치명적 오류!!",
+      "chars": 18088,
+      "arrows": 118,
+      "hasRealMidPatch": true,
+      "title": "[#3] 13.6 전략적 팀 전투 패치 노트 (수정)"
+    }
+  ],
+  "topChampions": [
+    {
+      "name": "징크스",
+      "patchCount": 73,
+      "patchSharePct": 43.5,
+      "lineMentions": 127,
+      "setCount": 21
+    },
+    {
+      "name": "야스오",
+      "patchCount": 62,
+      "patchSharePct": 36.9,
+      "lineMentions": 111,
+      "setCount": 19
+    },
+    {
+      "name": "애쉬",
+      "patchCount": 60,
+      "patchSharePct": 35.7,
+      "lineMentions": 121,
+      "setCount": 20
+    },
+    {
+      "name": "니코",
+      "patchCount": 60,
+      "patchSharePct": 35.7,
+      "lineMentions": 110,
+      "setCount": 21
+    },
+    {
+      "name": "케일",
+      "patchCount": 56,
+      "patchSharePct": 33.3,
+      "lineMentions": 104,
+      "setCount": 21
+    },
+    {
+      "name": "이즈리얼",
+      "patchCount": 55,
+      "patchSharePct": 32.7,
+      "lineMentions": 87,
+      "setCount": 18
+    },
+    {
+      "name": "카이사",
+      "patchCount": 54,
+      "patchSharePct": 32.1,
+      "lineMentions": 95,
+      "setCount": 17
+    },
+    {
+      "name": "럭스",
+      "patchCount": 51,
+      "patchSharePct": 30.4,
+      "lineMentions": 106,
+      "setCount": 18
+    },
+    {
+      "name": "아리",
+      "patchCount": 50,
+      "patchSharePct": 29.8,
+      "lineMentions": 99,
+      "setCount": 16
+    },
+    {
+      "name": "아트록스",
+      "patchCount": 49,
+      "patchSharePct": 29.2,
+      "lineMentions": 97,
+      "setCount": 16
+    },
+    {
+      "name": "갈리오",
+      "patchCount": 48,
+      "patchSharePct": 28.6,
+      "lineMentions": 90,
+      "setCount": 16
+    },
+    {
+      "name": "가렌",
+      "patchCount": 48,
+      "patchSharePct": 28.6,
+      "lineMentions": 88,
+      "setCount": 16
+    },
+    {
+      "name": "다리우스",
+      "patchCount": 46,
+      "patchSharePct": 27.4,
+      "lineMentions": 78,
+      "setCount": 15
+    },
+    {
+      "name": "에코",
+      "patchCount": 45,
+      "patchSharePct": 26.8,
+      "lineMentions": 84,
+      "setCount": 16
+    },
+    {
+      "name": "리 신",
+      "patchCount": 43,
+      "patchSharePct": 25.6,
+      "lineMentions": 90,
+      "setCount": 15
+    },
+    {
+      "name": "룰루",
+      "patchCount": 43,
+      "patchSharePct": 25.6,
+      "lineMentions": 65,
+      "setCount": 18
+    },
+    {
+      "name": "잭스",
+      "patchCount": 42,
+      "patchSharePct": 25,
+      "lineMentions": 71,
+      "setCount": 13
+    },
+    {
+      "name": "오른",
+      "patchCount": 41,
+      "patchSharePct": 24.4,
+      "lineMentions": 96,
+      "setCount": 15
+    },
+    {
+      "name": "미스 포츈",
+      "patchCount": 41,
+      "patchSharePct": 24.4,
+      "lineMentions": 73,
+      "setCount": 13
+    },
+    {
+      "name": "뽀삐",
+      "patchCount": 41,
+      "patchSharePct": 24.4,
+      "lineMentions": 69,
+      "setCount": 15
+    },
+    {
+      "name": "아펠리오스",
+      "patchCount": 40,
+      "patchSharePct": 23.8,
+      "lineMentions": 91,
+      "setCount": 15
+    },
+    {
+      "name": "드레이븐",
+      "patchCount": 40,
+      "patchSharePct": 23.8,
+      "lineMentions": 79,
+      "setCount": 14
+    },
+    {
+      "name": "워윅",
+      "patchCount": 40,
+      "patchSharePct": 23.8,
+      "lineMentions": 78,
+      "setCount": 14
+    },
+    {
+      "name": "쉔",
+      "patchCount": 40,
+      "patchSharePct": 23.8,
+      "lineMentions": 75,
+      "setCount": 15
+    },
+    {
+      "name": "제드",
+      "patchCount": 40,
+      "patchSharePct": 23.8,
+      "lineMentions": 74,
+      "setCount": 15
+    }
+  ],
+  "topItems": [
+    {
+      "name": "스태틱의 단검",
+      "patchCount": 43,
+      "patchSharePct": 25.6,
+      "lineMentions": 83
+    },
+    {
+      "name": "정의의 손길",
+      "patchCount": 39,
+      "patchSharePct": 23.2,
+      "lineMentions": 57
+    },
+    {
+      "name": "거인 학살자",
+      "patchCount": 34,
+      "patchSharePct": 20.2,
+      "lineMentions": 60
+    },
+    {
+      "name": "구인수의 격노검",
+      "patchCount": 32,
+      "patchSharePct": 19,
+      "lineMentions": 51
+    },
+    {
+      "name": "거인의 결의",
+      "patchCount": 32,
+      "patchSharePct": 19,
+      "lineMentions": 47
+    },
+    {
+      "name": "마법공학 총검",
+      "patchCount": 32,
+      "patchSharePct": 19,
+      "lineMentions": 45
+    },
+    {
+      "name": "루난의 허리케인",
+      "patchCount": 31,
+      "patchSharePct": 18.5,
+      "lineMentions": 44
+    },
+    {
+      "name": "도적의 장갑",
+      "patchCount": 31,
+      "patchSharePct": 18.5,
+      "lineMentions": 41
+    },
+    {
+      "name": "모렐로노미콘",
+      "patchCount": 30,
+      "patchSharePct": 17.9,
+      "lineMentions": 44
+    },
+    {
+      "name": "가고일 돌갑옷",
+      "patchCount": 30,
+      "patchSharePct": 17.9,
+      "lineMentions": 43
+    },
+    {
+      "name": "죽음의 검",
+      "patchCount": 30,
+      "patchSharePct": 17.9,
+      "lineMentions": 42
+    },
+    {
+      "name": "푸른 파수꾼 (블루)",
+      "patchCount": 29,
+      "patchSharePct": 17.3,
+      "lineMentions": 52
+    },
+    {
+      "name": "이온 충격기",
+      "patchCount": 29,
+      "patchSharePct": 17.3,
+      "lineMentions": 51
+    },
+    {
+      "name": "피바라기",
+      "patchCount": 28,
+      "patchSharePct": 16.7,
+      "lineMentions": 54
+    },
+    {
+      "name": "쇼진의 창",
+      "patchCount": 28,
+      "patchSharePct": 16.7,
+      "lineMentions": 49
+    },
+    {
+      "name": "고속 연사포",
+      "patchCount": 28,
+      "patchSharePct": 16.7,
+      "lineMentions": 40
+    },
+    {
+      "name": "덤불 조끼",
+      "patchCount": 26,
+      "patchSharePct": 15.5,
+      "lineMentions": 52
+    },
+    {
+      "name": "태양불꽃 망토",
+      "patchCount": 26,
+      "patchSharePct": 15.5,
+      "lineMentions": 40
+    },
+    {
+      "name": "용의 발톱",
+      "patchCount": 25,
+      "patchSharePct": 14.9,
+      "lineMentions": 48
+    },
+    {
+      "name": "보석 건틀릿",
+      "patchCount": 24,
+      "patchSharePct": 14.3,
+      "lineMentions": 32
+    }
+  ],
+  "systemTrends": [
+    {
+      "key": "증강",
+      "label": "증강 / 증강체",
+      "totalPatches": 120,
+      "yearly": {
+        "2020": 0,
+        "2021": 3,
+        "2022": 22,
+        "2023": 23,
+        "2024": 24,
+        "2025": 23,
+        "2026": 25
+      }
+    },
+    {
+      "key": "유물",
+      "label": "유물 / 오른 아이템",
+      "totalPatches": 77,
+      "yearly": {
+        "2020": 0,
+        "2021": 4,
+        "2022": 9,
+        "2023": 11,
+        "2024": 19,
+        "2025": 17,
+        "2026": 17
+      }
+    },
+    {
+      "key": "찬란한",
+      "label": "찬란한 아이템",
+      "totalPatches": 75,
+      "yearly": {
+        "2020": 0,
+        "2021": 5,
+        "2022": 8,
+        "2023": 15,
+        "2024": 16,
+        "2025": 15,
+        "2026": 16
+      }
+    },
+    {
+      "key": "상징",
+      "label": "상징 / 뒤집개 / 프라이팬",
+      "totalPatches": 110,
+      "yearly": {
+        "2020": 7,
+        "2021": 10,
+        "2022": 15,
+        "2023": 19,
+        "2024": 20,
+        "2025": 18,
+        "2026": 21
+      }
+    },
+    {
+      "key": "조우자",
+      "label": "조우자 (시작 조우자 포함)",
+      "totalPatches": 41,
+      "yearly": {
+        "2020": 0,
+        "2021": 0,
+        "2022": 0,
+        "2023": 0,
+        "2024": 10,
+        "2025": 20,
+        "2026": 11
+      }
+    },
+    {
+      "key": "차원문",
+      "label": "지역 차원문 (즈롯 제외)",
+      "totalPatches": 45,
+      "yearly": {
+        "2020": 0,
+        "2021": 3,
+        "2022": 2,
+        "2023": 16,
+        "2024": 15,
+        "2025": 5,
+        "2026": 4
+      }
+    },
+    {
+      "key": "해금",
+      "label": "해금 유닛/체계",
+      "totalPatches": 12,
+      "yearly": {
+        "2020": 0,
+        "2021": 0,
+        "2022": 0,
+        "2023": 0,
+        "2024": 0,
+        "2025": 1,
+        "2026": 11
+      }
+    },
+    {
+      "key": "더블업",
+      "label": "더블 업 모드",
+      "totalPatches": 68,
+      "yearly": {
+        "2020": 0,
+        "2021": 4,
+        "2022": 16,
+        "2023": 12,
+        "2024": 12,
+        "2025": 15,
+        "2026": 9
+      }
+    },
+    {
+      "key": "초고속",
+      "label": "초고속 모드 (2025.07 종료)",
+      "totalPatches": 57,
+      "yearly": {
+        "2020": 0,
+        "2021": 9,
+        "2022": 16,
+        "2023": 14,
+        "2024": 12,
+        "2025": 6,
+        "2026": 0
+      }
+    },
+    {
+      "key": "부활",
+      "label": "세트 부활 (Revival)",
+      "totalPatches": 20,
+      "yearly": {
+        "2020": 0,
+        "2021": 0,
+        "2022": 0,
+        "2023": 0,
+        "2024": 4,
+        "2025": 11,
+        "2026": 5
+      }
+    },
+    {
+      "key": "배불뚝이",
+      "label": "배불뚝이의 보물 / 예능 패치",
+      "totalPatches": 29,
+      "yearly": {
+        "2020": 0,
+        "2021": 2,
+        "2022": 1,
+        "2023": 3,
+        "2024": 4,
+        "2025": 6,
+        "2026": 13
+      }
+    },
+    {
+      "key": "뱅가드",
+      "label": "라이엇 뱅가드 (안티치트)",
+      "totalPatches": 4,
+      "yearly": {
+        "2020": 0,
+        "2021": 0,
+        "2022": 0,
+        "2023": 0,
+        "2024": 4,
+        "2025": 0,
+        "2026": 0
+      }
+    },
+    {
+      "key": "모바일",
+      "label": "모바일 최적화/UI",
+      "totalPatches": 66,
+      "yearly": {
+        "2020": 13,
+        "2021": 8,
+        "2022": 11,
+        "2023": 7,
+        "2024": 8,
+        "2025": 8,
+        "2026": 11
+      }
+    },
+    {
+      "key": "언리얼단독",
+      "label": "단독 클라이언트 / 언리얼 엔진",
+      "totalPatches": 5,
+      "yearly": {
+        "2020": 0,
+        "2021": 0,
+        "2022": 0,
+        "2023": 0,
+        "2024": 0,
+        "2025": 0,
+        "2026": 5
+      }
+    }
+  ]
+}

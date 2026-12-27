@@ -1,0 +1,251 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import * as fs from 'node:fs';
+import * as os from 'node:os';
+import * as path from 'node:path';
+import { createRequire } from 'node:module';
+
+const require = createRequire(import.meta.url);
+
+const { ConfigStore, sanitizeConfig, normalizeAccelerator, DEFAULT_CONFIG } = require('../dist/main/configStore.js');
+const { decomposeHangul, jamoSimilarity, matchDictionaryTerms } = require('../dist/main/localOcr.js');
+const { extractTelemetryFromOcr, buildLocalAdviceFromTelemetry, LocalTftCoach } = require('../dist/main/localCoach.js');
+const { checkPostPatchFreshness, computePostPatchWindowDays, isPatchAtLeast, mergeMultiSourceComps } = require('../dist/main/metaFilter.js');
+const { encodeRgbaToPng } = require('../dist/main/trayIcon.js');
+
+test('sanitizeConfig는 무API 설정·출력 모드·사용자 지정 단축키를 안전하게 검증한다', () => {
+  const sanitized = sanitizeConfig({
+    persona: 'invalid',
+    outputMode: 'overlay_text',
+    overlayTextPosition: 'bottom',
+    overlayTextFontSize: 'xlarge',
+    overlayTextDurationSec: 25,
+    hotkeyCapture: 'Alt+Q',
+    hotkeyToggleOutputMode: 'F6',
+    ttsVolume: 5,
+    ttsSpeed: 0.1,
+    overlayOpacity: 0.05,
+  });
+
+  assert.equal(sanitized.persona, DEFAULT_CONFIG.persona);
+  assert.equal(sanitized.outputMode, 'overlay_text');
+  assert.equal(sanitized.overlayTextPosition, 'bottom');
+  assert.equal(sanitized.overlayTextFontSize, 'xlarge');
+  assert.equal(sanitized.overlayTextDurationSec, 25);
+  assert.equal(sanitized.hotkeyCapture, 'Alt+Q');
+  assert.equal(sanitized.hotkeyToggleOutputMode, 'F6');
+  assert.equal(sanitized.ttsVolume, 1);
+  assert.equal(sanitized.ttsSpeed, 0.75);
+  assert.equal(sanitized.overlayOpacity, 0.35);
+  assert.equal(normalizeAccelerator('잘못된키$$$', 'F10'), 'F10');
+});
+
+test('ConfigStore는 변경된 단축키와 출력 모드를 디스크에 영구 저장·복원한다', () => {
+  const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'tft-overlay-cfg-'));
+  try {
+    const store1 = new ConfigStore(tempDir);
+    store1.update({
+      persona: 'challenger',
+      outputMode: 'both',
+      hotkeyCapture: 'Insert',
+      overlayOpacity: 0.85,
+    });
+
+    const store2 = new ConfigStore(tempDir);
+    const loaded = store2.get();
+    assert.equal(loaded.persona, 'challenger');
+    assert.equal(loaded.outputMode, 'both');
+    assert.equal(loaded.hotkeyCapture, 'Insert');
+    assert.equal(loaded.overlayOpacity, 0.85);
+  } finally {
+    fs.rmSync(tempDir, { recursive: true, force: true });
+  }
+});
+
+test('한글 자모 분해 퍼지 매칭은 Windows OCR 오인식(에니/물루/타력/이l쉬)을 정확히 복원한다', () => {
+  assert.ok(decomposeHangul('애쉬').length > 0);
+  assert.ok(jamoSimilarity('에니', '애니') >= 0.75);
+  assert.ok(jamoSimilarity('물루', '룰루') >= 0.75);
+  assert.ok(jamoSimilarity('타력', '타릭') >= 0.75);
+
+  const matched = matchDictionaryTerms(
+    ['이l쉬', '에니', '물루', '타력', '자크'],
+    ['애쉬', '애니', '룰루', '타릭', '자크', '모데카이저', '키아나']
+  );
+
+  assert.ok(matched.includes('애쉬'));
+  assert.ok(matched.includes('애니'));
+  assert.ok(matched.includes('룰루'));
+  assert.ok(matched.includes('타릭'));
+  assert.ok(matched.includes('자크'));
+});
+
+test('extractTelemetryFromOcr 및 buildLocalAdviceFromTelemetry는 19.2b 메타와 골드/이자/상점 기반으로 실전 훈수를 생성한다', () => {
+  const mockOcr = {
+    width: 1280,
+    height: 720,
+    language: 'ko',
+    fullText: '3-2 전쟁기계 4 무법자 2 레벨 6 48 애쉬 애니 룰루 타릭 자크',
+    elapsedMs: 420,
+    lines: [
+      { text: '3-2', nx: 0.46, ny: 0.02, nw: 0.05, nh: 0.03 },
+      { text: '전쟁기계 4', nx: 0.02, ny: 0.25, nw: 0.08, nh: 0.03 },
+      { text: '레벨 6', nx: 0.09, ny: 0.85, nw: 0.05, nh: 0.03 },
+      { text: '48', nx: 0.49, ny: 0.81, nw: 0.03, nh: 0.03 },
+      { text: '이l쉬 에니 물루 타력 자크', nx: 0.26, ny: 0.9, nw: 0.3, nh: 0.03 },
+    ],
+  };
+
+  const mockMeta = {
+    generatedAt: '2026-12-27T00:00:00Z',
+    anchor: {
+      setNumber: 19,
+      setName: '프리즘 투어',
+      basePatch: '19.2',
+      basePatchDate: '2026-12-15',
+      effectivePatch: '19.2b',
+      effectivePatchDate: '2026-12-18',
+      midPatchNotes: ['Annie Shield: 325/375/525 AP → 300/350/475 AP'],
+      patchHighlights: { traits: [], champions: [], itemsAndAugments: [], systemChanges: [] },
+      sourceUrl: '',
+    },
+    sources: [],
+    consensusComps: [
+      {
+        id: 'comp-1',
+        name: '전쟁기계 애쉬',
+        tier: 'S',
+        sources: ['OP.GG', 'MetaTFT', 'LoLCHESS'],
+        sourceCount: 3,
+        avgPlacement: 4.09,
+        top4Rate: 59.4,
+        winRate: 10.7,
+        sampleGames: 200000,
+        playstyle: '리롤',
+        units: ['애쉬', '애니', '룰루', '타릭', '자크'],
+        traits: ['전쟁기계'],
+        coreBuilds: [
+          { champion: '애쉬', items: ['무한의 대검', '최후의 속삭임', '죽음의 검'] },
+          { champion: '애니', items: ['가고일 돌갑옷', '크라운가드'] },
+        ],
+        augments: [],
+        postPatchVerified: true,
+      },
+    ],
+    topUnits: [],
+    topItems: [],
+    topTraits: [],
+    coachPromptContext: '',
+  };
+
+  const tel = extractTelemetryFromOcr(mockOcr, 'League of Legends (TM) Client', mockMeta, null);
+  assert.equal(tel.isLikelyTft, true);
+  assert.equal(tel.stage, '3-2');
+  assert.equal(tel.level, 6);
+  assert.equal(tel.gold, 48);
+  assert.ok(tel.activeTraits.includes('전쟁기계'));
+  assert.ok(tel.shopChampions.includes('애쉬'));
+
+  const advice = buildLocalAdviceFromTelemetry(
+    tel,
+    sanitizeConfig({ persona: 'spicy', autoInjectLatestMeta: true }),
+    mockMeta,
+    null,
+    'League of Legends (TM) Client'
+  );
+  assert.equal(advice.urgency, 'high');
+  assert.ok(advice.headline.includes('50'));
+  assert.ok(advice.actionItems.some((a) => a.includes('전쟁기계 애쉬')));
+  assert.ok(advice.actionItems.some((a) => a.includes('애니 보호막')));
+  assert.ok(advice.spokenScript.length > 20);
+});
+
+test('LocalTftCoach는 API 호출 없이 연속 턴 기억(골드 감소 감지)을 유지한다', async () => {
+  let callIdx = 0;
+  const fakeOcr = async () => {
+    callIdx++;
+    return {
+      width: 1280,
+      height: 720,
+      language: 'ko',
+      fullText: callIdx === 1 ? '3-2 레벨 6 54골드 전쟁기계' : '3-5 레벨 6 24골드 전쟁기계',
+      elapsedMs: 120,
+      lines: [
+        { text: callIdx === 1 ? '3-2' : '3-5', nx: 0.48, ny: 0.02, nw: 0.04, nh: 0.03 },
+        { text: '전쟁기계 4', nx: 0.02, ny: 0.25, nw: 0.08, nh: 0.03 },
+        { text: '레벨 6', nx: 0.09, ny: 0.85, nw: 0.05, nh: 0.03 },
+        { text: callIdx === 1 ? '54' : '24', nx: 0.49, ny: 0.81, nw: 0.03, nh: 0.03 },
+      ],
+    };
+  };
+
+  const coach = new LocalTftCoach(fakeOcr);
+  const cfg = sanitizeConfig({ rememberMatchContext: true });
+  const t1 = await coach.analyzeScreenshot(Buffer.from(''), 'TFT', cfg, '.', null, null);
+  const t2 = await coach.analyzeScreenshot(Buffer.from(''), 'TFT', cfg, '.', null, null);
+
+  assert.equal(t1.turnCount, 1);
+  assert.equal(t2.turnCount, 2);
+  assert.ok(t2.advice.spokenScript.includes('30골드'));
+});
+
+test('checkPostPatchFreshness는 최신 패치(19.2b) 이전 버전과 이전 날짜 데이터를 엄격하게 제외한다', () => {
+  const anchor = {
+    basePatch: '19.2',
+    basePatchDate: '2026-12-15',
+    effectivePatch: '19.2b',
+    effectivePatchDate: '2026-12-18',
+  };
+
+  assert.equal(isPatchAtLeast('19.2b', '19.2'), true);
+  assert.equal(isPatchAtLeast('19.1', '19.2'), false);
+  assert.equal(checkPostPatchFreshness({ patchVersion: '19.1', updatedAt: '2026-12-20' }, anchor).keep, false);
+  assert.equal(checkPostPatchFreshness({ patchVersion: '19.2', updatedAt: '2026-12-16' }, anchor).keep, false);
+  assert.equal(checkPostPatchFreshness({ patchVersion: '19.2b', updatedAt: '2026-12-17' }, anchor).keep, false);
+  assert.equal(checkPostPatchFreshness({ patchVersion: '19.2b', updatedAt: '2026-12-20' }, anchor).keep, true);
+  assert.equal(computePostPatchWindowDays('2026-12-18', new Date('2026-12-27T12:00:00Z')), 7);
+});
+
+test('mergeMultiSourceComps는 여러 통계 사이트의 동일 조합을 병합하고 가중 평균 순위를 계산한다', () => {
+  const merged = mergeMultiSourceComps([
+    {
+      sourceName: 'OP.GG',
+      name: '안무가 모데카이저',
+      tier: 'S',
+      avgPlacement: 3.93,
+      top4Rate: 60.4,
+      winRate: 15.7,
+      sampleGames: 60000,
+      units: ['모데카이저', '요릭', '가렌', '멜', '카서스', '렐', '비에고'],
+      traits: ['안무가'],
+      coreBuilds: [{ champion: '모데카이저', items: ['구인수의 격노검', '밤의 끝자락', '피바라기'] }],
+      augments: [],
+    },
+    {
+      sourceName: 'MetaTFT',
+      name: '펜타킬 모데카이저',
+      avgPlacement: 4.13,
+      top4Rate: 56.4,
+      winRate: 14.9,
+      sampleGames: 60000,
+      units: ['모데카이저', '요릭', '가렌', '멜', '카서스', '올라프'],
+      traits: ['펜타킬'],
+      coreBuilds: [],
+      augments: [],
+    },
+  ]);
+
+  assert.equal(merged.length, 1);
+  assert.equal(merged[0].name, '안무가 모데카이저');
+  assert.equal(merged[0].sourceCount, 2);
+  assert.equal(merged[0].avgPlacement, 4.03);
+});
+
+test('encodeRgbaToPng는 유효한 PNG 바이너리 시그니처를 생성한다', () => {
+  const rgba = new Uint8Array(4 * 4 * 4).fill(255);
+  const png = encodeRgbaToPng(4, 4, rgba);
+  assert.equal(png[0], 137);
+  assert.equal(png[1], 80);
+  assert.equal(png[2], 78);
+  assert.equal(png[3], 71);
+});

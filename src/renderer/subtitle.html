@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta
+    http-equiv="Content-Security-Policy"
+    content="default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline';"
+  />
+  <title>TFT 훈수 오버레이 텍스트</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%;
+      height: 100%;
+      background: transparent;
+      overflow: hidden;
+      font-family: 'Pretendard', 'Malgun Gothic', 'Segoe UI', system-ui, sans-serif;
+      color: #f4f7fc;
+      user-select: none;
+    }
+    .wrap {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 8px 14px;
+    }
+    .card {
+      width: 100%;
+      max-width: 780px;
+      background: linear-gradient(160deg, rgba(8, 15, 29, 0.92), rgba(14, 24, 46, 0.92));
+      border: 1.5px solid rgba(200, 170, 110, 0.72);
+      border-radius: 14px;
+      padding: 12px 18px 14px;
+      box-shadow: 0 12px 34px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(240, 230, 210, 0.2);
+      opacity: 0;
+      transform: translateY(-8px);
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+    .card.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    .card.urgency-high {
+      border-color: rgba(255, 108, 120, 0.85);
+      box-shadow: 0 12px 34px rgba(0, 0, 0, 0.7), 0 0 18px rgba(255, 92, 108, 0.22);
+    }
+    .top-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 6px;
+      font-size: 12px;
+    }
+    .badge {
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+    }
+    .badge.high { background: rgba(255, 92, 108, 0.24); color: #ffc7cd; border: 1px solid rgba(255, 92, 108, 0.6); }
+    .badge.medium { background: rgba(245, 185, 66, 0.22); color: #ffe5a8; border: 1px solid rgba(245, 185, 66, 0.55); }
+    .badge.low { background: rgba(58, 210, 159, 0.2); color: #b5f7e1; border: 1px solid rgba(58, 210, 159, 0.55); }
+    .stage {
+      color: #b7c8e0;
+      font-weight: 600;
+      flex: 1;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .mode-pill {
+      font-size: 11px;
+      font-weight: 700;
+      color: #8bf7ed;
+      background: rgba(10, 200, 185, 0.16);
+      border: 1px solid rgba(10, 200, 185, 0.45);
+      padding: 1px 8px;
+      border-radius: 6px;
+    }
+    .headline {
+      color: #f4e8ce;
+      font-weight: 800;
+      line-height: 1.32;
+      margin-bottom: 6px;
+      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.7);
+      word-break: keep-all;
+    }
+    .spoken {
+      color: #eaf2ff;
+      line-height: 1.5;
+      font-weight: 500;
+      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.65);
+      word-break: keep-all;
+    }
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+    .action-chip {
+      font-size: 11.5px;
+      color: #dce9fb;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(200, 170, 110, 0.32);
+      border-radius: 6px;
+      padding: 3px 8px;
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .size-normal .headline { font-size: 15px; }
+    .size-normal .spoken { font-size: 13.5px; }
+    .size-large .headline { font-size: 18px; }
+    .size-large .spoken { font-size: 16px; }
+    .size-xlarge .headline { font-size: 21px; }
+    .size-xlarge .spoken { font-size: 18.5px; }
+    .timer-bar-bg {
+      margin-top: 8px;
+      height: 3px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.1);
+      overflow: hidden;
+    }
+    .timer-bar-fill {
+      height: 100%;
+      width: 100%;
+      background: linear-gradient(90deg, #0ac8b9, #c8aa6e);
+      transform-origin: left center;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div id="card" class="card size-large">
+      <div class="top-row">
+        <span id="badge" class="badge medium">⚡ 추천</span>
+        <span id="stage" class="stage"></span>
+        <span id="mode-pill" class="mode-pill">💬 오버레이 텍스트</span>
+      </div>
+      <div id="headline" class="headline"></div>
+      <div id="spoken" class="spoken"></div>
+      <div id="actions" class="actions"></div>
+      <div id="timer-bg" class="timer-bar-bg">
+        <div id="timer-fill" class="timer-bar-fill"></div>
+      </div>
+    </div>
+  </div>
+  <script>
+    const card = document.getElementById('card');
+    const badge = document.getElementById('badge');
+    const stage = document.getElementById('stage');
+    const modePill = document.getElementById('mode-pill');
+    const headline = document.getElementById('headline');
+    const spoken = document.getElementById('spoken');
+    const actions = document.getElementById('actions');
+    const timerBg = document.getElementById('timer-bg');
+    const timerFill = document.getElementById('timer-fill');
+
+    window.tftSubtitle.onUpdate((p) => {
+      if (!p || !p.visible) {
+        card.classList.remove('visible');
+        return;
+      }
+      const urgencyMap = {
+        high: { text: '🔥 긴급', cls: 'high' },
+        medium: { text: '⚡ 추천', cls: 'medium' },
+        low: { text: '🛡 유지', cls: 'low' },
+      };
+      const u = urgencyMap[p.urgency] || urgencyMap.medium;
+      badge.textContent = u.text;
+      badge.className = `badge ${u.cls}`;
+      stage.textContent = p.stageSummary || '';
+      modePill.textContent =
+        p.outputMode === 'both'
+          ? `🔊+💬 음성+자막 · [${p.captureHotkey}]`
+          : `💬 오버레이 텍스트 · [${p.captureHotkey}]`;
+      headline.textContent = p.headline || '';
+      spoken.textContent = p.spokenScript || '';
+
+      actions.innerHTML = '';
+      (p.actionItems || []).slice(0, 2).forEach((item, idx) => {
+        const div = document.createElement('div');
+        div.className = 'action-chip';
+        div.textContent = `${idx + 1}. ${item}`;
+        actions.appendChild(div);
+      });
+
+      card.className = `card visible size-${p.fontSize || 'large'} urgency-${p.urgency || 'medium'}`;
+
+      if (p.durationSec > 0) {
+        timerBg.style.display = 'block';
+        timerFill.style.transition = 'none';
+        timerFill.style.transform = 'scaleX(1)';
+        void timerFill.offsetWidth;
+        timerFill.style.transition = `transform ${p.durationSec}s linear`;
+        timerFill.style.transform = 'scaleX(0)';
+      } else {
+        timerBg.style.display = 'none';
+      }
+    });
+  </script>
+</body>
+</html>

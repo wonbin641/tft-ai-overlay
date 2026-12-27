@@ -235,6 +235,7 @@ export class GeminiWebBridge {
   private port: number;
   private readonly extensionDir: string;
   private readonly onStatusChange?: (status: GeminiBridgeStatus) => void;
+  private readonly bridgeVersion: string;
 
   private running = false;
   private lastError: string | undefined;
@@ -265,11 +266,13 @@ export class GeminiWebBridge {
   constructor(
     port: number,
     extensionDir: string,
-    onStatusChange?: (status: GeminiBridgeStatus) => void
+    onStatusChange?: (status: GeminiBridgeStatus) => void,
+    bridgeVersion = '1.3.3'
   ) {
     this.port = port;
     this.extensionDir = extensionDir;
     this.onStatusChange = onStatusChange;
+    this.bridgeVersion = bridgeVersion;
   }
 
   getStatus(): GeminiBridgeStatus {
@@ -487,7 +490,7 @@ export class GeminiWebBridge {
     if (req.method === 'GET' && pathname === '/api/bridge/status') {
       this.sendJson(res, 200, {
         ok: true,
-        bridgeVersion: '1.3.2',
+        bridgeVersion: this.bridgeVersion,
         status: this.getStatus(),
         pendingJobs: this.pendingJobs.size,
         lastStage: this.lastStage,

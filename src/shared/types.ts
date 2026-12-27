@@ -293,6 +293,7 @@ export interface GeminiBridgeStatus {
 }
 
 export interface OverlayStateSnapshot {
+  appVersion: string;
   config: AppConfig;
   effectiveOpacity: number;
   clickThrough: boolean;

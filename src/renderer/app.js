@@ -13,6 +13,7 @@
   const el = {
     shell: document.getElementById('overlay-shell'),
     statusDot: document.getElementById('status-dot'),
+    appVersionPill: document.getElementById('app-version-pill'),
     patchPill: document.getElementById('patch-pill'),
     hotkeyPill: document.getElementById('hotkey-pill'),
     btnCapture: document.getElementById('btn-capture'),
@@ -126,6 +127,7 @@
     btnSaveSettings: document.getElementById('btn-save-settings'),
     btnQuitApp: document.getElementById('btn-quit-app'),
     settingsSavedToast: document.getElementById('settings-saved-toast'),
+    settingsAppVersion: document.getElementById('settings-app-version'),
 
     imageModal: document.getElementById('image-modal'),
     modalImage: document.getElementById('modal-image'),
@@ -675,6 +677,18 @@
   function applyStateSnapshot(snapshot) {
     state = snapshot;
     const cfg = snapshot.config;
+
+    if (snapshot.appVersion) {
+      const verLabel = `v${snapshot.appVersion}`;
+      if (el.appVersionPill) {
+        el.appVersionPill.textContent = verLabel;
+        el.appVersionPill.title = `TFT AI 훈수 오버레이 프로그램 버전 (${verLabel})`;
+      }
+      if (el.settingsAppVersion) {
+        el.settingsAppVersion.textContent = `TFT AI 훈수 오버레이 ${verLabel} · Gemini 앱 자동 연동`;
+      }
+      document.title = `TFT AI 훈수 오버레이 ${verLabel}`;
+    }
 
     const metaSum = snapshot.metaSummary;
     if (metaSum?.loaded) {

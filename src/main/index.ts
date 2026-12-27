@@ -174,9 +174,28 @@ function resolveCaptureSaveDir(cfg: AppConfig): string {
   return custom || defaultCaptureSaveDir;
 }
 
+function getAppVersion(): string {
+  try {
+    const v = app.getVersion();
+    if (v && v !== '0.0.0') return v;
+  } catch {
+    // ignore
+  }
+  try {
+    const pkg = JSON.parse(
+      fs.readFileSync(path.join(PROJECT_ROOT, 'package.json'), 'utf-8')
+    ) as { version?: string };
+    if (pkg.version) return pkg.version;
+  } catch {
+    // ignore
+  }
+  return '1.3.3';
+}
+
 function getStateSnapshot(): OverlayStateSnapshot {
   const cfg = configStore.get();
   return {
+    appVersion: getAppVersion(),
     config: cfg,
     effectiveOpacity: getEffectiveOpacity(),
     clickThrough: isClickThrough,
@@ -438,7 +457,7 @@ function registerGlobalHotkeys(): void {
   };
 
   if (tray) {
-    tray.setToolTip(`롤토체스 Gemini AI 훈수 오버레이 (${cfg.hotkeyCapture}: 화면 캡처)`);
+    tray.setToolTip(`롤토체스 Gemini AI 훈수 오버레이 v${getAppVersion()} (${cfg.hotkeyCapture}: 화면 캡처)`);
   }
   broadcastState();
 }
@@ -508,6 +527,11 @@ function updateTrayMenu(): void {
   const isVisible = Boolean(mainWindow && !mainWindow.isDestroyed() && mainWindow.isVisible());
 
   const contextMenu = Menu.buildFromTemplate([
+    {
+      label: `TFT AI 훈수 오버레이 v${getAppVersion()}`,
+      enabled: false,
+    },
+    { type: 'separator' },
     {
       label: `지금 화면 캡처 & 훈수 (${cfg.hotkeyCapture})`,
       click: () => {
@@ -870,7 +894,7 @@ function createOverlayWindow(): void {
     skipTaskbar: false,
     focusable: true,
     icon: createTrayIcon(),
-    title: 'TFT AI 훈수 오버레이',
+    title: `TFT AI 훈수 오버레이 v${getAppVersion()}`,
     webPreferences: {
       preload: path.join(__dirname, 'preload.js'),
       contextIsolation: true,
@@ -1056,7 +1080,7 @@ function setupIpcHandlers(): void {
 
 function setupTray(): void {
   tray = new Tray(createTrayIcon());
-  tray.setToolTip(`롤토체스 Gemini AI 훈수 오버레이 (${configStore.get().hotkeyCapture}: 화면 캡처)`);
+  tray.setToolTip(`롤토체스 Gemini AI 훈수 오버레이 v${getAppVersion()} (${configStore.get().hotkeyCapture}: 화면 캡처)`);
   tray.on('click', () => {
     toggleOverlayVisibility();
   });
@@ -1087,7 +1111,8 @@ if (!gotSingleInstanceLock) {
     geminiBridge = new GeminiWebBridge(
       isSmokeTest ? 0 : configStore.get().geminiBridgePort,
       stableExtensionDir,
-      () => broadcastState()
+      () => broadcastState(),
+      getAppVersion()
     );
     await geminiBridge.start();
 

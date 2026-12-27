@@ -1,0 +1,37 @@
+slots,rank,items,damage,dps,attacks,casts,missiles
+1,1,Deathblade,5172.98,258.65,16,2,32
+1,2,Giant Slayer,4860.38,243.02,17,2,33
+1,3,Infinity Edge,4772.32,238.62,16,2,32
+1,4,Kraken's Fury,4344.81,217.24,17,2,33
+1,5,Guinsoo's Rageblade,4207.02,210.35,24,3,37
+1,6,Sterak's Gage,4200.22,210.01,16,2,32
+1,7,Hand Of Justice,4180.29,209.01,16,2,32
+1,8,Striker's Flail,4103.39,205.17,17,2,33
+1,9,Jeweled Gauntlet,3953.34,197.67,16,2,32
+1,10,Quicksilver,3929.52,196.48,21,2,35
+1,11,Last Whisper,3900.54,195.03,18,2,33
+1,12,Red Buff,3843.68,192.18,21,2,34
+2,1,Deathblade + Giant Slayer,7548.33,377.42,17,2,33
+2,2,Deathblade + Deathblade,7490.23,374.51,16,2,32
+2,3,Deathblade + Infinity Edge,7216.17,360.81,16,2,32
+2,4,Giant Slayer + Guinsoo's Rageblade,7106.88,355.34,24,3,48
+2,5,Giant Slayer + Infinity Edge,7027.9,351.39,17,2,33
+2,6,Giant Slayer + Giant Slayer,6949.96,347.5,19,2,34
+2,7,Infinity Edge + Striker's Flail,6811.95,340.6,17,2,33
+2,8,Infinity Edge + Infinity Edge,6738.4,336.92,16,2,32
+2,9,Deathblade + Guinsoo's Rageblade,6710.97,335.55,24,3,37
+2,10,Deathblade + Striker's Flail,6556.02,327.8,17,2,33
+2,11,Guinsoo's Rageblade + Kraken's Fury,6510.87,325.54,24,3,48
+2,12,Deathblade + Kraken's Fury,6507.3,325.36,17,2,33
+3,1,Deathblade + Giant Slayer + Guinsoo's Rageblade,10982.43,549.12,24,3,48
+3,2,Giant Slayer + Giant Slayer + Guinsoo's Rageblade,10854.24,542.71,24,3,58
+3,3,Deathblade + Deathblade + Giant Slayer,10757.51,537.88,17,2,33
+3,4,Deathblade + Giant Slayer + Giant Slayer,10557.49,527.87,19,2,34
+3,5,Deathblade + Giant Slayer + Infinity Edge,10419.34,520.97,17,2,33
+3,6,Giant Slayer + Guinsoo's Rageblade + Kraken's Fury,10396.61,519.83,24,3,58
+3,7,Deathblade + Infinity Edge + Striker's Flail,10298.83,514.94,17,2,33
+3,8,Giant Slayer + Guinsoo's Rageblade + Infinity Edge,10257.37,512.87,24,3,48
+3,9,Deathblade + Deathblade + Deathblade,10191.62,509.58,16,2,32
+3,10,Infinity Edge + Infinity Edge + Striker's Flail,10134.76,506.74,17,2,33
+3,11,Deathblade + Deathblade + Infinity Edge,10119.03,505.95,16,2,32
+3,12,Infinity Edge + Infinity Edge + Infinity Edge,10047.53,502.38,16,2,32

@@ -1,0 +1,1792 @@
+{
+  "Ahri": {
+    "start_mana": null,
+    "max_mana": 30,
+    "role": "Magic Caster",
+    "cast_seconds": 0.94,
+    "attack_speed": 0.8,
+    "attack_damage": 30,
+    "armor": 40,
+    "mr": 40,
+    "health": 850,
+    "timing_status": "TFTraits · Until ability ends",
+    "lock_seconds": 0.94,
+    "release_rule": "Until ability ends",
+    "cost": 4,
+    "traits": [
+      "K/DA",
+      "Choreographer"
+    ]
+  },
+  "Akali (K/DA)": {
+    "start_mana": null,
+    "max_mana": 45,
+    "role": "Attack Assassin",
+    "cast_seconds": 0.37,
+    "attack_speed": 0.85,
+    "attack_damage": 60,
+    "armor": 60,
+    "mr": 60,
+    "health": 1200,
+    "timing_status": "TFT Flow · Until ability ends",
+    "lock_seconds": 0.37,
+    "release_rule": "Until ability ends",
+    "cost": 5,
+    "traits": [
+      "K/DA"
+    ]
+  },
+  "Akali (True Damage)": {
+    "start_mana": null,
+    "max_mana": 50,
+    "role": "Magic Fighter",
+    "cast_seconds": 1,
+    "attack_speed": 0.9,
+    "attack_damage": 50,
+    "armor": 65,
+    "mr": 65,
+    "health": 1200,
+    "timing_status": "TFTraits · Until ability ends",
+    "lock_seconds": 2.04,
+    "release_rule": "Until ability ends",
+    "cost": 5,
+    "traits": [
+      "True Damage",
+      "Freestyle"
+    ]
+  },
+  "Alistar": {
+    "start_mana": 70,
+    "max_mana": 155,
+    "role": "Magic Tank",
+    "cast_seconds": 1.15,
+    "attack_speed": 0.65,
+    "attack_damage": 60,
+    "armor": 60,
+    "mr": 60,
+    "health": 1400,
+    "timing_status": "TFTraits · Until animation release",
+    "lock_seconds": 0.63,
+    "release_rule": "Until animation release",
+    "cost": 4,
+    "traits": [
+      "Country"
+    ]
+  },
+  "Alune": {
+    "start_mana": 20,
+    "max_mana": 65,
+    "role": "Magic Caster",
+    "cast_seconds": 1.31,
+    "attack_speed": 0.75,
+    "attack_damage": 30,
+    "armor": 40,
+    "mr": 40,
+    "health": 800,
+    "timing_status": "TFT Flow · 1.3s",
+    "lock_seconds": 1.3,
+    "release_rule": "1.3s",
+    "cost": 4,
+    "traits": [
+      "Heartsteel",
+      "Manager",
+      "Prodigy"
+    ]
+  },
+  "Amumu": {
+    "start_mana": 60,
+    "max_mana": 120,
+    "role": "Magic Tank",
+    "cast_seconds": 1.17,
+    "attack_speed": 0.65,
+    "attack_damage": 50,
+    "armor": 60,
+    "mr": 60,
+    "health": 1200,
+    "timing_status": "TFT Flow · Until ability ends",
+    "lock_seconds": 1.17,
+    "release_rule": "Until ability ends",
+    "cost": 3,
+    "traits": [
+      "Emo"
+    ]
+  },
+  "Annie": {
+    "start_mana": 20,
+    "max_mana": 80,
+    "role": "Magic Tank",
+    "cast_seconds": 1.2,
+    "attack_speed": 0.6,
+    "attack_damage": 50,
+    "armor": 45,
+    "mr": 45,
+    "health": 900,
+    "timing_status": "TFT Flow · Shield expires",
+    "lock_seconds": 4,
+    "release_rule": "Shield expires",
+    "cost": 2,
+    "traits": [
+      "Ionic Spark",
+      "Arcanist",
+      "Juggernaut"
+    ]
+  },
+  "Aphelios": {
+    "start_mana": 50,
+    "max_mana": 180,
+    "role": "Attack Marksman",
+    "cast_seconds": 2.2,
+    "attack_speed": 0.8,
+    "attack_damage": 65,
+    "armor": 45,
+    "mr": 45,
+    "health": 900,
+    "timing_status": "TFT Flow · Buff expires",
+    "lock_seconds": 4,
+    "release_rule": "Buff expires",
+    "cost": 5,
+    "traits": [
+      "Heartsteel"
+    ]
+  },
+  "Ashe": {
+    "start_mana": 20,
+    "max_mana": 60,
+    "role": "Attack Marksman",
+    "cast_seconds": 0.33,
+    "attack_speed": 0.75,
+    "attack_damage": 50,
+    "armor": 30,
+    "mr": 30,
+    "health": 550,
+    "timing_status": "TFT Flow · Until ability ends",
+    "lock_seconds": 0.33,
+    "release_rule": "Until ability ends",
+    "cost": 2,
+    "traits": [
+      "Beach Pop",
+      "Swiftstriker"
+    ]
+  },
+  "Aurora": {
+    "start_mana": null,
+    "max_mana": 60,
+    "role": "Magic Caster",
+    "cast_seconds": 0.5,
+    "attack_speed": 0.75,
+    "attack_damage": 35,
+    "armor": 40,
+    "mr": 40,
+    "health": 850,
+    "timing_status": "TFT Flow · 0.4s",
+    "lock_seconds": 0.4,
+    "release_rule": "0.4s",
+    "cost": 4,
+    "traits": [
+      "Ionic Spark",
+      "Renegade"
+    ]
+  },
+  "Bard": {
+    "start_mana": 20,
+    "max_mana": 80,
+    "role": "Magic Marksman",
+    "cast_seconds": 0.85,
+    "attack_speed": 0.75,
+    "attack_damage": 30,
+    "armor": 35,
+    "mr": 35,
+    "health": 650,
+    "timing_status": "TFT Flow · 0.84s",
+    "lock_seconds": 0.84,
+    "release_rule": "0.84s",
+    "cost": 3,
+    "traits": [
+      "Jazz",
+      "Swiftstriker"
+    ]
+  },
+  "Baron Nashor": {
+    "start_mana": 80,
+    "max_mana": 120,
+    "role": "Attack Fighter",
+    "cast_seconds": 1.92,
+    "attack_speed": 0.55,
+    "attack_damage": 140,
+    "armor": 80,
+    "mr": 80,
+    "health": 2500,
+    "timing_status": "TFT Flow · 1.91s",
+    "lock_seconds": 1.91,
+    "release_rule": "1.91s",
+    "cost": 7,
+    "traits": [
+      "One Monster Band"
+    ]
+  },
+  "Braum": {
+    "start_mana": 75,
+    "max_mana": 135,
+    "role": "Magic Tank",
+    "cast_seconds": 0.97,
+    "attack_speed": 0.6,
+    "attack_damage": 55,
+    "armor": 50,
+    "mr": 50,
+    "health": 1100,
+    "timing_status": "TFT Flow · Shield expires",
+    "lock_seconds": 4,
+    "release_rule": "Shield expires",
+    "cost": 3,
+    "traits": [
+      "Illbeats",
+      "Juggernaut"
+    ]
+  },
+  "Briar": {
+    "start_mana": null,
+    "max_mana": 30,
+    "role": "Attack Assassin",
+    "cast_seconds": 1.41,
+    "attack_speed": 0.8,
+    "attack_damage": 50,
+    "armor": 45,
+    "mr": 45,
+    "health": 850,
+    "timing_status": "TFTraits · Until ability ends",
+    "lock_seconds": 1.41,
+    "release_rule": "Until ability ends",
+    "cost": 3,
+    "traits": [
+      "Ionic Spark",
+      "Slayer"
+    ]
+  },
+  "Camille": {
+    "start_mana": null,
+    "max_mana": 40,
+    "role": "Attack Fighter",
+    "cast_seconds": 0.9,
+    "attack_speed": 0.8,
+    "attack_damage": 45,
+    "armor": 45,
+    "mr": 45,
+    "health": 750,
+    "timing_status": "TFTraits · Until animation release",
+    "lock_seconds": 0.53,
+    "release_rule": "Until animation release",
+    "cost": 2,
+    "traits": [
+      "Rock",
+      "Slayer"
+    ]
+  },
+  "Dr. Mundo": {
+    "start_mana": 20,
+    "max_mana": 80,
+    "role": "Magic Tank",
+    "cast_seconds": 0.86,
+    "attack_speed": 0.6,
+    "attack_damage": 80,
+    "armor": 65,
+    "mr": 65,
+    "health": 1300,
+    "timing_status": "TFTraits · Until ability ends",
+    "lock_seconds": 5,
+    "release_rule": "Until ability ends",
+    "cost": 5,
+    "traits": [
+      "Record Mogul",
+      "Manager"
+    ]
+  },
+  "Draven": {
+    "start_mana": null,
+    "max_mana": 60,
+    "role": "Attack Caster",
+    "cast_seconds": 1.66,
+    "attack_speed": 0.75,
+    "attack_damage": 45,
+    "armor": 35,
+    "mr": 35,
+    "health": 650,
+    "timing_status": "TFT Flow · 1.66s",
+    "lock_seconds": 1.66,
+    "release_rule": "1.66s",
+    "cost": 3,
+    "traits": [
+      "Illbeats",
+      "Trickshot"
+    ]
+  },
+  "Ekko": {
+    "start_mana": 30,
+    "max_mana": 120,
+    "role": "Magic Tank",
+    "cast_seconds": 1.1,
+    "attack_speed": 0.65,
+    "attack_damage": 50,
+    "armor": 50,
+    "mr": 50,
+    "health": 1100,
+    "timing_status": "TFT Flow · 0.32s",
+    "lock_seconds": 0.32,
+    "release_rule": "0.32s",
+    "cost": 3,
+    "traits": [
+      "True Damage",
+      "Juggernaut",
+      "Prodigy"
+    ]
+  },
+  "Elise": {
+    "start_mana": 60,
+    "max_mana": 120,
+    "role": "Magic Tank",
+    "cast_seconds": 0.93,
+    "attack_speed": 0.6,
+    "attack_damage": 50,
+    "armor": 40,
+    "mr": 40,
+    "health": 700,
+    "timing_status": "TFTraits · Until animation release · release estimated at cast end",
+    "lock_seconds": null,
+    "release_rule": "Until animation release",
+    "cost": 1,
+    "traits": [
+      "Ionic Spark",
+      "Frontman"
+    ]
+  },
+  "Evelynn": {
+    "start_mana": null,
+    "max_mana": 40,
+    "role": "Magic Fighter",
+    "cast_seconds": 0.6,
+    "attack_speed": 0.8,
+    "attack_damage": 30,
+    "armor": 50,
+    "mr": 50,
+    "health": 850,
+    "timing_status": "TFT Flow · Until ability ends",
+    "lock_seconds": 0.6,
+    "release_rule": "Until ability ends",
+    "cost": 3,
+    "traits": [
+      "K/DA",
+      "Renegade"
+    ]
+  },
+  "Ezreal": {
+    "start_mana": null,
+    "max_mana": 35,
+    "role": "Attack Caster",
+    "cast_seconds": 0.67,
+    "attack_speed": 0.75,
+    "attack_damage": 40,
+    "armor": 30,
+    "mr": 30,
+    "health": 550,
+    "timing_status": "TFTraits · Until ability ends",
+    "lock_seconds": 0.67,
+    "release_rule": "Until ability ends",
+    "cost": 2,
+    "traits": [
+      "Heartsteel",
+      "Encore"
+    ]
+  },
+  "Galio": {
+    "start_mana": 50,
+    "max_mana": 120,
+    "role": "Magic Tank",
+    "cast_seconds": 0.95,
+    "attack_speed": 0.65,
+    "attack_damage": 50,
+    "armor": 50,
+    "mr": 50,
+    "health": 1100,
+    "timing_status": "TFT Flow · Shield expires",
+    "lock_seconds": 4,
+    "release_rule": "Shield expires",
+    "cost": 3,
+    "traits": [
+      "Jazz",
+      "Frontman"
+    ]
+  },
+  "Garen": {
+    "start_mana": 30,
+    "max_mana": 100,
+    "role": "Attack Tank",
+    "cast_seconds": 1.75,
+    "attack_speed": 0.65,
+    "attack_damage": 60,
+    "armor": 70,
+    "mr": 70,
+    "health": 1300,
+    "timing_status": "TFT Flow · 1.75s",
+    "lock_seconds": 1.75,
+    "release_rule": "1.75s",
+    "cost": 4,
+    "traits": [
+      "Synthwave",
+      "Choreographer"
+    ]
+  },
+  "Gnar": {
+    "start_mana": null,
+    "max_mana": 3,
+    "role": "Attack Specialist",
+    "cast_seconds": 0,
+    "attack_speed": 0.7,
+    "attack_damage": 40,
+    "armor": 25,
+    "mr": 25,
+    "health": 500,
+    "timing_status": "Passive · No mana cast",
+    "lock_seconds": 0,
+    "release_rule": "No mana cast",
+    "cost": 1,
+    "traits": [
+      "Pentakill",
+      "Trickshot"
+    ]
+  },
+  "Gragas": {
+    "start_mana": 30,
+    "max_mana": 80,
+    "role": "Magic Tank",
+    "cast_seconds": 0.7,
+    "attack_speed": 0.55,
+    "attack_damage": 50,
+    "armor": 45,
+    "mr": 45,
+    "health": 950,
+    "timing_status": "TFT Flow · None",
+    "lock_seconds": 0,
+    "release_rule": "None",
+    "cost": 2,
+    "traits": [
+      "K/DA",
+      "Juggernaut"
+    ]
+  },
+  "Graves": {
+    "start_mana": null,
+    "max_mana": 30,
+    "role": "Attack Fighter",
+    "cast_seconds": 3.3,
+    "attack_speed": 0.6,
+    "attack_damage": 85,
+    "armor": 60,
+    "mr": 60,
+    "health": 1100,
+    "timing_status": "TFT Flow · On ability effect · release estimated at cast end",
+    "lock_seconds": null,
+    "release_rule": "On ability effect",
+    "cost": 4,
+    "traits": [
+      "Beach Pop",
+      "Renegade"
+    ]
+  },
+  "Gwen": {
+    "start_mana": null,
+    "max_mana": 100,
+    "role": "Magic Fighter",
+    "cast_seconds": 1.95,
+    "attack_speed": 0.8,
+    "attack_damage": 10,
+    "armor": 60,
+    "mr": 60,
+    "health": 1200,
+    "timing_status": "TFT Flow · 1.94s",
+    "lock_seconds": 1.94,
+    "release_rule": "1.94s",
+    "cost": 5,
+    "traits": [
+      "Ionic Spark",
+      "Melodic Heart"
+    ]
+  },
+  "Illaoi": {
+    "start_mana": 30,
+    "max_mana": 90,
+    "role": "Magic Tank",
+    "cast_seconds": 1.22,
+    "attack_speed": 0.65,
+    "attack_damage": 50,
+    "armor": 45,
+    "mr": 45,
+    "health": 950,
+    "timing_status": "TFT Flow · 1.15s",
+    "lock_seconds": 1.15,
+    "release_rule": "1.15s",
+    "cost": 2,
+    "traits": [
+      "Illbeats",
+      "Frontman"
+    ]
+  },
+  "Janna": {
+    "start_mana": null,
+    "max_mana": 45,
+    "role": "Magic Caster",
+    "cast_seconds": 1.51,
+    "attack_speed": 0.85,
+    "attack_damage": 35,
+    "armor": 45,
+    "mr": 45,
+    "health": 900,
+    "timing_status": "TFT Flow · 0.14s",
+    "lock_seconds": 0.14,
+    "release_rule": "0.14s",
+    "cost": 5,
+    "traits": [
+      "Gu Feng",
+      "Windblessed",
+      "Prodigy"
+    ]
+  },
+  "Jax": {
+    "start_mana": null,
+    "max_mana": 30,
+    "role": "Magic Fighter",
+    "cast_seconds": 0.58,
+    "attack_speed": 0.75,
+    "attack_damage": 15,
+    "armor": 50,
+    "mr": 50,
+    "health": 750,
+    "timing_status": "TFTraits · Until ability ends",
+    "lock_seconds": 0.58,
+    "release_rule": "Until ability ends",
+    "cost": 2,
+    "traits": [
+      "EDM",
+      "Bodyguard",
+      "Swiftstriker"
+    ]
+  },
+  "Jhin": {
+    "start_mana": 4,
+    "max_mana": 4,
+    "role": "Attack Specialist",
+    "cast_seconds": 0.84,
+    "attack_speed": 0.84,
+    "attack_damage": 30,
+    "armor": 44,
+    "mr": 44,
+    "health": 804,
+    "timing_status": "TFT Flow · None",
+    "lock_seconds": 0,
+    "release_rule": "None",
+    "cost": 4,
+    "traits": [
+      "Classical",
+      "Encore"
+    ]
+  },
+  "Jinx": {
+    "start_mana": 30,
+    "max_mana": 90,
+    "role": "Attack Marksman",
+    "cast_seconds": 2.24,
+    "attack_speed": 0.8,
+    "attack_damage": 55,
+    "armor": 40,
+    "mr": 40,
+    "health": 850,
+    "timing_status": "TFT Flow · 2.22s",
+    "lock_seconds": 2.22,
+    "release_rule": "2.22s",
+    "cost": 4,
+    "traits": [
+      "Ionic Spark",
+      "Hitmaker"
+    ]
+  },
+  "K'Sante": {
+    "start_mana": 70,
+    "max_mana": 140,
+    "role": "Attack Tank",
+    "cast_seconds": 0.53,
+    "attack_speed": 0.65,
+    "attack_damage": 50,
+    "armor": 50,
+    "mr": 50,
+    "health": 1100,
+    "timing_status": "TFT Flow · Shield expires",
+    "lock_seconds": 4,
+    "release_rule": "Shield expires",
+    "cost": 3,
+    "traits": [
+      "Heartsteel",
+      "Bodyguard"
+    ]
+  },
+  "Kai'Sa": {
+    "start_mana": null,
+    "max_mana": 30,
+    "role": "Attack Marksman",
+    "cast_seconds": 0,
+    "attack_speed": 0.75,
+    "attack_damage": 30,
+    "armor": 35,
+    "mr": 35,
+    "health": 650,
+    "timing_status": "Instant active · no lock · action resolves on next simulation tick",
+    "lock_seconds": 0,
+    "release_rule": "None",
+    "cost": 3,
+    "traits": [
+      "K/DA",
+      "Trickshot"
+    ]
+  },
+  "Karthus": {
+    "start_mana": 10,
+    "max_mana": 50,
+    "role": "Magic Caster",
+    "cast_seconds": 1.88,
+    "attack_speed": 0.75,
+    "attack_damage": 30,
+    "armor": 30,
+    "mr": 30,
+    "health": 550,
+    "timing_status": "TFT Flow · Until ability ends",
+    "lock_seconds": 1.88,
+    "release_rule": "Until ability ends",
+    "cost": 2,
+    "traits": [
+      "Pentakill",
+      "Arcanist"
+    ]
+  },
+  "Katarina": {
+    "start_mana": null,
+    "max_mana": 40,
+    "role": "Magic Fighter",
+    "cast_seconds": 0.3,
+    "attack_speed": 0.75,
+    "attack_damage": 30,
+    "armor": 35,
+    "mr": 35,
+    "health": 650,
+    "timing_status": "TFT Flow · 0.29s",
+    "lock_seconds": 0.29,
+    "release_rule": "0.29s",
+    "cost": 1,
+    "traits": [
+      "Classical",
+      "Slayer"
+    ]
+  },
+  "Kayle": {
+    "start_mana": null,
+    "max_mana": 50,
+    "role": "Magic Marksman",
+    "cast_seconds": 4.51,
+    "attack_speed": 0.8,
+    "attack_damage": 10,
+    "armor": 40,
+    "mr": 40,
+    "health": 850,
+    "timing_status": "TFT Flow · Until ability ends",
+    "lock_seconds": 4,
+    "release_rule": "Until ability ends",
+    "cost": 4,
+    "traits": [
+      "Pentakill",
+      "Swiftstriker"
+    ]
+  },
+  "Kayn": {
+    "start_mana": null,
+    "max_mana": 30,
+    "role": "Attack Fighter",
+    "cast_seconds": 0.73,
+    "attack_speed": 0.75,
+    "attack_damage": 42,
+    "armor": 35,
+    "mr": 35,
+    "health": 650,
+    "timing_status": "TFTraits · Until ability ends",
+    "lock_seconds": 0.73,
+    "release_rule": "Until ability ends",
+    "cost": 1,
+    "traits": [
+      "Heartsteel",
+      "Slayer"
+    ]
+  },
+  "Kennen": {
+    "start_mana": null,
+    "max_mana": null,
+    "role": "Magic Tank",
+    "cast_seconds": 0,
+    "attack_speed": 0.65,
+    "attack_damage": 45,
+    "armor": 45,
+    "mr": 45,
+    "health": 700,
+    "timing_status": "Passive · No mana cast",
+    "lock_seconds": 0,
+    "release_rule": "No mana cast",
+    "cost": 1,
+    "traits": [
+      "True Damage",
+      "Bodyguard"
+    ]
+  },
+  "Kobuko": {
+    "start_mana": 40,
+    "max_mana": 90,
+    "role": "Magic Tank",
+    "cast_seconds": 1,
+    "attack_speed": 0.6,
+    "attack_damage": 65,
+    "armor": 40,
+    "mr": 40,
+    "health": 700,
+    "timing_status": "TFT Flow · Buff expires",
+    "lock_seconds": 8,
+    "release_rule": "Buff expires",
+    "cost": 1,
+    "traits": [
+      "Hyperpop",
+      "Frontman"
+    ]
+  },
+  "Lee Sin": {
+    "start_mana": null,
+    "max_mana": 50,
+    "role": "Attack Fighter",
+    "cast_seconds": 1,
+    "attack_speed": 0.85,
+    "attack_damage": 60,
+    "armor": 70,
+    "mr": 70,
+    "health": 1300,
+    "timing_status": "TFT Flow · Until ability ends",
+    "lock_seconds": 1,
+    "release_rule": "Until ability ends",
+    "cost": 5,
+    "traits": [
+      "Gu Feng"
+    ]
+  },
+  "Leona": {
+    "start_mana": 60,
+    "max_mana": 115,
+    "role": "Magic Tank",
+    "cast_seconds": 1.65,
+    "attack_speed": 0.65,
+    "attack_damage": 60,
+    "armor": 60,
+    "mr": 60,
+    "health": 1300,
+    "timing_status": "TFT Flow · Shield expires",
+    "lock_seconds": 4,
+    "release_rule": "Shield expires",
+    "cost": 4,
+    "traits": [
+      "K/DA",
+      "Bodyguard",
+      "Manager"
+    ]
+  },
+  "Lillia": {
+    "start_mana": 40,
+    "max_mana": 100,
+    "role": "Magic Tank",
+    "cast_seconds": 1.36,
+    "attack_speed": 0.6,
+    "attack_damage": 45,
+    "armor": 40,
+    "mr": 40,
+    "health": 700,
+    "timing_status": "TFT Flow · Until ability ends",
+    "lock_seconds": 1.36,
+    "release_rule": "Until ability ends",
+    "cost": 1,
+    "traits": [
+      "K/DA",
+      "Bodyguard"
+    ]
+  },
+  "Locke": {
+    "start_mana": null,
+    "max_mana": 25,
+    "role": "Magic Assassin",
+    "cast_seconds": 0.8,
+    "attack_speed": 0.85,
+    "attack_damage": 10,
+    "armor": 65,
+    "mr": 65,
+    "health": null,
+    "timing_status": "TFT Flow · Until ability ends",
+    "lock_seconds": 0.8,
+    "release_rule": "Until ability ends",
+    "cost": 4,
+    "traits": [
+      "Rock",
+      "Swiftstriker"
+    ]
+  },
+  "Lucian": {
+    "start_mana": null,
+    "max_mana": 20,
+    "role": "Attack Caster",
+    "cast_seconds": 0.01,
+    "attack_speed": 0.75,
+    "attack_damage": 30,
+    "armor": 30,
+    "mr": 30,
+    "health": 550,
+    "timing_status": "TFT Flow · Until ability ends",
+    "lock_seconds": 0.01,
+    "release_rule": "Until ability ends",
+    "cost": 2,
+    "traits": [
+      "Jazz",
+      "Hitmaker",
+      "Encore"
+    ]
+  },
+  "Lulu": {
+    "start_mana": null,
+    "max_mana": 40,
+    "role": "Magic Caster",
+    "cast_seconds": 1,
+    "attack_speed": 0.75,
+    "attack_damage": 35,
+    "armor": 30,
+    "mr": 30,
+    "health": 550,
+    "timing_status": "TFTraits · Until ability ends",
+    "lock_seconds": 1,
+    "release_rule": "Until ability ends",
+    "cost": 2,
+    "traits": [
+      "Hyperpop",
+      "Choreographer"
+    ]
+  },
+  "Lux": {
+    "start_mana": null,
+    "max_mana": 40,
+    "role": "Magic Caster",
+    "cast_seconds": 1.6,
+    "attack_speed": 0.75,
+    "attack_damage": 30,
+    "armor": 30,
+    "mr": 30,
+    "health": 550,
+    "timing_status": "TFT Flow · 1.56s",
+    "lock_seconds": 1.56,
+    "release_rule": "1.56s",
+    "cost": 2,
+    "traits": [
+      "Ionic Spark",
+      "Prodigy"
+    ]
+  },
+  "Malzahar": {
+    "start_mana": null,
+    "max_mana": 55,
+    "role": "Magic Caster",
+    "cast_seconds": 2.5,
+    "attack_speed": 0.8,
+    "attack_damage": 35,
+    "armor": 35,
+    "mr": 35,
+    "health": 800,
+    "timing_status": "TFT Flow · Until ability ends",
+    "lock_seconds": 2.5,
+    "release_rule": "Until ability ends",
+    "cost": 3,
+    "traits": [
+      "Composer",
+      "Prodigy"
+    ]
+  },
+  "Mel": {
+    "start_mana": null,
+    "max_mana": 40,
+    "role": "Magic Caster",
+    "cast_seconds": 2.18,
+    "attack_speed": 0.8,
+    "attack_damage": 30,
+    "armor": 40,
+    "mr": 40,
+    "health": 850,
+    "timing_status": "TFT Flow · 0.32s",
+    "lock_seconds": 0.32,
+    "release_rule": "0.32s",
+    "cost": 4,
+    "traits": [
+      "R&B",
+      "Arcanist"
+    ]
+  },
+  "Miss Fortune": {
+    "start_mana": null,
+    "max_mana": 50,
+    "role": "Attack Caster",
+    "cast_seconds": 1.07,
+    "attack_speed": 0.85,
+    "attack_damage": 85,
+    "armor": 45,
+    "mr": 45,
+    "health": 900,
+    "timing_status": "TFT Flow · 1.05s",
+    "lock_seconds": 1.05,
+    "release_rule": "1.05s",
+    "cost": 5,
+    "traits": [
+      "8-Bit",
+      "Hitmaker"
+    ]
+  },
+  "Mordekaiser": {
+    "start_mana": null,
+    "max_mana": 60,
+    "role": "Magic Fighter",
+    "cast_seconds": 1.58,
+    "attack_speed": 0.5,
+    "attack_damage": 75,
+    "armor": 65,
+    "mr": 65,
+    "health": 1250,
+    "timing_status": "TFTraits · On ability effect",
+    "lock_seconds": 1.48,
+    "release_rule": "On ability effect",
+    "cost": 5,
+    "traits": [
+      "Pentakill"
+    ]
+  },
+  "Nasus": {
+    "start_mana": 25,
+    "max_mana": 75,
+    "role": "Magic Tank",
+    "cast_seconds": 2.01,
+    "attack_speed": 0.6,
+    "attack_damage": 50,
+    "armor": 45,
+    "mr": 45,
+    "health": 950,
+    "timing_status": "TFT Flow · Until ability ends",
+    "lock_seconds": 2.01,
+    "release_rule": "Until ability ends",
+    "cost": 2,
+    "traits": [
+      "Classical",
+      "Bodyguard"
+    ]
+  },
+  "Neeko": {
+    "start_mana": null,
+    "max_mana": 40,
+    "role": "Magic Caster",
+    "cast_seconds": 1.37,
+    "attack_speed": 0.7,
+    "attack_damage": 30,
+    "armor": 25,
+    "mr": 25,
+    "health": 500,
+    "timing_status": "TFT Flow · 0.8s",
+    "lock_seconds": 0.8,
+    "release_rule": "0.8s",
+    "cost": 1,
+    "traits": [
+      "K/DA",
+      "Encore",
+      "Prodigy"
+    ]
+  },
+  "Nidalee": {
+    "start_mana": 20,
+    "max_mana": 45,
+    "role": "Magic Fighter",
+    "cast_seconds": 1.49,
+    "attack_speed": 0.8,
+    "attack_damage": 50,
+    "armor": 65,
+    "mr": 65,
+    "health": 1200,
+    "timing_status": "TFT Flow · 1.48s",
+    "lock_seconds": 1.48,
+    "release_rule": "1.48s",
+    "cost": 5,
+    "traits": [
+      "Mariachi",
+      "Choreographer"
+    ]
+  },
+  "Nunu & Willump": {
+    "start_mana": 20,
+    "max_mana": 75,
+    "role": "Magic Specialist",
+    "cast_seconds": 1,
+    "attack_speed": 0.5,
+    "attack_damage": 15,
+    "armor": 60,
+    "mr": 60,
+    "health": 1200,
+    "timing_status": "TFT Flow · 0.6s",
+    "lock_seconds": 0.6,
+    "release_rule": "0.6s",
+    "cost": 5,
+    "traits": [
+      "Disco",
+      "Frontman"
+    ]
+  },
+  "Olaf": {
+    "start_mana": null,
+    "max_mana": null,
+    "role": "Attack Tank",
+    "cast_seconds": 0,
+    "attack_speed": 0.6,
+    "attack_damage": 60,
+    "armor": 40,
+    "mr": 40,
+    "health": 650,
+    "timing_status": "Passive · No mana cast",
+    "lock_seconds": 0,
+    "release_rule": "No mana cast",
+    "cost": 1,
+    "traits": [
+      "Pentakill",
+      "Rock",
+      "Juggernaut"
+    ]
+  },
+  "Pyke": {
+    "start_mana": null,
+    "max_mana": 30,
+    "role": "Attack Fighter",
+    "cast_seconds": 0.01,
+    "attack_speed": 0.85,
+    "attack_damage": 70,
+    "armor": 65,
+    "mr": 65,
+    "health": 1200,
+    "timing_status": "TFT Flow · Until ability ends",
+    "lock_seconds": 0.01,
+    "release_rule": "Until ability ends",
+    "cost": 5,
+    "traits": [
+      "Rock",
+      "Renegade"
+    ]
+  },
+  "Qiyana": {
+    "start_mana": null,
+    "max_mana": 40,
+    "role": "Attack Fighter",
+    "cast_seconds": 1.5,
+    "attack_speed": 0.8,
+    "attack_damage": 45,
+    "armor": 40,
+    "mr": 40,
+    "health": 750,
+    "timing_status": "TFTraits · Until ability ends",
+    "lock_seconds": 1.5,
+    "release_rule": "Until ability ends",
+    "cost": 2,
+    "traits": [
+      "True Damage",
+      "Renegade"
+    ]
+  },
+  "Rakan": {
+    "start_mana": null,
+    "max_mana": 55,
+    "role": "Magic Assassin",
+    "cast_seconds": 1.16,
+    "attack_speed": 0.9,
+    "attack_damage": 65,
+    "armor": 80,
+    "mr": 80,
+    "health": 1450,
+    "timing_status": "TFT Flow · Until ability ends",
+    "lock_seconds": 1.16,
+    "release_rule": "Until ability ends",
+    "cost": 7,
+    "traits": [
+      "Boy Band",
+      "Choreographer"
+    ]
+  },
+  "Rell": {
+    "start_mana": 40,
+    "max_mana": 100,
+    "role": "Magic Tank",
+    "cast_seconds": 2.44,
+    "attack_speed": 0.7,
+    "attack_damage": 50,
+    "armor": 65,
+    "mr": 65,
+    "health": 1400,
+    "timing_status": "TFTraits · Shield expires",
+    "lock_seconds": 4,
+    "release_rule": "Shield expires",
+    "cost": 5,
+    "traits": [
+      "R&B",
+      "Beat Master"
+    ]
+  },
+  "Renata Glasc": {
+    "start_mana": null,
+    "max_mana": 45,
+    "role": "Magic Caster",
+    "cast_seconds": 0.93,
+    "attack_speed": 0.75,
+    "attack_damage": 30,
+    "armor": 30,
+    "mr": 30,
+    "health": 550,
+    "timing_status": "TFT Flow · 0.66s",
+    "lock_seconds": 0.66,
+    "release_rule": "0.66s",
+    "cost": 2,
+    "traits": [
+      "Classical",
+      "Choreographer"
+    ]
+  },
+  "Renekton": {
+    "start_mana": 60,
+    "max_mana": 110,
+    "role": "Attack Tank",
+    "cast_seconds": 0.58,
+    "attack_speed": 0.65,
+    "attack_damage": 50,
+    "armor": 40,
+    "mr": 40,
+    "health": 950,
+    "timing_status": "TFT Flow · 1.21s",
+    "lock_seconds": 1.21,
+    "release_rule": "1.21s",
+    "cost": 2,
+    "traits": [
+      "Beach Pop",
+      "Frontman"
+    ]
+  },
+  "Samira": {
+    "start_mana": null,
+    "max_mana": 55,
+    "role": "Attack Caster",
+    "cast_seconds": 1.34,
+    "attack_speed": 0.75,
+    "attack_damage": 42,
+    "armor": 30,
+    "mr": 30,
+    "health": 550,
+    "timing_status": "TFT Flow · 1.31s",
+    "lock_seconds": 1.31,
+    "release_rule": "1.31s",
+    "cost": 2,
+    "traits": [
+      "Classical",
+      "Renegade",
+      "Trickshot"
+    ]
+  },
+  "Senna": {
+    "start_mana": null,
+    "max_mana": 20,
+    "role": "Attack Caster",
+    "cast_seconds": 1.2,
+    "attack_speed": 0.75,
+    "attack_damage": 55,
+    "armor": 35,
+    "mr": 35,
+    "health": 650,
+    "timing_status": "TFTraits · Until ability ends",
+    "lock_seconds": 1.2,
+    "release_rule": "Until ability ends",
+    "cost": 3,
+    "traits": [
+      "True Damage",
+      "Hitmaker"
+    ]
+  },
+  "Seraphine": {
+    "start_mana": null,
+    "max_mana": 50,
+    "role": "Magic Caster",
+    "cast_seconds": 0.9,
+    "attack_speed": 0.75,
+    "attack_damage": 30,
+    "armor": 30,
+    "mr": 30,
+    "health": 700,
+    "timing_status": "TFT Flow · 0.88s",
+    "lock_seconds": 0.88,
+    "release_rule": "0.88s",
+    "cost": 2,
+    "traits": [
+      "Indie"
+    ]
+  },
+  "Sett": {
+    "start_mana": 30,
+    "max_mana": 90,
+    "role": "Attack Tank",
+    "cast_seconds": 0.45,
+    "attack_speed": 0.6,
+    "attack_damage": 45,
+    "armor": 30,
+    "mr": 30,
+    "health": 700,
+    "timing_status": "TFT Flow · 1.2s",
+    "lock_seconds": 1.2,
+    "release_rule": "1.2s",
+    "cost": 1,
+    "traits": [
+      "Heartsteel",
+      "Frontman"
+    ]
+  },
+  "Shyvana": {
+    "start_mana": 40,
+    "max_mana": 100,
+    "role": "Magic Tank",
+    "cast_seconds": 0.5,
+    "attack_speed": 0.65,
+    "attack_damage": 55,
+    "armor": 60,
+    "mr": 60,
+    "health": null,
+    "timing_status": "Estimate · active animation unavailable · mana release at assumed cast end",
+    "lock_seconds": 0.5,
+    "release_rule": "Until ability ends",
+    "cost": 4,
+    "traits": [
+      "Ionic Spark",
+      "Frontman"
+    ]
+  },
+  "Smeech": {
+    "start_mana": null,
+    "max_mana": 4,
+    "role": "Attack Specialist",
+    "cast_seconds": 1.09,
+    "attack_speed": 0.9,
+    "attack_damage": 70,
+    "armor": 65,
+    "mr": 65,
+    "health": 1300,
+    "timing_status": "TFTraits · Until ability ends",
+    "lock_seconds": 1.09,
+    "release_rule": "Until ability ends",
+    "cost": 7,
+    "traits": [
+      "Jazz",
+      "Slayer"
+    ]
+  },
+  "Sona": {
+    "start_mana": null,
+    "max_mana": 240,
+    "role": "Magic Specialist",
+    "cast_seconds": 2.6,
+    "attack_speed": 0.8,
+    "attack_damage": 0,
+    "armor": 50,
+    "mr": 50,
+    "health": null,
+    "timing_status": "TFTraits · Until animation release",
+    "lock_seconds": 1.27,
+    "release_rule": "Until animation release",
+    "cost": 7,
+    "traits": [
+      "Producer",
+      "Collab"
+    ]
+  },
+  "Swain": {
+    "start_mana": 70,
+    "max_mana": 120,
+    "role": "Magic Tank",
+    "cast_seconds": 0.65,
+    "attack_speed": 0.6,
+    "attack_damage": 40,
+    "armor": 50,
+    "mr": 50,
+    "health": 1100,
+    "timing_status": "TFT Flow · 1.34s",
+    "lock_seconds": 1.34,
+    "release_rule": "1.34s",
+    "cost": 3,
+    "traits": [
+      "Rock",
+      "Arcanist",
+      "Frontman"
+    ]
+  },
+  "Syndra": {
+    "start_mana": null,
+    "max_mana": 30,
+    "role": "Magic Caster",
+    "cast_seconds": 0.78,
+    "attack_speed": 0.75,
+    "attack_damage": 30,
+    "armor": 35,
+    "mr": 35,
+    "health": 650,
+    "timing_status": "TFT Flow · 0.74s",
+    "lock_seconds": 0.74,
+    "release_rule": "0.74s",
+    "cost": 3,
+    "traits": [
+      "Beach Pop",
+      "Choreographer"
+    ]
+  },
+  "Taliyah": {
+    "start_mana": null,
+    "max_mana": 40,
+    "role": "Magic Caster",
+    "cast_seconds": 1.93,
+    "attack_speed": 0.8,
+    "attack_damage": 30,
+    "armor": 50,
+    "mr": 50,
+    "health": 950,
+    "timing_status": "TFT Flow · Until ability ends",
+    "lock_seconds": 1.93,
+    "release_rule": "Until ability ends",
+    "cost": 5,
+    "traits": [
+      "Beach Pop",
+      "Encore"
+    ]
+  },
+  "Taric": {
+    "start_mana": 30,
+    "max_mana": 90,
+    "role": "Magic Tank",
+    "cast_seconds": 0.77,
+    "attack_speed": 0.65,
+    "attack_damage": 65,
+    "armor": 40,
+    "mr": 40,
+    "health": 700,
+    "timing_status": "TFTraits · Shield expires",
+    "lock_seconds": 4,
+    "release_rule": "Shield expires",
+    "cost": 1,
+    "traits": [
+      "Beach Pop",
+      "Juggernaut"
+    ]
+  },
+  "Teemo": {
+    "start_mana": null,
+    "max_mana": 100,
+    "role": "Magic Caster",
+    "cast_seconds": 2,
+    "attack_speed": 0.8,
+    "attack_damage": 55,
+    "armor": 45,
+    "mr": 45,
+    "health": 900,
+    "timing_status": "TFT Flow · 2s",
+    "lock_seconds": 2,
+    "release_rule": "2s",
+    "cost": 5,
+    "traits": [
+      "Hyperpop",
+      "Hype Man"
+    ]
+  },
+  "Thresh": {
+    "start_mana": 40,
+    "max_mana": 100,
+    "role": "Magic Tank",
+    "cast_seconds": 0.5,
+    "attack_speed": 0.6,
+    "attack_damage": 50,
+    "armor": 60,
+    "mr": 60,
+    "health": 1200,
+    "timing_status": "TFT Flow · 3s",
+    "lock_seconds": 3,
+    "release_rule": "3s",
+    "cost": 4,
+    "traits": [
+      "Classical",
+      "Frontman"
+    ]
+  },
+  "Tibbers": {
+    "start_mana": 40,
+    "max_mana": 100,
+    "role": "Attack Tank",
+    "cast_seconds": 0.7,
+    "attack_speed": 0.65,
+    "attack_damage": 50,
+    "armor": 50,
+    "mr": 50,
+    "health": null,
+    "timing_status": "TFT Flow · Shield expires",
+    "lock_seconds": 4,
+    "release_rule": "Shield expires",
+    "cost": 3,
+    "traits": [
+      "Ionic Spark",
+      "Bodyguard"
+    ]
+  },
+  "Tristana": {
+    "start_mana": null,
+    "max_mana": 55,
+    "role": "Attack Caster",
+    "cast_seconds": 0.55,
+    "attack_speed": 0.75,
+    "attack_damage": 45,
+    "armor": 30,
+    "mr": 30,
+    "health": 550,
+    "timing_status": "TFT Flow · Until ability ends",
+    "lock_seconds": 0.55,
+    "release_rule": "Until ability ends",
+    "cost": 2,
+    "traits": [
+      "Hyperpop",
+      "Hitmaker"
+    ]
+  },
+  "Twisted Fate": {
+    "start_mana": null,
+    "max_mana": 50,
+    "role": "Magic Marksman",
+    "cast_seconds": 2.3,
+    "attack_speed": 0.8,
+    "attack_damage": 30,
+    "armor": 45,
+    "mr": 45,
+    "health": 900,
+    "timing_status": "TFT Flow · 2.3s",
+    "lock_seconds": 2.3,
+    "release_rule": "2.3s",
+    "cost": 5,
+    "traits": [
+      "Tango",
+      "Trickshot"
+    ]
+  },
+  "Varus": {
+    "start_mana": 30,
+    "max_mana": 65,
+    "role": "Attack Caster",
+    "cast_seconds": 1.02,
+    "attack_speed": 0.7,
+    "attack_damage": 35,
+    "armor": 25,
+    "mr": 25,
+    "health": 500,
+    "timing_status": "TFT Flow · 1s",
+    "lock_seconds": 1,
+    "release_rule": "1s",
+    "cost": 1,
+    "traits": [
+      "Rock",
+      "Encore"
+    ]
+  },
+  "Vayne": {
+    "start_mana": null,
+    "max_mana": 50,
+    "role": "Attack Marksman",
+    "cast_seconds": 0.51,
+    "attack_speed": 0.8,
+    "attack_damage": 62,
+    "armor": 40,
+    "mr": 40,
+    "health": 850,
+    "timing_status": "TFT Flow · Until ability ends",
+    "lock_seconds": 0.51,
+    "release_rule": "Until ability ends",
+    "cost": 4,
+    "traits": [
+      "Rock",
+      "Trickshot"
+    ]
+  },
+  "Vi": {
+    "start_mana": null,
+    "max_mana": 50,
+    "role": "Attack Fighter",
+    "cast_seconds": 0.65,
+    "attack_speed": 0.9,
+    "attack_damage": 80,
+    "armor": 65,
+    "mr": 65,
+    "health": 1200,
+    "timing_status": "TFT Flow · Shield expires",
+    "lock_seconds": 2,
+    "release_rule": "Shield expires",
+    "cost": 5,
+    "traits": [
+      "EDM",
+      "Juggernaut"
+    ]
+  },
+  "Viego": {
+    "start_mana": null,
+    "max_mana": 40,
+    "role": "Attack Fighter",
+    "cast_seconds": 1.86,
+    "attack_speed": 0.8,
+    "attack_damage": 55,
+    "armor": 55,
+    "mr": 55,
+    "health": 850,
+    "timing_status": "TFT Flow · 1.83s",
+    "lock_seconds": 1.83,
+    "release_rule": "1.83s",
+    "cost": 3,
+    "traits": [
+      "Pentakill",
+      "Choreographer",
+      "Slayer"
+    ]
+  },
+  "Vladimir": {
+    "start_mana": null,
+    "max_mana": 40,
+    "role": "Magic Fighter",
+    "cast_seconds": 0.96,
+    "attack_speed": 0.75,
+    "attack_damage": 40,
+    "armor": 60,
+    "mr": 60,
+    "health": 1150,
+    "timing_status": "TFTraits · Until ability ends",
+    "lock_seconds": 0.96,
+    "release_rule": "Until ability ends",
+    "cost": 5,
+    "traits": [
+      "Classical",
+      "Arcanist"
+    ]
+  },
+  "Wukong": {
+    "start_mana": 40,
+    "max_mana": 100,
+    "role": "Attack Tank",
+    "cast_seconds": 0.13,
+    "attack_speed": 0.65,
+    "attack_damage": 60,
+    "armor": 65,
+    "mr": 65,
+    "health": 1350,
+    "timing_status": "TFT Flow · Until ability ends",
+    "lock_seconds": 0.13,
+    "release_rule": "Until ability ends",
+    "cost": 4,
+    "traits": [
+      "Gu Feng"
+    ]
+  },
+  "Xayah": {
+    "start_mana": null,
+    "max_mana": 60,
+    "role": "Attack Caster",
+    "cast_seconds": 2.13,
+    "attack_speed": 0.8,
+    "attack_damage": 55,
+    "armor": 40,
+    "mr": 40,
+    "health": 850,
+    "timing_status": "TFT Flow · Until ability ends",
+    "lock_seconds": 2.13,
+    "release_rule": "Until ability ends",
+    "cost": 4,
+    "traits": [
+      "Gu Feng",
+      "Hitmaker"
+    ]
+  },
+  "Yasuo": {
+    "start_mana": null,
+    "max_mana": 30,
+    "role": "Attack Fighter",
+    "cast_seconds": 0.78,
+    "attack_speed": 0.85,
+    "attack_damage": 60,
+    "armor": 65,
+    "mr": 65,
+    "health": 1100,
+    "timing_status": "TFTraits · Until ability ends",
+    "lock_seconds": 0.78,
+    "release_rule": "Until ability ends",
+    "cost": 4,
+    "traits": [
+      "True Damage",
+      "Slayer"
+    ]
+  },
+  "Yone": {
+    "start_mana": null,
+    "max_mana": 50,
+    "role": "Attack Fighter",
+    "cast_seconds": 0.67,
+    "attack_speed": 0.85,
+    "attack_damage": 58,
+    "armor": 70,
+    "mr": 70,
+    "health": 1150,
+    "timing_status": "TFTraits · Until ability ends",
+    "lock_seconds": 0.67,
+    "release_rule": "Until ability ends",
+    "cost": 4,
+    "traits": [
+      "Heartsteel",
+      "Slayer"
+    ]
+  },
+  "Yorick": {
+    "start_mana": 50,
+    "max_mana": 100,
+    "role": "Magic Tank",
+    "cast_seconds": 2.71,
+    "attack_speed": 0.6,
+    "attack_damage": 65,
+    "armor": 60,
+    "mr": 60,
+    "health": 1300,
+    "timing_status": "TFT Flow · 2.65s",
+    "lock_seconds": 2.65,
+    "release_rule": "2.65s",
+    "cost": 4,
+    "traits": [
+      "Pentakill",
+      "Juggernaut"
+    ]
+  },
+  "Yunara": {
+    "start_mana": 50,
+    "max_mana": 80,
+    "role": "Attack Marksman",
+    "cast_seconds": 1,
+    "attack_speed": 0.7,
+    "attack_damage": 50,
+    "armor": 25,
+    "mr": 25,
+    "health": 500,
+    "timing_status": "TFT Flow · None",
+    "lock_seconds": 0,
+    "release_rule": "None",
+    "cost": 1,
+    "traits": [
+      "Ionic Spark",
+      "Swiftstriker"
+    ]
+  },
+  "Yuumi": {
+    "start_mana": null,
+    "max_mana": 20,
+    "role": "Magic Caster",
+    "cast_seconds": 1,
+    "attack_speed": 0.8,
+    "attack_damage": 30,
+    "armor": 40,
+    "mr": 40,
+    "health": 850,
+    "timing_status": "TFTraits · Until ability ends",
+    "lock_seconds": 1,
+    "release_rule": "Until ability ends",
+    "cost": 4,
+    "traits": [
+      "Illbeats",
+      "Encore"
+    ]
+  },
+  "Zac": {
+    "start_mana": 60,
+    "max_mana": 110,
+    "role": "Magic Tank",
+    "cast_seconds": 0.65,
+    "attack_speed": 0.6,
+    "attack_damage": 65,
+    "armor": 60,
+    "mr": 60,
+    "health": 1300,
+    "timing_status": "TFT Flow · 0.64s",
+    "lock_seconds": 0.64,
+    "release_rule": "0.64s",
+    "cost": 4,
+    "traits": [
+      "Beach Pop",
+      "Juggernaut"
+    ]
+  },
+  "Zeri": {
+    "start_mana": null,
+    "max_mana": 150,
+    "role": "Attack Caster",
+    "cast_seconds": 1,
+    "attack_speed": 0.8,
+    "attack_damage": 60,
+    "armor": 45,
+    "mr": 45,
+    "health": 900,
+    "timing_status": "TFT Flow · 0.95s",
+    "lock_seconds": 0.95,
+    "release_rule": "0.95s",
+    "cost": 5,
+    "traits": [
+      "Goth",
+      "Swiftstriker"
+    ]
+  },
+  "Ziggs": {
+    "start_mana": null,
+    "max_mana": 50,
+    "role": "Magic Marksman",
+    "cast_seconds": 0.8,
+    "attack_speed": 0.7,
+    "attack_damage": 10,
+    "armor": 25,
+    "mr": 25,
+    "health": 500,
+    "timing_status": "TFT Flow · 0.78s",
+    "lock_seconds": 0.78,
+    "release_rule": "0.78s",
+    "cost": 1,
+    "traits": [
+      "Hyperpop",
+      "Arcanist",
+      "Swiftstriker"
+    ]
+  },
+  "Zoe": {
+    "start_mana": 15,
+    "max_mana": 90,
+    "role": "Magic Caster",
+    "cast_seconds": 1.85,
+    "attack_speed": 0.7,
+    "attack_damage": 30,
+    "armor": 25,
+    "mr": 25,
+    "health": 500,
+    "timing_status": "TFT Flow · 1.82s",
+    "lock_seconds": 1.82,
+    "release_rule": "1.82s",
+    "cost": 1,
+    "traits": [
+      "Beach Pop",
+      "Arcanist"
+    ]
+  }
+}

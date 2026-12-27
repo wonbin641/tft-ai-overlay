@@ -1,0 +1,124 @@
+{
+  "Adaptive Helm": {
+    "regen": 3.0
+  },
+  "Archangel's Staff": {
+    "ap": 30.0,
+    "regen": 1.0
+  },
+  "Bloodthirster": {
+    "ad": 0.15,
+    "ap": 15.0
+  },
+  "Blue Buff": {
+    "ad": 0.15,
+    "ap": 15.0,
+    "regen": 6.0
+  },
+  "Bramble Vest": {},
+  "Crownguard": {
+    "ap": 10.0
+  },
+  "Deathblade": {
+    "ad": 0.6
+  },
+  "Dragon's Claw": {},
+  "Edge of Night": {
+    "ad": 0.1,
+    "ap": 10.0,
+    "speed": 0.15
+  },
+  "Evenshroud": {},
+  "Gargoyle Stoneplate": {},
+  "Giant Slayer": {
+    "ad": 0.15,
+    "amp": 0.15,
+    "ap": 15.0,
+    "speed": 0.15
+  },
+  "Guinsoo's Rageblade": {
+    "ap": 10.0,
+    "speed": 0.1
+  },
+  "Hand Of Justice": {
+    "crit": 0.2,
+    "regen": 1.0
+  },
+  "Hextech Gunblade": {
+    "ad": 0.2,
+    "ap": 20.0,
+    "regen": 1.0
+  },
+  "Infinity Edge": {
+    "ad": 0.35,
+    "crit": 0.35
+  },
+  "Ionic Spark": {
+    "ap": 15.0
+  },
+  "Jeweled Gauntlet": {
+    "ap": 35.0,
+    "crit": 0.35
+  },
+  "Kraken's Fury": {
+    "ad": 0.1,
+    "speed": 0.1
+  },
+  "Last Whisper": {
+    "ad": 0.15,
+    "crit": 0.2,
+    "speed": 0.2
+  },
+  "Morellonomicon": {
+    "ap": 20.0,
+    "regen": 1.0
+  },
+  "Nashor's Tooth": {
+    "ap": 15.0,
+    "crit": 0.2,
+    "speed": 0.15
+  },
+  "Protector's Vow": {
+    "regen": 1.0
+  },
+  "Quicksilver": {
+    "crit": 0.2,
+    "speed": 0.15
+  },
+  "Rabadon's Deathcap": {
+    "ap": 60.0
+  },
+  "Red Buff": {
+    "amp": 0.03,
+    "speed": 0.45
+  },
+  "Spear of Shojin": {
+    "ad": 0.18,
+    "ap": 18.0,
+    "regen": 1.0
+  },
+  "Spirit Visage": {
+    "regen": 2.0
+  },
+  "Steadfast Heart": {
+    "crit": 0.2
+  },
+  "Sterak's Gage": {
+    "ad": 0.45
+  },
+  "Striker's Flail": {
+    "amp": 0.1,
+    "crit": 0.2,
+    "speed": 0.1
+  },
+  "Sunfire Cape": {},
+  "Titan's Resolve": {
+    "speed": 0.1
+  },
+  "Void Staff": {
+    "ap": 35.0,
+    "regen": 1.0,
+    "speed": 0.15
+  },
+  "Warmog's Armor": {}
+}

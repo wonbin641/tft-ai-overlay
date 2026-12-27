@@ -390,13 +390,19 @@
     const tel = entry.advice.telemetry;
     if (tel) {
       const chips = [];
+      if (tel.captureTargetKind === 'tft_window') chips.push('🎮 TFT 창 타깃');
       if (tel.stage) chips.push(`스테이지 ${tel.stage}`);
       if (tel.level !== null) chips.push(`레벨 ${tel.level}`);
       if (tel.gold !== null) chips.push(`${tel.gold}골드`);
+      if (tel.detectedGalaxy) chips.push(`🌌 은하계: ${tel.detectedGalaxy}`);
       if (tel.activeTraits?.length) chips.push(`특성: ${tel.activeTraits.join(', ')}`);
       if (tel.shopChampions?.length) chips.push(`상점: ${tel.shopChampions.join(', ')}`);
+      if (tel.detectedArtifacts?.length) chips.push(`🏺 유물: ${tel.detectedArtifacts.join(', ')}`);
+      if (tel.detectedEmblems?.length) chips.push(`🏅 상징: ${tel.detectedEmblems.join(', ')}`);
+      if (tel.collabMatchSummary) chips.push(`🎵 ${tel.collabMatchSummary}`);
       if (tel.matchedCompName) chips.push(`매칭 덱: ${tel.matchedCompName}`);
-      chips.push(`OCR ${tel.ocrElapsedMs}ms (${tel.ocrLineCount}줄)`);
+      const modeLabel = tel.ocrMode === 'hud_roi' ? 'HUD-ROI' : '전체';
+      chips.push(`${modeLabel} OCR ${tel.ocrElapsedMs}ms (${tel.ocrLineCount}줄)`);
       chips.forEach((txt) => {
         const s = document.createElement('span');
         s.className = 'ocr-chip';

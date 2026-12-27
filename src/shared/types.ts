@@ -58,6 +58,12 @@ export interface DetectedScreenTelemetry {
   detectedChampions: string[];
   augmentSelectionOpen: boolean;
   detectedAugments: string[];
+  detectedGalaxy?: string | null;
+  detectedArtifacts?: string[];
+  detectedEmblems?: string[];
+  collabMatchSummary?: string | null;
+  captureTargetKind?: 'tft_window' | 'display';
+  ocrMode?: 'hud_roi' | 'full_frame';
   matchedCompName: string | null;
   ocrLineCount: number;
   ocrElapsedMs: number;
@@ -191,6 +197,87 @@ export interface SetLookupDictionary {
   traits: string[];
   items: string[];
   augments: string[];
+}
+
+export interface Set19CollabGroup {
+  id: number;
+  champions: string[];
+}
+
+export interface Set19GalaxyRule {
+  id: string;
+  nameKo: string;
+  nameEn: string;
+  aliases: string[];
+  favoredStyles: string[];
+  slightStyles: string[];
+  favoredUnits: string[];
+  favoredEmblems: boolean;
+  unplayableHeroAugment: string | null;
+  koAdvice: string;
+}
+
+export interface Set19ArtifactHolder {
+  champion: string;
+  priority: string;
+  pairItems: string[];
+}
+
+export interface Set19ArtifactGuide {
+  id: string;
+  nameKo: string;
+  tier: string;
+  krAvgPlacement: number | null;
+  krTop4Rate: number | null;
+  krGames: number;
+  holders: Set19ArtifactHolder[];
+}
+
+export interface Set19KrUnitStat {
+  apiName: string;
+  nameKo: string;
+  avgPlacement: number;
+  top4Rate: number;
+  winRate: number;
+  games: number;
+  avg3Star: number | null;
+}
+
+export interface Set19KrItemStat {
+  apiName: string;
+  nameKo: string;
+  avgPlacement: number;
+  top4Rate: number;
+  winRate: number;
+  games: number;
+  topHolders: string[];
+}
+
+export interface Set19SimCarryBuild {
+  compSlug: string;
+  dps20Tank: number;
+  bestItemsTank: string[];
+  bestItemsBackline: string[];
+}
+
+export interface Set19IntelPack {
+  generatedAt: string;
+  setNumber: number;
+  effectivePatch: string;
+  ddragonVersion: string;
+  sources: Record<string, string>;
+  collabSona: string;
+  collabGroups: Set19CollabGroup[];
+  galaxies: Set19GalaxyRule[];
+  artifacts: Set19ArtifactGuide[];
+  krChallenger: {
+    games: number;
+    boards: number;
+    units: Record<string, Set19KrUnitStat>;
+    emblems: Set19KrItemStat[];
+    items: Set19KrItemStat[];
+  };
+  simBestItems: Record<string, Set19SimCarryBuild>;
 }
 
 export interface LatestMetaSnapshot {

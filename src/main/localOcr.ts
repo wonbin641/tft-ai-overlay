@@ -7,12 +7,23 @@ import { promisify } from 'node:util';
 
 const execFileAsync = promisify(execFile);
 
+export type OcrRoiName =
+  | 'topBar'
+  | 'leftTraits'
+  | 'bottomLeft'
+  | 'bottomGold'
+  | 'bottomShop'
+  | 'centerModal'
+  | 'rightPlayers'
+  | 'full';
+
 export interface OcrLineBox {
   text: string;
   nx: number;
   ny: number;
   nw: number;
   nh: number;
+  roi?: OcrRoiName;
 }
 
 export interface OcrScanResult {
@@ -22,6 +33,11 @@ export interface OcrScanResult {
   fullText: string;
   lines: OcrLineBox[];
   elapsedMs: number;
+  ocrMode?: 'hud_roi' | 'full_frame';
+}
+
+export interface RunWindowsOcrOptions {
+  hudCropMode?: boolean;
 }
 
 const CHO = [
@@ -100,7 +116,7 @@ export function jamoSimilarity(a: string, b: string): number {
 }
 
 /**
- * OCR 텍스트 조각에서 사전(챔피언/특성/증강체) 항목을 정확+자모 퍼지 매칭
+ * OCR 텍스트 조각에서 사전(챔피언/특성/증강체/유물/상징/은하계) 항목을 정확+자모 퍼지 매칭
  */
 export function matchDictionaryTerms(
   tokens: string[],
@@ -130,11 +146,14 @@ export function matchDictionaryTerms(
       }
     }
 
-    // 2. 단어 단위 자모 퍼지 매칭 (OCR 1~2자모 오인식 복원: 예 에니->애니, 물루->룰루, 타력->타릭)
+    // 2. 단어·2어절·3어절 단위 자모 퍼지 매칭 (OCR 1~2자모 오인식 복원: 예 에니->애니, 물루->룰루, 타력->타릭)
     const words = cleaned.split(/\s+/).filter(Boolean);
     const candidatePhrases = [...words];
     for (let i = 0; i < words.length - 1; i++) {
       candidatePhrases.push(`${words[i]} ${words[i + 1]}`);
+    }
+    for (let i = 0; i < words.length - 2; i++) {
+      candidatePhrases.push(`${words[i]} ${words[i + 1]} ${words[i + 2]}`);
     }
 
     for (const phrase of candidatePhrases) {
@@ -177,10 +196,13 @@ export function matchDictionaryTerms(
 
 /**
  * Windows 내장 한국어 OCR(Windows.Media.Ocr)을 호출하여 이미지 텍스트 및 정규화 좌표 반환
+ * - hudCropMode=true일 경우 TFT 7대 HUD 영역(상단/특성/레벨/골드/상점/중앙/우측)만
+ *   고속 크롭+확대 OCR 후 원본 정규화 좌표로 역매핑 (자동 전체화면 폴백 포함)
  */
 export async function runWindowsOcr(
   pngBuffer: Buffer,
-  projectRoot: string
+  projectRoot: string,
+  options: RunWindowsOcrOptions = {}
 ): Promise<OcrScanResult> {
   const startedAt = Date.now();
   const scriptPath = path.join(projectRoot, 'scripts', 'win-ocr.ps1');
@@ -195,15 +217,16 @@ export async function runWindowsOcr(
 
   try {
     fs.writeFileSync(tempPath, pngBuffer);
-    const { stdout } = await execFileAsync(
-      'powershell.exe',
-      ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', scriptPath, '-ImagePath', tempPath],
-      {
-        timeout: 12000,
-        maxBuffer: 4 * 1024 * 1024,
-        windowsHide: true,
-      }
-    );
+    const args = ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', scriptPath, '-ImagePath', tempPath];
+    if (options.hudCropMode) {
+      args.push('-HudCropMode');
+    }
+
+    const { stdout } = await execFileAsync('powershell.exe', args, {
+      timeout: 14000,
+      maxBuffer: 4 * 1024 * 1024,
+      windowsHide: true,
+    });
 
     const trimmed = stdout.trim();
     if (!trimmed) {
@@ -214,6 +237,7 @@ export async function runWindowsOcr(
         fullText: '',
         lines: [],
         elapsedMs: Date.now() - startedAt,
+        ocrMode: options.hudCropMode ? 'hud_roi' : 'full_frame',
       };
     }
 
@@ -223,6 +247,7 @@ export async function runWindowsOcr(
       language?: string;
       fullText?: string;
       lines?: OcrLineBox[];
+      ocrMode?: 'hud_roi' | 'full_frame';
     };
 
     return {
@@ -232,6 +257,7 @@ export async function runWindowsOcr(
       fullText: parsed.fullText || '',
       lines: Array.isArray(parsed.lines) ? parsed.lines : [],
       elapsedMs: Date.now() - startedAt,
+      ocrMode: parsed.ocrMode || (options.hudCropMode ? 'hud_roi' : 'full_frame'),
     };
   } finally {
     try {

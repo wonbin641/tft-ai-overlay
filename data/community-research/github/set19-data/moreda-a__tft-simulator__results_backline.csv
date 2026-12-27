@@ -1,0 +1,37 @@
+slots,rank,items,damage,dps,attacks,casts,missiles
+1,1,Deathblade,6281.47,314.07,16,2,32
+1,2,Infinity Edge,5794.96,289.75,16,2,32
+1,3,Kraken's Fury,5275.84,263.79,17,2,33
+1,4,Giant Slayer,5220.91,261.05,17,2,33
+1,5,Last Whisper,5170.83,258.54,18,2,33
+1,6,Guinsoo's Rageblade,5108.53,255.43,24,3,37
+1,7,Sterak's Gage,5100.27,255.01,16,2,32
+1,8,Hand Of Justice,5076.06,253.8,16,2,32
+1,9,Striker's Flail,4982.69,249.13,17,2,33
+1,10,Jeweled Gauntlet,4800.48,240.02,16,2,32
+1,11,Quicksilver,4771.56,238.58,21,2,35
+1,12,Red Buff,4667.32,233.37,21,2,34
+2,1,Deathblade + Deathblade,9095.27,454.76,16,2,32
+2,2,Deathblade + Infinity Edge,8762.49,438.12,16,2,32
+2,3,Infinity Edge + Striker's Flail,8271.65,413.58,17,2,33
+2,4,Infinity Edge + Infinity Edge,8182.35,409.12,16,2,32
+2,5,Deathblade + Guinsoo's Rageblade,8149.03,407.45,24,3,37
+2,6,Deathblade + Giant Slayer,8108.23,405.41,17,2,33
+2,7,Deathblade + Last Whisper,8061.4,403.07,18,2,33
+2,8,Deathblade + Striker's Flail,7960.88,398.04,17,2,33
+2,9,Guinsoo's Rageblade + Kraken's Fury,7906.05,395.3,24,3,48
+2,10,Deathblade + Kraken's Fury,7901.72,395.09,17,2,33
+2,11,Infinity Edge + Last Whisper,7738.79,386.94,18,2,33
+2,12,Guinsoo's Rageblade + Last Whisper,7673.55,383.68,24,3,51
+3,1,Deathblade + Infinity Edge + Striker's Flail,12505.72,625.29,17,2,33
+3,2,Deathblade + Deathblade + Deathblade,12375.54,618.78,16,2,32
+3,3,Infinity Edge + Infinity Edge + Striker's Flail,12306.49,615.32,17,2,33
+3,4,Deathblade + Deathblade + Infinity Edge,12287.39,614.37,16,2,32
+3,5,Infinity Edge + Infinity Edge + Infinity Edge,12200.57,610.03,16,2,32
+3,6,Deathblade + Guinsoo's Rageblade + Guinsoo's Rageblade,12083.68,604.18,29,3,62
+3,7,Deathblade + Infinity Edge + Infinity Edge,11905.65,595.28,16,2,32
+3,8,Deathblade + Guinsoo's Rageblade + Last Whisper,11889.85,594.49,24,3,51
+3,9,Deathblade + Giant Slayer + Guinsoo's Rageblade,11797.06,589.85,24,3,48
+3,10,Deathblade + Deathblade + Guinsoo's Rageblade,11793.05,589.65,24,3,37
+3,11,Deathblade + Guinsoo's Rageblade + Kraken's Fury,11723.18,586.16,24,3,48
+3,12,Deathblade + Guinsoo's Rageblade + Quicksilver,11657.34,582.87,26,3,60

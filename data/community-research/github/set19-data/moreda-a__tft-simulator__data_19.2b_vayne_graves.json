@@ -1,0 +1,9 @@
+{
+  "name": "Vayne Graves",
+  "source": "https://tftacademy.com/tierlist/comps/set-19-vayne-graves",
+  "champions": ["Gnar", "Vayne", "Taric", "Zac", "Yorick", "Graves", "Pyke", "Olaf"],
+  "carry_items": ["Guinsoo's Rageblade", "Kraken's Fury", "Last Whisper"],
+  "bounce_fraction": 0.22,
+  "physical_per_shot": [175, 265, 2400],
+  "health_fraction": [0.015, 0.025, 0.20]
+}

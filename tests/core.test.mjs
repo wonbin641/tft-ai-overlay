@@ -12,6 +12,17 @@ const { decomposeHangul, jamoSimilarity, matchDictionaryTerms } = require('../di
 const { extractTelemetryFromOcr, buildLocalAdviceFromTelemetry, LocalTftCoach } = require('../dist/main/localCoach.js');
 const { checkPostPatchFreshness, computePostPatchWindowDays, isPatchAtLeast, mergeMultiSourceComps } = require('../dist/main/metaFilter.js');
 const { encodeRgbaToPng } = require('../dist/main/trayIcon.js');
+const {
+  loadSet19Intel,
+  detectGalaxyFromLines,
+  detectArtifactsFromLines,
+  detectEmblemsFromLines,
+  narrowCollabGroups,
+  computeGalaxyCompAdjustment,
+  findKrHighValueShopHits,
+  getSimBestItemsForCarry,
+} = require('../dist/main/set19Intel.js');
+const { isTftGameWindowTitle } = require('../dist/main/screenCapture.js');
 
 test('sanitizeConfig는 무API 설정·출력 모드·사용자 지정 단축키를 안전하게 검증한다', () => {
   const sanitized = sanitizeConfig({
@@ -248,4 +259,134 @@ test('encodeRgbaToPng는 유효한 PNG 바이너리 시그니처를 생성한다
   assert.equal(png[1], 80);
   assert.equal(png[2], 78);
   assert.equal(png[3], 71);
+});
+
+
+test('set19-intel.json은 Riot DDragon 공식 한국어로 콜라보 40세트·은하계 25종·유물 32종·KR챌린저·시뮬DPS를 로드한다', () => {
+  const root = path.resolve(path.dirname(new URL(import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1')), '..');
+  const intel = loadSet19Intel(root);
+  assert.ok(intel, 'set19-intel.json 로드 실패');
+  assert.equal(intel.setNumber, 19);
+  assert.equal(intel.collabGroups.length, 40);
+  assert.equal(intel.galaxies.length, 25);
+  assert.equal(intel.artifacts.length, 32);
+  assert.ok(Object.keys(intel.krChallenger.units).length >= 90);
+  assert.ok(Object.keys(intel.simBestItems).length >= 50);
+
+  // 은하계·유물·상징·콜라보 확정 추론 검증
+  const galaxy = detectGalaxyFromLines(['4-2 레벨업 할인'], intel);
+  assert.equal(galaxy?.nameKo, '레벨업 할인');
+  assert.ok(galaxy?.favoredStyles.includes('fast-8'));
+
+  const artifacts = detectArtifactsFromLines(['거대한 히드라', '도박꾼의 칼날'], intel);
+  assert.ok(artifacts.some((a) => a.nameKo === '거대한 히드라' && a.tier === 'S'));
+
+  const emblems = detectEmblemsFromLines(['매니저 상징'], intel);
+  assert.ok(emblems.some((e) => e.nameKo === '매니저 상징' && e.avgPlacement < 3.2));
+
+  // 콜라보 #1 (타릭, 카밀, 이즈리얼, 세나, 티버, 문도 박사) 좁히기 검증
+  const collab = narrowCollabGroups(['타릭', '카밀', '이즈리얼'], ['콜라보'], intel);
+  assert.ok(collab);
+  assert.equal(collab.matchedGroupCount, 1);
+  assert.ok(collab.remainingChampions.includes('세나'));
+
+  // KR 챌린저 고밸류 기물 및 19.2b DPS 시뮬레이션 조회
+  const elites = findKrHighValueShopHits(['라칸', '스미치', '가렌'], intel);
+  assert.ok(elites.some((e) => e.nameKo === '라칸'));
+  const jinxSim = getSimBestItemsForCarry('징크스', intel);
+  assert.ok(jinxSim && jinxSim.bestItemsTank.length === 3);
+
+  // 은하계 가중치 검증
+  const adj = computeGalaxyCompAdjustment(
+    {
+      id: 'c', name: '고풍 95 밸류', tier: 'S', sources: [], sourceCount: 1,
+      avgPlacement: 4.1, top4Rate: 58, winRate: 18, sampleGames: 1000,
+      playstyle: '패스트 9', units: ['자야', '리 신'], traits: ['고풍'],
+      coreBuilds: [], augments: [], postPatchVerified: true,
+    },
+    galaxy
+  );
+  assert.ok(adj.delta >= 1.5);
+});
+
+test('HUD-ROI 태그 OCR과 세트 19 인텔리전스 통합 시 은하계·유물·상징·콜라보·KR챌린저·시뮬3신기 훈수를 생성한다', () => {
+  const root = path.resolve(path.dirname(new URL(import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1')), '..');
+  const intel = loadSet19Intel(root);
+
+  const mockRoiOcr = {
+    width: 1920,
+    height: 1080,
+    language: 'ko',
+    ocrMode: 'hud_roi',
+    fullText: '4-2 레벨업 할인 콜라보 3 Ionic Spark 5 레벨 8 54 타릭 카밀 이즈리얼 라칸 징크스 거대한 히드라 매니저 상징',
+    elapsedMs: 280,
+    lines: [
+      { text: '4-2 레벨업 할인', nx: 0.42, ny: 0.03, nw: 0.16, nh: 0.03, roi: 'topBar' },
+      { text: '콜라보 3 Ionic Spark 5', nx: 0.02, ny: 0.25, nw: 0.12, nh: 0.03, roi: 'leftTraits' },
+      { text: '레벨 8', nx: 0.08, ny: 0.85, nw: 0.05, nh: 0.03, roi: 'bottomLeft' },
+      { text: '54', nx: 0.49, ny: 0.81, nw: 0.03, nh: 0.03, roi: 'bottomGold' },
+      { text: '타릭 카밀 이즈리얼 라칸 징크스', nx: 0.22, ny: 0.91, nw: 0.52, nh: 0.03, roi: 'bottomShop' },
+      { text: '거대한 히드라 매니저 상징', nx: 0.35, ny: 0.42, nw: 0.25, nh: 0.04, roi: 'centerModal' },
+    ],
+  };
+
+  const mockMeta = {
+    generatedAt: '2026-12-27T00:00:00Z',
+    anchor: {
+      setNumber: 19, setName: '프리즘 투어', basePatch: '19.2', basePatchDate: '2026-12-15',
+      effectivePatch: '19.2b', effectivePatchDate: '2026-12-18', midPatchNotes: [],
+      patchHighlights: { traits: [], champions: [], itemsAndAugments: [], systemChanges: [] },
+      sourceUrl: '',
+    },
+    sources: [],
+    consensusComps: [
+      {
+        id: 'ionic-jinx', name: '7 Ionic Spark 징크스', tier: 'S', sources: ['MetaTFT', 'OP.GG'],
+        sourceCount: 2, avgPlacement: 4.12, top4Rate: 56.8, winRate: 14.3, sampleGames: 12000,
+        playstyle: '패스트 8', units: ['징크스', '쉬바나', '그웬', '멜', '애니'],
+        traits: ['Ionic Spark'],
+        coreBuilds: [{ champion: '징크스', items: ['구인수의 격노검', '무한의 대검', '최후의 속삭임'] }],
+        augments: [], postPatchVerified: true,
+      },
+    ],
+    topUnits: [], topItems: [], topTraits: [], coachPromptContext: '',
+  };
+
+  const tel = extractTelemetryFromOcr(
+    mockRoiOcr,
+    'Teamfight Tactics (TFTClient-Win64-Shipping.exe)',
+    mockMeta,
+    null,
+    intel,
+    'tft_window'
+  );
+  assert.equal(tel.isLikelyTft, true);
+  assert.equal(tel.ocrMode, 'hud_roi');
+  assert.equal(tel.captureTargetKind, 'tft_window');
+  assert.equal(tel.detectedGalaxy, '레벨업 할인');
+  assert.ok(tel.detectedArtifacts?.includes('거대한 히드라'));
+  assert.ok(tel.detectedEmblems?.includes('매니저 상징'));
+  assert.ok(tel.collabMatchSummary?.includes('확정'));
+
+  const advice = buildLocalAdviceFromTelemetry(
+    tel,
+    sanitizeConfig({ persona: 'challenger', autoInjectLatestMeta: true }),
+    mockMeta,
+    null,
+    'Teamfight Tactics (TFTClient-Win64-Shipping.exe)',
+    intel
+  );
+  assert.ok(advice.stageSummary.includes('은하계: 레벨업 할인'));
+  assert.ok(advice.actionItems.some((a) => a.includes('거대한 히드라')));
+  assert.ok(advice.actionItems.some((a) => a.includes('매니저 상징')));
+  assert.ok(advice.actionItems.some((a) => a.includes('콜라보 #1 확정')));
+});
+
+test('isTftGameWindowTitle는 Unreal Engine TFTClient와 공식 창 제목을 정확히 구분한다', () => {
+  assert.equal(isTftGameWindowTitle('TFTClient-Win64-Shipping'), true);
+  assert.equal(isTftGameWindowTitle('Teamfight Tactics'), true);
+  assert.equal(isTftGameWindowTitle('전략적 팀 전투'), true);
+  assert.equal(isTftGameWindowTitle('League of Legends (TM) Client'), true);
+  assert.equal(isTftGameWindowTitle('Riot Client'), false);
+  assert.equal(isTftGameWindowTitle('TFT AI 훈수 오버레이'), false);
 });

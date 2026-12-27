@@ -18,6 +18,7 @@ import {
   OutputMode,
   OverlayStateSnapshot,
   OverlayStatusEvent,
+  Set19IntelPack,
   SetLookupDictionary,
   SubtitlePayload,
 } from '../shared/types';
@@ -29,6 +30,7 @@ import {
   syncLatestPatchMeta,
 } from './metaCollector';
 import { captureGameScreen } from './screenCapture';
+import { loadSet19Intel } from './set19Intel';
 import { createTrayIcon } from './trayIcon';
 
 const PROJECT_ROOT = path.resolve(__dirname, '../..');
@@ -52,6 +54,7 @@ let coach: LocalTftCoach;
 let metaStorageDir = '';
 let latestMeta: LatestMetaSnapshot | null = null;
 let setLookup: SetLookupDictionary | null = null;
+let set19Intel: Set19IntelPack | null = null;
 let isSyncingMeta = false;
 let lastMetaError: string | undefined;
 
@@ -608,8 +611,8 @@ async function runCoachingPipeline(): Promise<void> {
     emitStatus({
       phase: 'analyzing',
       message: latestMeta
-        ? `로컬 OCR + ${latestMeta.anchor.effectivePatch} 메타 분석 중...`
-        : '로컬 OCR 화면 분석 중...',
+        ? `로컬 HUD-OCR + ${latestMeta.anchor.effectivePatch} 메타·세트19 인텔 분석 중...`
+        : '로컬 HUD-OCR 화면 분석 중...',
       detail: capture.sourceName,
     });
 
@@ -619,7 +622,12 @@ async function runCoachingPipeline(): Promise<void> {
       cfg,
       PROJECT_ROOT,
       latestMeta,
-      setLookup
+      setLookup,
+      {
+        intel: set19Intel,
+        hudCropMode: capture.hudCropRecommended,
+        captureTargetKind: capture.captureTargetKind,
+      }
     );
 
     if (seq !== activeRequestSeq) return;
@@ -627,6 +635,9 @@ async function runCoachingPipeline(): Promise<void> {
     const audio: CoachingEntry['audio'] = {
       engine: cfg.outputMode === 'overlay_text' ? 'none' : 'system',
     };
+
+    const ocrTag = advice.telemetry?.ocrMode === 'hud_roi' ? 'HUD-OCR' : '전체-OCR';
+    const intelTag = set19Intel ? '·세트19인텔' : '';
 
     const entry: CoachingEntry = {
       id: crypto.randomUUID(),
@@ -642,7 +653,7 @@ async function runCoachingPipeline(): Promise<void> {
       outputModeUsed: cfg.outputMode,
       elapsedMs: Date.now() - startedAt,
       turnCount,
-      engineLabel: `로컬 OCR + ${latestMeta?.anchor.effectivePatch || '최신'} 메타 (무API)`,
+      engineLabel: `로컬 ${ocrTag} + ${latestMeta?.anchor.effectivePatch || '최신'} 메타${intelTag} (무API)`,
     };
 
     history = [entry, ...history].slice(0, MAX_HISTORY);
@@ -910,6 +921,7 @@ if (!gotSingleInstanceLock) {
     coach = new LocalTftCoach();
     latestMeta = loadSavedMetaSnapshot(PROJECT_ROOT, metaStorageDir);
     setLookup = loadSavedSetLookup(PROJECT_ROOT, metaStorageDir);
+    set19Intel = loadSet19Intel(PROJECT_ROOT, metaStorageDir);
 
     setupIpcHandlers();
     createOverlayWindow();

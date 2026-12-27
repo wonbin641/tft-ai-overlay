@@ -1,0 +1,23 @@
+{
+  "name": "Ionic Spark",
+  "champions": [
+    "Gwen",
+    "Jinx",
+    "Shyvana",
+    "K'Sante",
+    "Miss Fortune",
+    "Aurora",
+    "Annie",
+    "Elise",
+    "Tibbers"
+  ],
+  "traits": [
+    "7 Ionic Spark",
+    "2 Hitmaker",
+    "2 Frontman",
+    "2 Bodyguard",
+    "1 Melodic Heart",
+    "1 Heartsteel",
+    "1 8-Bit"
+  ]
+}

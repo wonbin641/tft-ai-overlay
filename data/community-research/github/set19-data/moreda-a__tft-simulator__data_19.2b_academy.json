@@ -1,0 +1,9758 @@
+{
+ "units": {
+  "DA_19_Ahri": {
+   "start_mana": 0.0,
+   "max_mana": 30.0,
+   "role": "Magic Caster",
+   "cast_seconds": 0.94,
+   "attack_speed": 0.8,
+   "attack_damage": 30,
+   "armor": 40,
+   "mr": 40,
+   "health": 850,
+   "timing_status": "TFTraits · Until ability ends",
+   "lock_seconds": 0.94,
+   "release_rule": "Until ability ends",
+   "cost": 4,
+   "traits": [
+    "K/DA",
+    "Choreographer"
+   ],
+   "name": "Ahri",
+   "icon": 0,
+   "api": "DA_19_Ahri",
+   "ability": "Burn it Down",
+   "range": 4,
+   "scaling": [
+    {
+     "type": "magic",
+     "terms": [
+      [
+       "AP",
+       [
+        27.0,
+        40.0,
+        400.0
+       ]
+      ]
+     ]
+    },
+    {
+     "type": "magic",
+     "terms": [
+      [
+       "AP",
+       [
+        235.0,
+        350.0,
+        2000.0
+       ]
+      ]
+     ]
+    }
+   ]
+  },
+  "DA_AkaliKDA19": {
+   "start_mana": 0.0,
+   "max_mana": 45.0,
+   "role": "Attack Assassin",
+   "cast_seconds": 0.37,
+   "attack_speed": 0.85,
+   "attack_damage": 60,
+   "armor": 60,
+   "mr": 60,
+   "health": 1200,
+   "timing_status": "TFT Flow · Until ability ends",
+   "lock_seconds": 0.37,
+   "release_rule": "Until ability ends",
+   "cost": 5,
+   "traits": [
+    "K/DA"
+   ],
+   "name": "Akali (K/DA)",
+   "icon": 1,
+   "api": "DA_AkaliKDA19",
+   "ability": "Sk8er Gurl",
+   "range": 1,
+   "scaling": [
+    {
+     "type": "physical",
+     "terms": [
+      [
+       "AD",
+       [
+        70.0,
+        105.0,
+        5000.0
+       ]
+      ],
+      [
+       "AP",
+       [
+        10.0,
+        15.0,
+        999.0
+       ]
+      ]
+     ]
+    },
+    {
+     "type": "physical",
+     "terms": [
+      [
+       "AD",
+       [
+        227.5,
+        341.25,
+        16250.0
+       ]
+      ],
+      [
+       "AP",
+       [
+        32.5,
+        48.75,
+        3246.75
+       ]
+      ]
+     ]
+    }
+   ]
+  },
+  "DA_Akali_TrueDamage19": {
+   "start_mana": 0.0,
+   "max_mana": 50.0,
+   "role": "Magic Fighter",
+   "cast_seconds": 1,
+   "attack_speed": 0.9,
+   "attack_damage": 50,
+   "armor": 65,
+   "mr": 65,
+   "health": 1200,
+   "timing_status": "TFTraits · Until ability ends",
+   "lock_seconds": 2.04,
+   "release_rule": "Until ability ends",
+   "cost": 5,
+   "traits": [
+    "True Damage",
+    "Freestyle"
+   ],
+   "name": "Akali (True Damage)",
+   "icon": 2,
+   "api": "DA_Akali_TrueDamage19",
+   "ability": "Killin' Like Domino",
+   "range": 1,
+   "scaling": [
+    {
+     "type": "magic",
+     "terms": [
+      [
+       "AP",
+       [
+        550.0,
+        835.0,
+        9999.0
+       ]
+      ]
+     ]
+    },
+    {
+     "type": "magic",
+     "terms": [
+      [
+       "AP",
+       [
+        560.0,
+        875.0,
+        9999.0
+       ]
+      ]
+     ]
+    }
+   ]
+  },
+  "DA_Alistar19": {
+   "start_mana": 70.0,
+   "max_mana": 155.0,
+   "role": "Magic Tank",
+   "cast_seconds": 1.15,
+   "attack_speed": 0.65,
+   "attack_damage": 60,
+   "armor": 60,
+   "mr": 60,
+   "health": 1400,
+   "timing_status": "TFTraits · Until animation release",
+   "lock_seconds": 0.63,
+   "release_rule": "Until animation release",
+   "cost": 4,
+   "traits": [
+    "Country"
+   ],
+   "name": "Alistar",
+   "icon": 3,
+   "api": "DA_Alistar19",
+   "ability": "Blue Cow Crying in the Rain",
+   "range": 1,
+   "scaling": [
+    {
+     "type": "magic",
+     "terms": [
+      [
+       "AP",
+       [
+        100.0,
+        150.0,
+        2500.0
+       ]
+      ]
+     ]
+    }
+   ]
+  },
+  "DA_Alune19": {
+   "start_mana": 20.0,
+   "max_mana": 65.0,
+   "role": "Magic Caster",
+   "cast_seconds": 1.31,
+   "attack_speed": 0.75,
+   "attack_damage": 30,
+   "armor": 40,
+   "mr": 40,
+   "health": 800,
+   "timing_status": "TFT Flow · 1.3s",
+   "lock_seconds": 1.3,
+   "release_rule": "1.3s",
+   "cost": 4,
+   "traits": [
+    "Heartsteel",
+    "Manager",
+    "Prodigy"
+   ],
+   "name": "Alune",
+   "icon": 4,
+   "api": "DA_Alune19",
+   "ability": "Spotlight",
+   "range": 4,
+   "scaling": [
+    {
+     "type": "magic",
+     "terms": [
+      [
+       "AP",
+       [
+        315.0,
+        475.0,
+        2250.0
+       ]
+      ]
+     ]
+    },
+    {
+     "type": "magic",
+     "terms": [
+      [
+       "AP",
+       [
+        340.0,
+        510.0,
+        2750.0
+       ]
+      ]
+     ]
+    },
+    {
+     "type": "magic",
+     "terms": [
+      [
+       "AP",
+       [
+        35.0,
+        52.0,
+        72.0
+       ]
+      ]
+     ]
+    }
+   ]
+  },
+  "DA_Amumu19": {
+   "start_mana": 60.0,
+   "max_mana": 120.0,
+   "role": "Magic Tank",
+   "cast_seconds": 1.17,
+   "attack_speed": 0.65,
+   "attack_damage": 50,
+   "armor": 60,
+   "mr": 60,
+   "health": 1200,
+   "timing_status": "TFT Flow · Until ability ends",
+   "lock_seconds": 1.17,
+   "release_rule": "Until ability ends",
+   "cost": 3,
+   "traits": [
+    "Emo"
+   ],
+   "name": "Amumu",
+   "icon": 5,
+   "api": "DA_Amumu19",
+   "ability": "So Sad and Lorn",
+   "range": 1,
+   "scaling": [
+    {
+     "type": "magic",
+     "terms": [
+      [
+       "AP",
+       [
+        100.0,
+        150.0,
+        240.0
+       ]
+      ]
+     ]
+    }
+   ]
+  },
+  "DA_Annie19": {
+   "start_mana": 20.0,
+   "max_mana": 80.0,
+   "role": "Magic Tank",
+   "cast_seconds": 1.2,
+   "attack_speed": 0.6,
+   "attack_damage": 50,
+   "armor": 45,
+   "mr": 45,
+   "health": 900,
+   "timing_status": "TFT Flow · Shield expires",
+   "lock_seconds": 4,
+   "release_rule": "Shield expires",
+   "cost": 2,
+   "traits": [
+    "Ionic Spark",
+    "Arcanist",
+    "Juggernaut"
+   ],
+   "name": "Annie",
+   "icon": 6,
+   "api": "DA_Annie19",
+   "ability": "We DID Start the Fire",
+   "range": 1,
+   "scaling": [
+    {
+     "type": "magic",
+     "terms": [
+      [
+       "AP",
+       [
+        80.0,
+        120.0,
+        180.0
+       ]
+      ]
+     ]
+    }
+   ]
+  },
+  "DA_Aphelios19": {
+   "start_mana": 50.0,
+   "max_mana": 180.0,
+   "role": "Attack Marksman",
+   "cast_seconds": 2.2,
+   "attack_speed": 0.8,
+   "attack_damage": 65,
+   "armor": 45,
+   "mr": 45,
+   "health": 900,
+   "timing_status": "TFT Flow · Buff expires",
+   "lock_seconds": 4,
+   "release_rule": "Buff expires",
+   "cost": 5,
+   "traits": [
+    "Heartsteel"
+   ],
+   "name": "Aphelios",
+   "icon": 7,
+   "api": "DA_Aphelios19",
+   "ability": "BANG BANG BANGERS",
+   "range": 5,
+   "scaling": [
+    {
+     "type": "physical",
+     "terms": [
+      [
+       "AD",
+       [
+        9.0,
+        14.0,
+        200.0
+       ]
+      ]
+     ]
+    },
+    {
+     "type": "physical",
+     "terms": [
+      [
+       "AD",
+       [
+        315.0,
+        475.0,
+        8000.0
+       ]
+      ],
+      [
+       "AP",
+       [
+        60.0,
+        90.0,
+        300.0
+       ]
+      ]
+     ]
+    },
+    {
+     "type": "physical",
+     "terms": [
+      [
+       "AD",
+       [
+        47.25,
+        71.25,
+        8000.0
+       ]
+      ],
+      [
+       "AP",
+       [
+        9.0,
+        13.5,
+        300.0
+       ]
+      ]
+     ]
+    }
+   ]
+  },
+  "DA_Ashe19": {
+   "start_mana": 20.0,
+   "max_mana": 60.0,
+   "role": "Attack Marksman",
+   "cast_seconds": 0.33,
+   "attack_speed": 0.75,
+   "attack_damage": 50,
+   "armor": 30,
+   "mr": 30,
+   "health": 550,
+   "timing_status": "TFT Flow · Until ability ends",
+   "lock_seconds": 0.33,
+   "release_rule": "Until ability ends",
+   "cost": 2,
+   "traits": [
+    "Beach Pop",
+    "Swiftstriker"
+   ],
+   "name": "Ashe",
+   "icon": 8,
+   "api": "DA_Ashe19",
+   "ability": "Feelin' Shot Shot Shot",
+   "range": 5,
+   "scaling": [
+    {
+     "type": "physical",
+     "terms": [
+      [
+       "AD",
+       [
+        35.0,
+        53.0,
+        80.0
+       ]
+      ]
+     ]
+    }
+   ]
+  },
+  "DA_Aurora19": {
+   "start_mana": 0.0,
+   "max_mana": 60.0,
+   "role": "Magic Caster",
+   "cast_seconds": 0.5,
+   "attack_speed": 0.75,
+   "attack_damage": 35,
+   "armor": 40,
+   "mr": 40,
+   "health": 850,
+   "timing_status": "TFT Flow · 0.4s",
+   "lock_seconds": 0.4,
+   "release_rule": "0.4s",
+   "cost": 4,
+   "traits": [
+    "Ionic Spark",
+    "Renegade"
+   ],
+   "name": "Aurora",
+   "icon": 9,
+   "api": "DA_Aurora19",
+   "ability": "Between Worlds Apart",
+   "range": 4,
+   "scaling": [
+    {
+     "type": "magic",
+     "terms": [
+      [
+       "AP",
+       [
+        320.0,
+        480.0,
+        2000.0
+       ]
+      ]
+     ]
+    },
+    {
+     "type": "magic",
+     "terms": [
+      [
+       "AP",
+       [
+        95.0,
+        145.0,
+        1500.0
+       ]
+      ]
+     ]
+    }
+   ]
+  },
+  "DA_Bard19": {
+   "start_mana": 20.0,
+   "max_mana": 80.0,
+   "role": "Magic Marksman",
+   "cast_seconds": 0.85,
+   "attack_speed": 0.75,
+   "attack_damage": 30,
+   "armor": 35,
+   "mr": 35,
+   "health": 650,
+   "timing_status": "TFT Flow · 0.84s",
+   "lock_seconds": 0.84,
+   "release_rule": "0.84s",
+   "cost": 3,
+   "traits": [
+    "Jazz",
+    "Swiftstriker"
+   ],
+   "name": "Bard",
+   "icon": 10,
+   "api": "DA_Bard19",
+   "ability": "Come Chime With Me",
+   "range": 4,
+   "scaling": [
+    {
+     "type": "magic",
+     "terms": [
+      [
+       "AP",
+       [
+        265.0,
+        400.0,
+        690.0
+       ]
+      ]
+     ]
+    }
+   ]
+  },
+  "DA_Braum19": {
+   "start_mana": 75.0,
+   "max_mana": 135.0,
+   "role": "Magic Tank",
+   "cast_seconds": 0.97,
+   "attack_speed": 0.6,
+   "attack_damage": 55,
+   "armor": 50,
+   "mr": 50,
+   "health": 1100,
+   "timing_status": "TFT Flow · Shield expires",
+   "lock_seconds": 4,
+   "release_rule": "Shield expires",
+   "cost": 3,
+   "traits": [
+    "Illbeats",
+    "Juggernaut"
+   ],
+   "name": "Braum",
+   "icon": 11,
+   "api": "DA_Braum19",
+   "ability": "Percussive Slam",
+   "range": 1,
+   "scaling": [
+    {
+     "type": "magic",
+     "terms": [
+      [
+       "AP",
+       [
+        120.0,
+        180.0,
+        300.0
+       ]
+      ]
+     ]
+    }
+   ]
+  },
+  "DA_Briar19": {
+   "start_mana": 0.0,
+   "max_mana": 30.0,
+   "role": "Attack Assassin",
+   "cast_seconds": 1.41,
+   "attack_speed": 0.8,
+   "attack_damage": 50,
+   "armor": 45,
+   "mr": 45,
+   "health": 850,
+   "timing_status": "TFTraits · Until ability ends",
+   "lock_seconds": 1.41,
+   "release_rule": "Until ability ends",
+   "cost": 3,
+   "traits": [
+    "Ionic Spark",
+    "Slayer"
+   ],
+   "name": "Briar",
+   "icon": 12,
+   "api": "DA_Briar19",
+   "ability": "Snack Attack",
+   "range": 1,
+   "scaling": [
+    {
+     "type": "physical",
+     "terms": [
+      [
+       "AD",
+       [
+        95.0,
+        145.0,
+        230.0
+       ]
+      ]
+     ]
+    },
+    {
+     "type": "physical",
+     "terms": [
+      [
+       "AD",
+       [
+        83.0,
+        125.0,
+        210.0
+       ]
+      ]
+     ]
+    }
+   ]
+  },
+  "DA_Camille19": {
+   "start_mana": 0.0,
+   "max_mana": 40.0,
+   "role": "Attack Fighter",
+   "cast_seconds": 0.9,
+   "attack_speed": 0.8,
+   "attack_damage": 45,
+   "armor": 45,
+   "mr": 45,
+   "health": 750,
+   "timing_status": "TFTraits · Until animation release",
+   "lock_seconds": 0.53,
+   "release_rule": "Until animation release",
+   "cost": 2,
+   "traits": [
+    "Rock",
+    "Slayer"
+   ],
+   "name": "Camille",
+   "icon": 13,
+   "api": "DA_Camille19",
+   "ability": "Hookshot Through the Heart",
+   "range": 1,
+   "scaling": [
+    {
+     "type": "physical",
+     "terms": [
+      [
+       "AD",
+       [
+        90.0,
+        135.0,
+        210.0
+       ]
+      ]
+     ]
+    },
+    {
+     "type": "physical",
+     "terms": [
+      [
+       "AD",
+       [
+        195.0,
+        290.0,
+        475.0
+       ]
+      ],
+      [
+       "AP",
+       [
+        60.0,
+        90.0,
+        135.0
+       ]
+      ]
+     ]
+    }
+   ]
+  },
+  "DA_DrMundo19": {
+   "start_mana": 20.0,
+   "max_mana": 80.0,
+   "role": "Magic Tank",
+   "cast_seconds": 0.86,
+   "attack_speed": 0.6,
+   "attack_damage": 80,
+   "armor": 65,
+   "mr": 65,
+   "health": 1300,
+   "timing_status": "TFTraits · Until ability ends",
+   "lock_seconds": 5,
+   "release_rule": "Until ability ends",
+   "cost": 5,
+   "traits": [
+    "Record Mogul",
+    "Manager"
+   ],
+   "name": "Dr. Mundo",
+   "icon": 14,
+   "api": "DA_DrMundo19",
+   "ability": "Big Business",
+   "range": 1,
+   "scaling": [
+    {
+     "type": "magic",
+     "terms": [
+      [
+       "Health",
+       [
+        39.0,
+        70.0,
+        4212.0
+       ]
+      ]
+     ]
+    },
+    {
+     "type": "magic",
+     "terms": [
+      [
+       "Health",
+       [
+        13.0,
+        23.0,
+        168.0
+       ]
+      ],
+      [
+       "AP",
+       [
+        12.0,
+        16.0,
+        50.0
+       ]
+      ]
+     ]
+    }
+   ]
+  },
+  "DA_Draven19": {
+   "start_mana": 0.0,
+   "max_mana": 60.0,
+   "role": "Attack Caster",
+   "cast_seconds": 1.66,
+   "attack_speed": 0.75,
+   "attack_damage": 45,
+   "armor": 35,
+   "mr": 35,
+   "health": 650,
+   "timing_status": "TFT Flow · 1.66s",
+   "lock_seconds": 1.66,
+   "release_rule": "1.66s",
+   "cost": 3,
+   "traits": [
+    "Illbeats",
+    "Trickshot"
+   ],
+   "name": "Draven",
+   "icon": 15,
+   "api": "DA_Draven19",
+   "ability": "You Spin Me Round (Like An Axe)",
+   "range": 4,
+   "scaling": [
+    {
+     "type": "physical",
+     "terms": [
+      [
+       "AD",
+       [
+        155.0,
+        235.0,
+        370.0
+       ]
+      ]
+     ]
+    },
+    {
+     "type": "physical",
+     "terms": [
+      [
+       "AD",
+       [
+        125.0,
+        190.0,
+        300.0
+       ]
+      ],
+      [
+       "AP",
+       [
+        15.0,
+        25.0,
+        35.0
+       ]
+      ]
+     ]
+    }
+   ]
+  },
+  "DA_Ekko19": {
+   "start_mana": 30.0,
+   "max_mana": 120.0,
+   "role": "Magic Tank",
+   "cast_seconds": 1.1,
+   "attack_speed": 0.65,
+   "attack_damage": 50,
+   "armor": 50,
+   "mr": 50,
+   "health": 1100,
+   "timing_status": "TFT Flow · 0.32s",
+   "lock_seconds": 0.32,
+   "release_rule": "0.32s",
+   "cost": 3,
+   "traits": [
+    "True Damage",
+    "Juggernaut",
+    "Prodigy"
+   ],
+   "name": "Ekko",
+   "icon": 16,
+   "api": "DA_Ekko19",
+   "ability": "Turn Back Time",
+   "range": 1,
+   "scaling": [
+    {
+     "type": "magic",
+     "terms": [
+      [
+       "AP",
+       [
+        230.0,
+        345.0,
+        675.0
+       ]
+      ]
+     ]
+    }
+   ]
+  },
+  "DA_Elise19": {
+   "start_mana": 60.0,
+   "max_mana": 120.0,
+   "role": "Magic Tank",
+   "cast_seconds": 0.93,
+   "attack_speed": 0.6,
+   "attack_damage": 50,
+   "armor": 40,
+   "mr": 40,
+   "health": 700,
+   "timing_status": "TFTraits · Until animation release · release estimated at cast end",
+   "lock_seconds": null,
+   "release_rule": "Until animation release",
+   "cost": 1,
+   "traits": [
+    "Ionic Spark",
+    "Frontman"
+   ],
+   "name": "Elise",
+   "icon": 17,
+   "api": "DA_Elise19",
+   "ability": "Cocoon",
+   "range": 1,
+   "scaling": [
+    {
+     "type": "magic",
+     "terms": [
+      [
+       "AP",
+       [
+        90.0,
+        135.0,
+        200.0
+       ]
+      ]
+     ]
+    }
+   ]
+  },
+  "DA_Evelynn19": {
+   "start_mana": 0.0,
+   "max_mana": 40.0,
+   "role": "Magic Fighter",
+   "cast_seconds": 0.6,
+   "attack_speed": 0.8,
+   "attack_damage": 30,
+   "armor": 50,
+   "mr": 50,
+   "health": 850,
+   "timing_status": "TFT Flow · Until ability ends",
+   "lock_seconds": 0.6,
+   "release_rule": "Until ability ends",
+   "cost": 3,
+   "traits": [
+    "K/DA",
+    "Renegade"
+   ],
+   "name": "Evelynn",
+   "icon": 18,
+   "api": "DA_Evelynn19",
+   "ability": "Villainous",
+   "range": 1,
+   "scaling": [
+    {
+     "type": "magic",
+     "terms": [
+      [
+       "AP",
+       [
+        230.0,
+        345.0,
+        550.0
+       ]
+      ]
+     ]
+    },
+    {
+     "type": "magic",
+     "terms": [
+      [
+       "AP",
+       [
+        90.0,
+        135.0,
+        215.0
+       ]
+      ]
+     ]
+    }
+   ]
+  },
+  "DA_Ezreal19": {
+   "start_mana": 0.0,
+   "max_mana": 35.0,
+   "role": "Attack Caster",
+   "cast_seconds": 0.67,
+   "attack_speed": 0.75,
+   "attack_damage": 40,
+   "armor": 30,
+   "mr": 30,
+   "health": 550,
+   "timing_status": "TFTraits · Until ability ends",
+   "lock_seconds": 0.67,
+   "release_rule": "Until ability ends",
+   "cost": 2,
+   "traits": [
+    "Heartsteel",
+    "Encore"
+   ],
+   "name": "Ezreal",
+   "icon": 19,
+   "api": "DA_Ezreal19",
+   "ability": "Bite the Bullet",
+   "range": 4,
+   "scaling": [
+    {
+     "type": "physical",
+     "terms": [
+      [
+       "AD",
+       [
+        200.0,
+        300.0,
+        460.0
+       ]
+      ],
+      [
+       "AP",
+       [
+        30.0,
+        45.0,
+        70.0
+       ]
+      ]
+     ]
+    },
+    {
+     "type": "physical",
+     "terms": [
+      [
+       "AD",
+       [
+        66.0,
+        99.0,
+        151.8
+       ]
+      ],
+      [
+       "AP",
+       [
+        9.9,
+        14.85,
+        23.1
+       ]
+      ]
+     ]
+    }
+   ]
+  },
+  "DA_Galio19": {
+   "start_mana": 50.0,
+   "max_mana": 120.0,
+   "role": "Magic Tank",
+   "cast_seconds": 0.95,
+   "attack_speed": 0.65,
+   "attack_damage": 50,
+   "armor": 50,
+   "mr": 50,
+   "health": 1100,
+   "timing_status": "TFT Flow · Shield expires",
+   "lock_seconds": 4,
+   "release_rule": "Shield expires",
+   "cost": 3,
+   "traits": [
+    "Jazz",
+    "Frontman"
+   ],
+   "name": "Galio",
+   "icon": 20,
+   "api": "DA_Galio19",
+   "ability": "Blow Up a Storm",
+   "range": 1,
+   "scaling": [
+    {
+     "type": "magic",
+     "terms": [
+      [
+       "AP",
+       [
+        120.0,
+        180.0,
+        300.0
+       ]
+      ]
+     ]
+    }
+   ]
+  },
+  "DA_Garen19": {
+   "start_mana": 30.0,
+   "max_mana": 100.0,
+   "role": "Attack Tank",
+   "cast_seconds": 1.75,
+   "attack_speed": 0.65,
+   "attack_damage": 60,
+   "armor": 70,
+   "mr": 70,
+   "health": 1300,
+   "timing_status": "TFT Flow · 1.75s",
+   "lock_seconds": 1.75,
+   "release_rule": "1.75s",
+   "cost": 4,
+   "traits": [
+    "Synthwave",
+    "Choreographer"
+   ],
+   "name": "Garen",
+   "icon": 21,
+   "api": "DA_Garen19",
+   "ability": "Sword of Truth",
+   "range": 1,
+   "scaling": [
+    {
+     "type": "physical",
+     "terms": [
+      [
+       "AD",
+       [
+        70.0,
+        105.0,
+        1500.0
+       ]
+      ]
+     ]
+    }
+   ]
+  },
+  "DA_Gnar19": {
+   "start_mana": 0.0,
+   "max_mana": 3.0,
+   "role": "Attack Specialist",
+   "cast_seconds": 0,
+   "attack_speed": 0.7,
+   "attack_damage": 40,
+   "armor": 25,
+   "mr": 25,
+   "health": 500,
+   "timing_status": "Passive · No mana cast",
+   "lock_seconds": 0,
+   "release_rule": "No mana cast",
+   "cost": 1,
+   "traits": [
+    "Pentakill",
+    "Trickshot"
+   ],
+   "name": "Gnar",
+   "icon": 22,
+   "api": "DA_Gnar19",
+   "ability": "Hard Rock",
+   "range": 4,
+   "scaling": [
+    {
+     "type": "physical",
+     "terms": [
+      [
+       "AD",
+       [
+        120.0,
+        180.0,
+        270.0
+       ]
+      ]
+     ]
+    }
+   ]
+  },
+  "DA_Gragas19": {
+   "start_mana": 30.0,
+   "max_mana": 80.0,
+   "role": "Magic Tank",
+   "cast_seconds": 0.7,
+   "attack_speed": 0.55,
+   "attack_damage": 50,
+   "armor": 45,
+   "mr": 45,
+   "health": 950,
+   "timing_status": "TFT Flow · None",
+   "lock_seconds": 0,
+   "release_rule": "None",
+   "cost": 2,
+   "traits": [
+    "K/DA",
+    "Juggernaut"
+   ],
+   "name": "Gragas",
+   "icon": 23,
+   "api": "DA_Gragas19",
+   "ability": "Fan Clubbing",
+   "range": 1,
+   "scaling": [
+    {
+     "type": "magic",
+     "terms": [
+      [
+       "Health",
+       [
+        57.0,
+        103.0,
+        185.0
+       ]
+      ],
+      [
+       "AP",
+       [
+        60.0,
+        80.0,
+        100.0
+       ]
+      ]
+     ]
+    }
+   ]
+  },
+  "DA_Graves19": {
+   "start_mana": 0.0,
+   "max_mana": 30.0,
+   "role": "Attack Fighter",
+   "cast_seconds": 3.3,
+   "attack_speed": 0.6,
+   "attack_damage": 85,
+   "armor": 60,
+   "mr": 60,
+   "health": 1100,
+   "timing_status": "TFT Flow · On ability effect · release estimated at cast end",
+   "lock_seconds": null,
+   "release_rule": "On ability effect",
+   "cost": 4,
+   "traits": [
+    "Beach Pop",
+    "Renegade"
+   ],
+   "name": "Graves",
+   "icon": 24,
+   "api": "DA_Graves19",
+   "ability": "Left Hand Free",
+   "range": 2,
+   "scaling": [
+    {
+     "type": "physical",
+     "terms": [
+      [
+       "AD",
+       [
+        42.0,
+        63.0,
+        325.0
+       ]
+      ],
+      [
+       "AP",
+       [
+        5.0,
+        7.0,
+        35.0
+       ]
+      ]
+     ]
+    }
+   ]
+  },
+  "DA_Gwen19": {
+   "start_mana": 0.0,
+   "max_mana": 100.0,
+   "role": "Magic Fighter",
+   "cast_seconds": 1.95,
+   "attack_speed": 0.8,
+   "attack_damage": 10,
+   "armor": 60,
+   "mr": 60,
+   "health": 1200,
+   "timing_status": "TFT Flow · 1.94s",
+   "lock_seconds": 1.94,
+   "release_rule": "1.94s",
+   "cost": 5,
+   "traits": [
+    "Ionic Spark",
+    "Melodic Heart"
+   ],
+   "name": "Gwen",
+   "icon": 25,
+   "api": "DA_Gwen19",
+   "ability": "Glimmer in the Night",
+   "range": 2,
+   "scaling": [
+    {
+     "type": "magic",
+     "terms": [
+      [
+       "AP",
+       [
+        60.0,
+        90.0,
+        1000.0
+       ]
+      ]
+     ]
+    },
+    {
+     "type": "magic",
+     "terms": [
+      [
+       "AP",
+       [
+        22.0,
+        35.0,
+        500.0
+       ]
+      ]
+     ]
+    },
+    {
+     "type": "magic",
+     "terms": [
+      [
+       "AP",
+       [
+        90.0,
+        135.0,
+        4000.0
+       ]
+      ]
+     ]
+    },
+    {
+     "type": "magic",
+     "terms": [
+      [
+       "AP",
+       [
+        870.0,
+        1375.0,
+        8000.0
+       ]
+      ]
+     ]
+    }
+   ]
+  },
+  "DA_Illaoi19": {
+   "start_mana": 30.0,
+   "max_mana": 90.0,
+   "role": "Magic Tank",
+   "cast_seconds": 1.22,
+   "attack_speed": 0.65,
+   "attack_damage": 50,
+   "armor": 45,
+   "mr": 45,
+   "health": 950,
+   "timing_status": "TFT Flow · 1.15s",
+   "lock_seconds": 1.15,
+   "release_rule": "1.15s",
+   "cost": 2,
+   "traits": [
+    "Illbeats",
+    "Frontman"
+   ],
+   "name": "Illaoi",
+   "icon": 26,
+   "api": "DA_Illaoi19",
+   "ability": "Smash-Hit Royalties",
+   "range": 1,
+   "scaling": [
+    {
+     "type": "magic",
+     "terms": [
+      [
+       "AP",
+       [
+        120.0,
+        180.0,
+        270.0
+       ]
+      ]
+     ]
+    }
+   ]
+  },
+  "DA_Janna19": {
+   "start_mana": 0.0,
+   "max_mana": 45.0,
+   "role": "Magic Caster",
+   "cast_seconds": 1.51,
+   "attack_speed": 0.85,
+   "attack_damage": 35,
+   "armor": 45,
+   "mr": 45,
+   "health": 900,
+   "timing_status": "TFT Flow · 0.14s",
+   "lock_seconds": 0.14,
+   "release_rule": "0.14s",
+   "cost": 5,
+   "traits": [
+    "Windblessed",
+    "Gu Feng",
+    "Prodigy"
+   ],
+   "name": "Janna",
+   "icon": 27,
+   "api": "DA_Janna19",
+   "ability": "Hymn of the Heaven's Gale",
+   "range": 4,
+   "scaling": [
+    {
+     "type": "magic",
+     "terms": [
+      [
+       "AP",
+       [
+        155.0,
+        250.0,
+        9999.0
+       ]
+      ]
+     ]
+    },
+    {
+     "type": "magic",
+     "terms": [
+      [
+       "AP",
+       [
+        1950.0,
+        3000.0,
+        9000.0
+       ]
+      ]
+     ]
+    }
+   ]
+  },
+  "DA_Jax19": {
+   "start_mana": 0.0,
+   "max_mana": 30.0,
+   "role": "Magic Fighter",
+   "cast_seconds": 0.58,
+   "attack_speed": 0.75,
+   "attack_damage": 15,
+   "armor": 50,
+   "mr": 50,
+   "health": 750,
+   "timing_status": "TFTraits · Until ability ends",
+   "lock_seconds": 0.58,
+   "release_rule": "Until ability ends",
+   "cost": 2,
+   "traits": [
+    "EDM",
+    "Bodyguard",
+    "Swiftstriker"
+   ],
+   "name": "Jax",
+   "icon": 28,
+   "api": "DA_Jax19",
+   "ability": "Instant Crush",
+   "range": 1,
+   "scaling": [
+    {
+     "type": "magic",
+     "terms": [
+      [
+       "AP",
+       [
+        190,
+        285,
+        450
+       ]
+      ]
+     ]
+    },
+    {
+     "type": "magic",
+     "terms": [
+      [
+       "AP",
+       [
+        42.0,
+        63.0,
+        100.0
+       ]
+      ]
+     ]
+    }
+   ]
+  },
+  "DA_Jhin19": {
+   "start_mana": 4.0,
+   "max_mana": 4.0,
+   "role": "Attack Specialist",
+   "cast_seconds": 0.84,
+   "attack_speed": 0.84,
+   "attack_damage": 30,
+   "armor": 44,
+   "mr": 44,
+   "health": 804,
+   "timing_status": "TFT Flow · None",
+   "lock_seconds": 0,
+   "release_rule": "None",
+   "cost": 4,
+   "traits": [
+    "Classical",
+    "Encore"
+   ],
+   "name": "Jhin",
+   "icon": 29,
+   "api": "DA_Jhin19",
+   "ability": "String Quartet",
+   "range": 5,
+   "scaling": [
+    {
+     "type": "physical",
+     "terms": [
+      [
+       "AD",
+       [
+        25.0,
+        38.0,
+        124.0
+       ]
+      ]
+     ]
+    },
+    {
+     "type": "physical",
+     "terms": [
+      [
+       "AD",
+       [
+        80.0,
+        120.0,
+        744.0
+       ]
+      ],
+      [
+       "AP",
+       [
+        14.0,
+        21.0,
+        104.0
+       ]
+      ]
+     ]
+    }
+   ]
+  },
+  "DA_Jinx19": {
+   "start_mana": 30.0,
+   "max_mana": 90.0,
+   "role": "Attack Marksman",
+   "cast_seconds": 2.24,
+   "attack_speed": 0.8,
+   "attack_damage": 55,
+   "armor": 40,
+   "mr": 40,
+   "health": 850,
+   "timing_status": "TFT Flow · 2.22s",
+   "lock_seconds": 2.22,
+   "release_rule": "2.22s",
+   "cost": 4,
+   "traits": [
+    "Ionic Spark",
+    "Hitmaker"
+   ],
+   "name": "Jinx",
+   "icon": 30,
+   "api": "DA_Jinx19",
+   "ability": "Boom Boom POW POW",
+   "range": 4,
+   "scaling": [
+    {
+     "type": "physical",
+     "terms": [
+      [
+       "AD",
+       [
+        45.0,
+        68.0,
+        350.0
+       ]
+      ],
+      [
+       "AP",
+       [
+        6.0,
+        9.0,
+        30.0
+       ]
+      ]
+     ]
+    }
+   ]
+  },
+  "DA_KSante19": {
+   "start_mana": 70.0,
+   "max_mana": 140.0,
+   "role": "Attack Tank",
+   "cast_seconds": 0.53,
+   "attack_speed": 0.65,
+   "attack_damage": 50,
+   "armor": 50,
+   "mr": 50,
+   "health": 1100,
+   "timing_status": "TFT Flow · Shield expires",
+   "lock_seconds": 4,
+   "release_rule": "Shield expires",
+   "cost": 3,
+   "traits": [
+    "Heartsteel",
+    "Bodyguard"
+   ],
+   "name": "K'Sante",
+   "icon": 31,
+   "api": "DA_KSante19",
+   "ability": "In Your House!",
+   "range": 1,
+   "scaling": [
+    {
+     "type": "physical",
+     "terms": [
+      [
+       "AD",
+       [
+        150.0,
+        225.0,
+        360.0
+       ]
+      ]
+     ]
+    },
+    {
+     "type": "physical",
+     "terms": [
+      [
+       "Armor",
+       [
+        0.5,
+        0.75,
+        1.2
+       ]
+      ],
+      [
+       "MR",
+       [
+        0.5,
+        0.75,
+        1.2
+       ]
+      ]
+     ]
+    }
+   ]
+  },
+  "DA_Kaisa19": {
+   "start_mana": 0.0,
+   "max_mana": 30.0,
+   "role": "Attack Marksman",
+   "cast_seconds": 0,
+   "attack_speed": 0.75,
+   "attack_damage": 30,
+   "armor": 35,
+   "mr": 35,
+   "health": 650,
+   "timing_status": "Instant active · no lock · action resolves on next simulation tick",
+   "lock_seconds": 0,
+   "release_rule": "None",
+   "cost": 3,
+   "traits": [
+    "K/DA",
+    "Trickshot"
+   ],
+   "name": "Kai'Sa",
+   "icon": 32,
+   "api": "DA_Kaisa19",
+   "ability": "Make it Rain",
+   "range": 5,
+   "scaling": [
+    {
+     "type": "physical",
+     "terms": [
+      [
+       "AD",
+       [
+        35.0,
+        53.0,
+        85.0
+       ]
+      ],
+      [
+       "AP",
+       [
+        6.0,
+        9.0,
+        15.0
+       ]
+      ]
+     ]
+    }
+   ]
+  },
+  "DA_Karthus19": {
+   "start_mana": 10.0,
+   "max_mana": 50.0,
+   "role": "Magic Caster",
+   "cast_seconds": 1.88,
+   "attack_speed": 0.75,
+   "attack_damage": 30,
+   "armor": 30,
+   "mr": 30,
+   "health": 550,
+   "timing_status": "TFT Flow · Until ability ends",
+   "lock_seconds": 1.88,
+   "release_rule": "Until ability ends",
+   "cost": 2,
+   "traits": [
+    "Pentakill",
+    "Arcanist"
+   ],
+   "name": "Karthus",
+   "icon": 33,
+   "api": "DA_Karthus19",
+   "ability": "Requiem",
+   "range": 4,
+   "scaling": [
+    {
+     "type": "magic",
+     "terms": [
+      [
+       "AP",
+       [
+        440.0,
+        660.0,
+        1000.0
+       ]
+      ]
+     ]
+    }
+   ]
+  },
+  "DA_Katarina19": {
+   "start_mana": 0.0,
+   "max_mana": 40.0,
+   "role": "Magic Fighter",
+   "cast_seconds": 0.3,
+   "attack_speed": 0.75,
+   "attack_damage": 30,
+   "armor": 35,
+   "mr": 35,
+   "health": 650,
+   "timing_status": "TFT Flow · 0.29s",
+   "lock_seconds": 0.29,
+   "release_rule": "0.29s",
+   "cost": 1,
+   "traits": [
+    "Classical",
+    "Slayer"
+   ],
+   "name": "Katarina",
+   "icon": 34,
+   "api": "DA_Katarina19",
+   "ability": "Blade Sonata",
+   "range": 1,
+   "scaling": [
+    {
+     "type": "magic",
+     "terms": [
+      [
+       "AP",
+       [
+        120.0,
+        180.0,
+        285.0
+       ]
+      ]
+     ]
+    },
+    {
+     "type": "magic",
+     "terms": [
+      [
+       "AP",
+       [
+        240.0,
+        360.0,
+        610.0
+       ]
+      ]
+     ]
+    }
+   ]
+  },
+  "DA_Kayle19": {
+   "start_mana": 0.0,
+   "max_mana": 50.0,
+   "role": "Magic Marksman",
+   "cast_seconds": 4.51,
+   "attack_speed": 0.8,
+   "attack_damage": 10,
+   "armor": 40,
+   "mr": 40,
+   "health": 850,
+   "timing_status": "TFT Flow · Until ability ends",
+   "lock_seconds": 4,
+   "release_rule": "Until ability ends",
+   "cost": 4,
+   "traits": [
+    "Pentakill",
+    "Swiftstriker"
+   ],
+   "name": "Kayle",
+   "icon": 35,
+   "api": "DA_Kayle19",
+   "ability": "Stairway to Hell",
+   "range": 4,
+   "scaling": [
+    {
+     "type": "magic",
+     "terms": [
+      [
+       "AP",
+       [
+        45.0,
+        67.0,
+        500.0
+       ]
+      ]
+     ]
+    },
+    {
+     "type": "magic",
+     "terms": [
+      [
+       "AP",
+       [
+        180.0,
+        270.0,
+        2000.0
+       ]
+      ]
+     ]
+    },
+    {
+     "type": "magic",
+     "terms": [
+      [
+       "AP",
+       [
+        45.0,
+        68.0,
+        480.0
+       ]
+      ]
+     ]
+    }
+   ]
+  },
+  "DA_Kayn19": {
+   "start_mana": 0.0,
+   "max_mana": 30.0,
+   "role": "Attack Fighter",
+   "cast_seconds": 0.73,
+   "attack_speed": 0.75,
+   "attack_damage": 42,
+   "armor": 35,
+   "mr": 35,
+   "health": 650,
+   "timing_status": "TFTraits · Until ability ends",
+   "lock_seconds": 0.73,
+   "release_rule": "Until ability ends",
+   "cost": 1,
+   "traits": [
+    "Heartsteel",
+    "Slayer"
+   ],
+   "name": "Kayn",
+   "icon": 36,
+   "api": "DA_Kayn19",
+   "ability": "Shadow of the Night",
+   "range": 1,
+   "scaling": [
+    {
+     "type": "physical",
+     "terms": [
+      [
+       "AD",
+       [
+        105.0,
+        160.0,
+        240.0
+       ]
+      ],
+      [
+       "AP",
+       [
+        15.0,
+        25.0,
+        45.0
+       ]
+      ]
+     ]
+    }
+   ]
+  },
+  "DA_Kennen19": {
+   "start_mana": 0.0,
+   "max_mana": 0.0,
+   "role": "Magic Tank",
+   "cast_seconds": 0,
+   "attack_speed": 0.65,
+   "attack_damage": 45,
+   "armor": 45,
+   "mr": 45,
+   "health": 700,
+   "timing_status": "Passive · No mana cast",
+   "lock_seconds": 0,
+   "release_rule": "No mana cast",
+   "cost": 1,
+   "traits": [
+    "True Damage",
+    "Bodyguard"
+   ],
+   "name": "Kennen",
+   "icon": 37,
+   "api": "DA_Kennen19",
+   "ability": "Electric Shock",
+   "range": 1,
+   "scaling": [
+    {
+     "type": "magic",
+     "terms": [
+      [
+       "AP",
+       [
+        12.0,
+        18.0,
+        30.0
+       ]
+      ]
+     ]
+    }
+   ]
+  },
+  "DA_Kobuko19": {
+   "start_mana": 40.0,
+   "max_mana": 90.0,
+   "role": "Magic Tank",
+   "cast_seconds": 1,
+   "attack_speed": 0.6,
+   "attack_damage": 65,
+   "armor": 40,
+   "mr": 40,
+   "health": 700,
+   "timing_status": "TFT Flow · Buff expires",
+   "lock_seconds": 8,
+   "release_rule": "Buff expires",
+   "cost": 1,
+   "traits": [
+    "Hyperpop",
+    "Frontman"
+   ],
+   "name": "Kobuko",
+   "icon": 38,
+   "api": "DA_Kobuko19",
+   "ability": "Pump It Up!",
+   "range": 1,
+   "scaling": []
+  },
+  "DA_LeeSin19": {
+   "start_mana": 0.0,
+   "max_mana": 50.0,
+   "role": "Attack Fighter",
+   "cast_seconds": 1,
+   "attack_speed": 0.85,
+   "attack_damage": 60,
+   "armor": 70,
+   "mr": 70,
+   "health": 1300,
+   "timing_status": "TFT Flow · Until ability ends",
+   "lock_seconds": 1,
+   "release_rule": "Until ability ends",
+   "cost": 5,
+   "traits": [
+    "Gu Feng"
+   ],
+   "name": "Lee Sin",
+   "icon": 39,
+   "api": "DA_LeeSin19",
+   "ability": "Celestial Combo To Impress The Heavens",
+   "range": 1,
+   "scaling": [
+    {
+     "type": "physical",
+     "terms": [
+      [
+       "AD",
+       [
+        200.0,
+        320.0,
+        9900.0
+       ]
+      ],
+      [
+       "AP",
+       [
+        15.0,
+        20.0,
+        660.0
+       ]
+      ]
+     ]
+    },
+    {
+     "type": "physical",
+     "terms": [
+      [
+       "AD",
+       [
+        270.0,
+        432.0,
+        13365.0
+       ]
+      ],
+      [
+       "AP",
+       [
+        20.25,
+        27.0,
+        891.0
+       ]
+      ]
+     ]
+    },
+    {
+     "type": "physical",
+     "terms": [
+      [
+       "AD",
+       [
+        450.0,
+        720.0,
+        22275.0
+       ]
+      ],
+      [
+       "AP",
+       [
+        33.75,
+        45.0,
+        1485.0
+       ]
+      ]
+     ]
+    }
+   ]
+  },
+  "DA_Leona19": {
+   "start_mana": 60.0,
+   "max_mana": 115.0,
+   "role": "Magic Tank",
+   "cast_seconds": 1.65,
+   "attack_speed": 0.65,
+   "attack_damage": 60,
+   "armor": 60,
+   "mr": 60,
+   "health": 1300,
+   "timing_status": "TFT Flow · Shield expires",
+   "lock_seconds": 4,
+   "release_rule": "Shield expires",
+   "cost": 4,
+   "traits": [
+    "K/DA",
+    "Bodyguard",
+    "Manager"
+   ],
+   "name": "Leona",
+   "icon": 40,
+   "api": "DA_Leona19",
+   "ability": "Coordinated Light Show",
+   "range": 1,
+   "scaling": [
+    {
+     "type": "magic",
+     "terms": [
+      [
+       "AP",
+       [
+        50.0,
+        75.0,
+        1500.0
+       ]
+      ]
+     ]
+    }
+   ]
+  },
+  "DA_Lillia19": {
+   "start_mana": 40.0,
+   "max_mana": 100.0,
+   "role": "Magic Tank",
+   "cast_seconds": 1.36,
+   "attack_speed": 0.6,
+   "attack_damage": 45,
+   "armor": 40,
+   "mr": 40,
+   "health": 700,
+   "timing_status": "TFT Flow · Until ability ends",
+   "lock_seconds": 1.36,
+   "release_rule": "Until ability ends",
+   "cost": 1,
+   "traits": [
+    "K/DA",
+    "Bodyguard"
+   ],
+   "name": "Lillia",
+   "icon": 41,
+   "api": "DA_Lillia19",
+   "ability": "We Love You K/DA",
+   "range": 1,
+   "scaling": [
+    {
+     "type": "magic",
+     "terms": [
+      [
+       "AP",
+       [
+        120.0,
+        180.0,
+        270.0
+       ]
+      ]
+     ]
+    }
+   ]
+  },
+  "DA_Locke19": {
+   "start_mana": 0.0,
+   "max_mana": 25.0,
+   "role": "Magic Assassin",
+   "cast_seconds": 0.8,
+   "attack_speed": 0.85,
+   "attack_damage": 10,
+   "armor": 65,
+   "mr": 65,
+   "health": null,
+   "timing_status": "TFT Flow · Until ability ends",
+   "lock_seconds": 0.8,
+   "release_rule": "Until ability ends",
+   "cost": 4,
+   "traits": [
+    "Rock",
+    "Swiftstriker"
+   ],
+   "name": "Locke",
+   "icon": 42,
+   "api": "DA_Locke19",
+   "ability": "Pursue Sin (The Soul Nail Song)",
+   "range": 1,
+   "scaling": [
+    {
+     "type": "magic",
+     "terms": [
+      [
+       "AP",
+       [
+        50.0,
+        75.0,
+        500.0
+       ]
+      ]
+     ]
+    },
+    {
+     "type": "magic",
+     "terms": [
+      [
+       "AP",
+       [
+        15.0,
+        22.0,
+        400.0
+       ]
+      ]
+     ]
+    },
+    {
+     "type": "magic",
+     "terms": [
+      [
+       "AP",
+       [
+        125.0,
+        185.0,
+        2500.0
+       ]
+      ]
+     ]
+    }
+   ]
+  },
+  "DA_Lucian19": {
+   "start_mana": 0.0,
+   "max_mana": 20.0,
+   "role": "Attack Caster",
+   "cast_seconds": 0.01,
+   "attack_speed": 0.75,
+   "attack_damage": 30,
+   "armor": 30,
+   "mr": 30,
+   "health": 550,
+   "timing_status": "TFT Flow · Until ability ends",
+   "lock_seconds": 0.01,
+   "release_rule": "Until ability ends",
+   "cost": 2,
+   "traits": [
+    "Jazz",
+    "Hitmaker",
+    "Encore"
+   ],
+   "name": "Lucian",
+   "icon": 43,
+   "api": "DA_Lucian19",
+   "ability": "Relentless Pursuit",
+   "range": 4,
+   "scaling": [
+    {
+     "type": "physical",
+     "terms": [
+      [
+       "AD",
+       [
+        90.0,
+        135.0,
+        205.0
+       ]
+      ],
+      [
+       "AP",
+       [
+        8.0,
+        12.0,
+        18.0
+       ]
+      ]
+     ]
+    }
+   ]
+  },
+  "DA_Lulu19": {
+   "start_mana": 0.0,
+   "max_mana": 40.0,
+   "role": "Magic Caster",
+   "cast_seconds": 1,
+   "attack_speed": 0.75,
+   "attack_damage": 35,
+   "armor": 30,
+   "mr": 30,
+   "health": 550,
+   "timing_status": "TFTraits · Until ability ends",
+   "lock_seconds": 1,
+   "release_rule": "Until ability ends",
+   "cost": 2,
+   "traits": [
+    "Hyperpop",
+    "Choreographer"
+   ],
+   "name": "Lulu",
+   "icon": 44,
+   "api": "DA_Lulu19",
+   "ability": "Hype Girl",
+   "range": 4,
+   "scaling": [
+    {
+     "type": "magic",
+     "terms": [
+      [
+       "AP",
+       [
+        20.0,
+        30.0,
+        45.0
+       ]
+      ]
+     ]
+    }
+   ]
+  },
+  "DA_Lux19": {
+   "start_mana": 0.0,
+   "max_mana": 40.0,
+   "role": "Magic Caster",
+   "cast_seconds": 1.6,
+   "attack_speed": 0.75,
+   "attack_damage": 30,
+   "armor": 30,
+   "mr": 30,
+   "health": 550,
+   "timing_status": "TFT Flow · 1.56s",
+   "lock_seconds": 1.56,
+   "release_rule": "1.56s",
+   "cost": 2,
+   "traits": [
+    "Ionic Spark",
+    "Prodigy"
+   ],
+   "name": "Lux",
+   "icon": 45,
+   "api": "DA_Lux19",
+   "ability": "Lux Lux Beam!",
+   "range": 4,
+   "scaling": [
+    {
+     "type": "magic",
+     "terms": [
+      [
+       "AP",
+       [
+        300.0,
+        450.0,
+        675.0
+       ]
+      ]
+     ]
+    },
+    {
+     "type": "magic",
+     "terms": [
+      [
+       "AP",
+       [
+        160.0,
+        240.0,
+        360.0
+       ]
+      ]
+     ]
+    }
+   ]
+  },
+  "DA_Malzahar19": {
+   "start_mana": 0.0,
+   "max_mana": 55.0,
+   "role": "Magic Caster",
+   "cast_seconds": 2.5,
+   "attack_speed": 0.8,
+   "attack_damage": 35,
+   "armor": 35,
+   "mr": 35,
+   "health": 800,
+   "timing_status": "TFT Flow · Until ability ends",
+   "lock_seconds": 2.5,
+   "release_rule": "Until ability ends",
+   "cost": 3,
+   "traits": [
+    "Composer",
+    "Prodigy"
+   ],
+   "name": "Malzahar",
+   "icon": 46,
+   "api": "DA_Malzahar19",
+   "ability": "Forbidden Cacophony",
+   "range": 4,
+   "scaling": [
+    {
+     "type": "magic",
+     "terms": [
+      [
+       "AP",
+       [
+        275.0,
+        415.0,
+        660.0
+       ]
+      ]
+     ]
+    },
+    {
+     "type": "magic",
+     "terms": [
+      [
+       "AP",
+       [
+        36.0,
+        54.0,
+        86.0
+       ]
+      ]
+     ]
+    }
+   ]
+  },
+  "DA_Mel19": {
+   "start_mana": 0.0,
+   "max_mana": 40.0,
+   "role": "Magic Caster",
+   "cast_seconds": 2.18,
+   "attack_speed": 0.8,
+   "attack_damage": 30,
+   "armor": 40,
+   "mr": 40,
+   "health": 850,
+   "timing_status": "TFT Flow · 0.32s",
+   "lock_seconds": 0.32,
+   "release_rule": "0.32s",
+   "cost": 4,
+   "traits": [
+    "R&B",
+    "Arcanist"
+   ],
+   "name": "Mel",
+   "icon": 47,
+   "api": "DA_Mel19",
+   "ability": "Chain of Blues",
+   "range": 4,
+   "scaling": [
+    {
+     "type": "magic",
+     "terms": [
+      [
+       "AP",
+       [
+        19.0,
+        29.0,
+        200.0
+       ]
+      ]
+     ]
+    }
+   ]
+  },
+  "DA_MissFortune19": {
+   "start_mana": 0.0,
+   "max_mana": 50.0,
+   "role": "Attack Caster",
+   "cast_seconds": 1.07,
+   "attack_speed": 0.85,
+   "attack_damage": 85,
+   "armor": 45,
+   "mr": 45,
+   "health": 900,
+   "timing_status": "TFT Flow · 1.05s",
+   "lock_seconds": 1.05,
+   "release_rule": "1.05s",
+   "cost": 5,
+   "traits": [
+    "8-Bit",
+    "Hitmaker"
+   ],
+   "name": "Miss Fortune",
+   "icon": 48,
+   "api": "DA_MissFortune19",
+   "ability": "Pinball Wizard",
+   "range": 4,
+   "scaling": [
+    {
+     "type": "physical",
+     "terms": [
+      [
+       "AD",
+       [
+        150.0,
+        225.0,
+        1337.0
+       ]
+      ],
+      [
+       "AP",
+       [
+        15.0,
+        25.0,
+        908.0
+       ]
+      ]
+     ]
+    }
+   ]
+  },
+  "DA_Mordekaiser19": {
+   "start_mana": 0.0,
+   "max_mana": 60.0,
+   "role": "Magic Fighter",
+   "cast_seconds": 1.58,
+   "attack_speed": 0.5,
+   "attack_damage": 75,
+   "armor": 65,
+   "mr": 65,
+   "health": 1250,
+   "timing_status": "TFTraits · On ability effect",
+   "lock_seconds": 1.48,
+   "release_rule": "On ability effect",
+   "cost": 5,
+   "traits": [
+    "Pentakill"
+   ],
+   "name": "Mordekaiser",
+   "icon": 49,
+   "api": "DA_Mordekaiser19",
+   "ability": "Hand of Doom",
+   "range": 1,
+   "scaling": [
+    {
+     "type": "magic",
+     "terms": [
+      [
+       "AP",
+       [
+        100.0,
+        150.0,
+        800.0
+       ]
+      ]
+     ]
+    },
+    {
+     "type": "magic",
+     "terms": [
+      [
+       "AP",
+       [
+        315.0,
+        500.0,
+        3000.0
+       ]
+      ]
+     ]
+    },
+    {
+     "type": "magic",
+     "terms": [
+      [
+       "AP",
+       [
+        70.0,
+        105.0,
+        1500.0
+       ]
+      ]
+     ]
+    }
+   ]
+  },
+  "DA_Nasus19": {
+   "start_mana": 25.0,
+   "max_mana": 75.0,
+   "role": "Magic Tank",
+   "cast_seconds": 2.01,
+   "attack_speed": 0.6,
+   "attack_damage": 50,
+   "armor": 45,
+   "mr": 45,
+   "health": 950,
+   "timing_status": "TFT Flow · Until ability ends",
+   "lock_seconds": 2.01,
+   "release_rule": "Until ability ends",
+   "cost": 2,
+   "traits": [
+    "Classical",
+    "Bodyguard"
+   ],
+   "name": "Nasus",
+   "icon": 50,
+   "api": "DA_Nasus19",
+   "ability": "Patron of the Arts",
+   "range": 1,
+   "scaling": [
+    {
+     "type": "magic",
+     "terms": [
+      [
+       "AP",
+       [
+        30.0,
+        45.0,
+        70.0
+       ]
+      ]
+     ]
+    }
+   ]
+  },
+  "DA_Neeko19": {
+   "start_mana": 0.0,
+   "max_mana": 40.0,
+   "role": "Magic Caster",
+   "cast_seconds": 1.37,
+   "attack_speed": 0.7,
+   "attack_damage": 30,
+   "armor": 25,
+   "mr": 25,
+   "health": 500,
+   "timing_status": "TFT Flow · 0.8s",
+   "lock_seconds": 0.8,
+   "release_rule": "0.8s",
+   "cost": 1,
+   "traits": [
+    "K/DA",
+    "Encore",
+    "Prodigy"
+   ],
+   "name": "Neeko",
+   "icon": 51,
+   "api": "DA_Neeko19",
+   "ability": "K/DA Fan Club",
+   "range": 4,
+   "scaling": [
+    {
+     "type": "magic",
+     "terms": [
+      [
+       "AP",
+       [
+        74.0,
+        110.0,
+        165.0
+       ]
+      ]
+     ]
+    }
+   ]
+  },
+  "DA_Nidalee19": {
+   "start_mana": 20.0,
+   "max_mana": 45.0,
+   "role": "Magic Fighter",
+   "cast_seconds": 1.49,
+   "attack_speed": 0.8,
+   "attack_damage": 50,
+   "armor": 65,
+   "mr": 65,
+   "health": 1200,
+   "timing_status": "TFT Flow · 1.48s",
+   "lock_seconds": 1.48,
+   "release_rule": "1.48s",
+   "cost": 5,
+   "traits": [
+    "Mariachi",
+    "Choreographer"
+   ],
+   "name": "Nidalee",
+   "icon": 52,
+   "api": "DA_Nidalee19",
+   "ability": "Pounce Party/Dance of Life",
+   "range": 6,
+   "scaling": [
+    {
+     "type": "magic",
+     "terms": [
+      [
+       "AP",
+       [
+        150.0,
+        225.0,
+        4000.0
+       ]
+      ]
+     ]
+    },
+    {
+     "type": "magic",
+     "terms": [
+      [
+       "AP",
+       [
+        360.0,
+        540.0,
+        8000.0
+       ]
+      ]
+     ]
+    },
+    {
+     "type": "magic",
+     "terms": [
+      [
+       "AP",
+       [
+        80.0,
+        120.0,
+        500.0
+       ]
+      ]
+     ]
+    }
+   ]
+  },
+  "DA_Nunu19": {
+   "start_mana": 20.0,
+   "max_mana": 75.0,
+   "role": "Magic Specialist",
+   "cast_seconds": 1,
+   "attack_speed": 0.5,
+   "attack_damage": 15,
+   "armor": 60,
+   "mr": 60,
+   "health": 1200,
+   "timing_status": "TFT Flow · 0.6s",
+   "lock_seconds": 0.6,
+   "release_rule": "0.6s",
+   "cost": 5,
+   "traits": [
+    "Disco",
+    "Frontman"
+   ],
+   "name": "Nunu & Willump",
+   "icon": 53,
+   "api": "DA_Nunu19",
+   "ability": "It's the Time to Disco!",
+   "range": 1,
+   "scaling": [
+    {
+     "type": "magic",
+     "terms": [
+      [
+       "AP",
+       [
+        120.0,
+        180.0,
+        1500.0
+       ]
+      ]
+     ]
+    }
+   ]
+  },
+  "DA_Olaf19": {
+   "start_mana": 0.0,
+   "max_mana": 0.0,
+   "role": "Attack Tank",
+   "cast_seconds": 0,
+   "attack_speed": 0.6,
+   "attack_damage": 60,
+   "armor": 40,
+   "mr": 40,
+   "health": 650,
+   "timing_status": "Passive · No mana cast",
+   "lock_seconds": 0,
+   "release_rule": "No mana cast",
+   "cost": 1,
+   "traits": [
+    "Pentakill",
+    "Rock",
+    "Juggernaut"
+   ],
+   "name": "Olaf",
+   "icon": 54,
+   "api": "DA_Olaf19",
+   "ability": "Ragnarok 'n' Roll",
+   "range": 1,
+   "scaling": []
+  },
+  "DA_Pyke19": {
+   "start_mana": 0.0,
+   "max_mana": 30.0,
+   "role": "Attack Fighter",
+   "cast_seconds": 0.01,
+   "attack_speed": 0.85,
+   "attack_damage": 70,
+   "armor": 65,
+   "mr": 65,
+   "health": 1200,
+   "timing_status": "TFT Flow · Until ability ends",
+   "lock_seconds": 0.01,
+   "release_rule": "Until ability ends",
+   "cost": 5,
+   "traits": [
+    "Rock",
+    "Renegade"
+   ],
+   "name": "Pyke",
+   "icon": 55,
+   "api": "DA_Pyke19",
+   "ability": "Execute Gon' Give it to Ya",
+   "range": 1,
+   "scaling": [
+    {
+     "type": "physical",
+     "terms": [
+      [
+       "AD",
+       [
+        300.0,
+        470.0,
+        8000.0
+       ]
+      ]
+     ]
+    },
+    {
+     "type": "physical",
+     "terms": [
+      [
+       "AD",
+       [
+        90.0,
+        135.0,
+        1000.0
+       ]
+      ]
+     ]
+    }
+   ]
+  },
+  "DA_Qiyana19": {
+   "start_mana": 0.0,
+   "max_mana": 40.0,
+   "role": "Attack Fighter",
+   "cast_seconds": 1.5,
+   "attack_speed": 0.8,
+   "attack_damage": 45,
+   "armor": 40,
+   "mr": 40,
+   "health": 750,
+   "timing_status": "TFTraits · Until ability ends",
+   "lock_seconds": 1.5,
+   "release_rule": "Until ability ends",
+   "cost": 2,
+   "traits": [
+    "True Damage",
+    "Renegade"
+   ],
+   "name": "Qiyana",
+   "icon": 56,
+   "api": "DA_Qiyana19",
+   "ability": "Shuffled Playlist",
+   "range": 1,
+   "scaling": [
+    {
+     "type": "physical",
+     "terms": [
+      [
+       "AD",
+       [
+        210.0,
+        315.0,
+        475.0
+       ]
+      ],
+      [
+       "AP",
+       [
+        30.0,
+        45.0,
+        70.0
+       ]
+      ]
+     ]
+    },
+    {
+     "type": "physical",
+     "terms": [
+      [
+       "AD",
+       [
+        105.0,
+        157.5,
+        237.5
+       ]
+      ],
+      [
+       "AP",
+       [
+        15.0,
+        22.5,
+        35.0
+       ]
+      ]
+     ]
+    }
+   ]
+  },
+  "DA_Rakan19": {
+   "start_mana": 0.0,
+   "max_mana": 55.0,
+   "role": "Magic Assassin",
+   "cast_seconds": 1.16,
+   "attack_speed": 0.9,
+   "attack_damage": 65,
+   "armor": 80,
+   "mr": 80,
+   "health": 1450,
+   "timing_status": "TFT Flow · Until ability ends",
+   "lock_seconds": 1.16,
+   "release_rule": "Until ability ends",
+   "cost": 7,
+   "traits": [
+    "Boy Band",
+    "Choreographer"
+   ],
+   "name": "Rakan",
+   "icon": 57,
+   "api": "DA_Rakan19",
+   "ability": "Fly like a Peacock",
+   "range": 2,
+   "scaling": [
+    {
+     "type": "magic",
+     "terms": [
+      [
+       "AP",
+       [
+        125.0,
+        210.0,
+        2400.0
+       ]
+      ]
+     ]
+    }
+   ]
+  },
+  "DA_Rell19": {
+   "start_mana": 40.0,
+   "max_mana": 100.0,
+   "role": "Magic Tank",
+   "cast_seconds": 2.44,
+   "attack_speed": 0.7,
+   "attack_damage": 50,
+   "armor": 65,
+   "mr": 65,
+   "health": 1400,
+   "timing_status": "TFTraits · Shield expires",
+   "lock_seconds": 4,
+   "release_rule": "Shield expires",
+   "cost": 5,
+   "traits": [
+    "R&B",
+    "Beat Master"
+   ],
+   "name": "Rell",
+   "icon": 58,
+   "api": "DA_Rell19",
+   "ability": "Rhythm Blaster / Metal Pony Club",
+   "range": 1,
+   "scaling": [
+    {
+     "type": "magic",
+     "terms": [
+      [
+       "Armor",
+       [
+        0.8,
+        1.2,
+        15.0
+       ]
+      ],
+      [
+       "MR",
+       [
+        0.8,
+        1.2,
+        15.0
+       ]
+      ]
+     ]
+    },
+    {
+     "type": "magic",
+     "terms": [
+      [
+       "Armor",
+       [
+        0.96,
+        1.44,
+        300.0
+       ]
+      ],
+      [
+       "MR",
+       [
+        0.96,
+        1.44,
+        300.0
+       ]
+      ]
+     ]
+    },
+    {
+     "type": "magic",
+     "terms": [
+      [
+       "Armor",
+       [
+        1.44,
+        2.16,
+        300.0
+       ]
+      ],
+      [
+       "MR",
+       [
+        1.44,
+        2.16,
+        300.0
+       ]
+      ]
+     ]
+    }
+   ]
+  },
+  "DA_RenataGlasc19": {
+   "start_mana": 0.0,
+   "max_mana": 45.0,
+   "role": "Magic Caster",
+   "cast_seconds": 0.93,
+   "attack_speed": 0.75,
+   "attack_damage": 30,
+   "armor": 30,
+   "mr": 30,
+   "health": 550,
+   "timing_status": "TFT Flow · 0.66s",
+   "lock_seconds": 0.66,
+   "release_rule": "0.66s",
+   "cost": 2,
+   "traits": [
+    "Classical",
+    "Choreographer"
+   ],
+   "name": "Renata Glasc",
+   "icon": 59,
+   "api": "DA_RenataGlasc19",
+   "ability": "Hostile Measures",
+   "range": 4,
+   "scaling": [
+    {
+     "type": "magic",
+     "terms": [
+      [
+       "AP",
+       [
+        175.0,
+        260.0,
+        600.0
+       ]
+      ]
+     ]
+    }
+   ]
+  },
+  "DA_Renekton19": {
+   "start_mana": 60.0,
+   "max_mana": 110.0,
+   "role": "Attack Tank",
+   "cast_seconds": 0.58,
+   "attack_speed": 0.65,
+   "attack_damage": 50,
+   "armor": 40,
+   "mr": 40,
+   "health": 950,
+   "timing_status": "TFT Flow · 1.21s",
+   "lock_seconds": 1.21,
+   "release_rule": "1.21s",
+   "cost": 2,
+   "traits": [
+    "Beach Pop",
+    "Frontman"
+   ],
+   "name": "Renekton",
+   "icon": 60,
+   "api": "DA_Renekton19",
+   "ability": "Crocodile Rock",
+   "range": 1,
+   "scaling": [
+    {
+     "type": "physical",
+     "terms": [
+      [
+       "Health",
+       [
+        76.0,
+        137.0,
+        246.0
+       ]
+      ],
+      [
+       "AD",
+       [
+        100.0,
+        145.0,
+        240.0
+       ]
+      ]
+     ]
+    }
+   ]
+  },
+  "DA_Samira19": {
+   "start_mana": 0.0,
+   "max_mana": 55.0,
+   "role": "Attack Caster",
+   "cast_seconds": 1.34,
+   "attack_speed": 0.75,
+   "attack_damage": 42,
+   "armor": 30,
+   "mr": 30,
+   "health": 550,
+   "timing_status": "TFT Flow · 1.31s",
+   "lock_seconds": 1.31,
+   "release_rule": "1.31s",
+   "cost": 2,
+   "traits": [
+    "Classical",
+    "Renegade",
+    "Trickshot"
+   ],
+   "name": "Samira",
+   "icon": 61,
+   "api": "DA_Samira19",
+   "ability": "Bullets N' Roses",
+   "range": 4,
+   "scaling": [
+    {
+     "type": "physical",
+     "terms": [
+      [
+       "AD",
+       [
+        31.0,
+        47.0,
+        70.0
+       ]
+      ],
+      [
+       "AP",
+       [
+        4.0,
+        6.0,
+        9.0
+       ]
+      ]
+     ]
+    }
+   ]
+  },
+  "DA_Senna19": {
+   "start_mana": 0.0,
+   "max_mana": 20.0,
+   "role": "Attack Caster",
+   "cast_seconds": 1.2,
+   "attack_speed": 0.75,
+   "attack_damage": 55,
+   "armor": 35,
+   "mr": 35,
+   "health": 650,
+   "timing_status": "TFTraits · Until ability ends",
+   "lock_seconds": 1.2,
+   "release_rule": "Until ability ends",
+   "cost": 3,
+   "traits": [
+    "True Damage",
+    "Hitmaker"
+   ],
+   "name": "Senna",
+   "icon": 62,
+   "api": "DA_Senna19",
+   "ability": "Reverberation Devastation",
+   "range": 4,
+   "scaling": [
+    {
+     "type": "physical",
+     "terms": [
+      [
+       "AD",
+       [
+        175.0,
+        265.0,
+        450.0
+       ]
+      ],
+      [
+       "AP",
+       [
+        25.0,
+        35.0,
+        60.0
+       ]
+      ]
+     ]
+    },
+    {
+     "type": "physical",
+     "terms": [
+      [
+       "AD",
+       [
+        262.5,
+        397.5,
+        675.0
+       ]
+      ],
+      [
+       "AP",
+       [
+        37.5,
+        52.5,
+        90.0
+       ]
+      ]
+     ]
+    }
+   ]
+  },
+  "DA_Seraphine19_Indie": {
+   "start_mana": 0.0,
+   "max_mana": 50.0,
+   "role": "Magic Caster",
+   "cast_seconds": 0.9,
+   "attack_speed": 0.75,
+   "attack_damage": 30,
+   "armor": 30,
+   "mr": 30,
+   "health": 700,
+   "timing_status": "TFT Flow · 0.88s",
+   "lock_seconds": 0.88,
+   "release_rule": "0.88s",
+   "cost": 2,
+   "traits": [
+    "Indie"
+   ],
+   "name": "Seraphine",
+   "icon": 63,
+   "api": "DA_Seraphine19_Indie",
+   "ability": "Livestream of Note",
+   "range": 4,
+   "scaling": [
+    {
+     "type": "magic",
+     "terms": [
+      [
+       "AP",
+       [
+        520.0,
+        780.0,
+        1150.0
+       ]
+      ]
+     ]
+    }
+   ]
+  },
+  "DA_Sett19": {
+   "start_mana": 30.0,
+   "max_mana": 90.0,
+   "role": "Attack Tank",
+   "cast_seconds": 0.45,
+   "attack_speed": 0.6,
+   "attack_damage": 45,
+   "armor": 30,
+   "mr": 30,
+   "health": 700,
+   "timing_status": "TFT Flow · 1.2s",
+   "lock_seconds": 1.2,
+   "release_rule": "1.2s",
+   "cost": 1,
+   "traits": [
+    "Heartsteel",
+    "Frontman"
+   ],
+   "name": "Sett",
+   "icon": 64,
+   "api": "DA_Sett19",
+   "ability": "Live My Life",
+   "range": 1,
+   "scaling": [
+    {
+     "type": "physical",
+     "terms": [
+      [
+       "Health",
+       [
+        49.0,
+        88.0,
+        159.0
+       ]
+      ]
+     ]
+    }
+   ]
+  },
+  "DA_Shyvana19": {
+   "start_mana": 40.0,
+   "max_mana": 100.0,
+   "role": "Magic Tank",
+   "cast_seconds": 0.5,
+   "attack_speed": 0.65,
+   "attack_damage": 55,
+   "armor": 60,
+   "mr": 60,
+   "health": null,
+   "timing_status": "Estimate · active animation unavailable · mana release at assumed cast end",
+   "lock_seconds": 0.5,
+   "release_rule": "Until ability ends",
+   "cost": 4,
+   "traits": [
+    "Ionic Spark",
+    "Frontman"
+   ],
+   "name": "Shyvana",
+   "icon": 65,
+   "api": "DA_Shyvana19",
+   "ability": "Dragon Force",
+   "range": 1,
+   "scaling": [
+    {
+     "type": "magic",
+     "terms": [
+      [
+       "AP",
+       [
+        100.0,
+        150.0,
+        3000.0
+       ]
+      ]
+     ]
+    }
+   ]
+  },
+  "DA_Smeech19": {
+   "start_mana": 0.0,
+   "max_mana": 4.0,
+   "role": "Attack Specialist",
+   "cast_seconds": 1.09,
+   "attack_speed": 0.9,
+   "attack_damage": 70,
+   "armor": 65,
+   "mr": 65,
+   "health": 1300,
+   "timing_status": "TFTraits · Until ability ends",
+   "lock_seconds": 1.09,
+   "release_rule": "Until ability ends",
+   "cost": 7,
+   "traits": [
+    "Jazz",
+    "Slayer"
+   ],
+   "name": "Smeech",
+   "icon": 66,
+   "api": "DA_Smeech19",
+   "ability": "Upswing",
+   "range": 1,
+   "scaling": [
+    {
+     "type": "physical",
+     "terms": [
+      [
+       "AD",
+       [
+        225.0,
+        350.0,
+        6600.0
+       ]
+      ]
+     ]
+    },
+    {
+     "type": "physical",
+     "terms": [
+      [
+       "AD",
+       [
+        215.0,
+        330.0,
+        2600.0
+       ]
+      ]
+     ]
+    },
+    {
+     "type": "physical",
+     "terms": [
+      [
+       "AD",
+       [
+        10.0,
+        15.0,
+        350.0
+       ]
+      ]
+     ]
+    }
+   ]
+  },
+  "DA_Sona19": {
+   "start_mana": 0.0,
+   "max_mana": 240.0,
+   "role": "Magic Specialist",
+   "cast_seconds": 2.6,
+   "attack_speed": 0.8,
+   "attack_damage": 0,
+   "armor": 50,
+   "mr": 50,
+   "health": null,
+   "timing_status": "TFTraits · Until animation release",
+   "lock_seconds": 1.27,
+   "release_rule": "Until animation release",
+   "cost": 7,
+   "traits": [
+    "Producer",
+    "Collab"
+   ],
+   "name": "Sona",
+   "icon": 67,
+   "api": "DA_Sona19",
+   "ability": "feat. Sona",
+   "range": 10,
+   "scaling": [
+    {
+     "type": "magic",
+     "terms": [
+      [
+       "AP",
+       [
+        120.0,
+        180.0,
+        1000.0
+       ]
+      ]
+     ]
+    },
+    {
+     "type": "magic",
+     "terms": [
+      [
+       "AP",
+       [
+        1750.0,
+        2750.0,
+        9999999.0
+       ]
+      ]
+     ]
+    }
+   ]
+  },
+  "DA_Swain19": {
+   "start_mana": 70.0,
+   "max_mana": 120.0,
+   "role": "Magic Tank",
+   "cast_seconds": 0.65,
+   "attack_speed": 0.6,
+   "attack_damage": 40,
+   "armor": 50,
+   "mr": 50,
+   "health": 1100,
+   "timing_status": "TFT Flow · 1.34s",
+   "lock_seconds": 1.34,
+   "release_rule": "1.34s",
+   "cost": 3,
+   "traits": [
+    "Rock",
+    "Arcanist",
+    "Frontman"
+   ],
+   "name": "Swain",
+   "icon": 68,
+   "api": "DA_Swain19",
+   "ability": "A Cruel Devil's Thesis",
+   "range": 1,
+   "scaling": [
+    {
+     "type": "magic",
+     "terms": [
+      [
+       "AP",
+       [
+        20.0,
+        30.0,
+        48.0
+       ]
+      ]
+     ]
+    },
+    {
+     "type": "magic",
+     "terms": [
+      [
+       "AP",
+       [
+        5.0,
+        8.0,
+        12.0
+       ]
+      ]
+     ]
+    }
+   ]
+  },
+  "DA_Syndra19": {
+   "start_mana": 0.0,
+   "max_mana": 30.0,
+   "role": "Magic Caster",
+   "cast_seconds": 0.78,
+   "attack_speed": 0.75,
+   "attack_damage": 30,
+   "armor": 35,
+   "mr": 35,
+   "health": 650,
+   "timing_status": "TFT Flow · 0.74s",
+   "lock_seconds": 0.74,
+   "release_rule": "0.74s",
+   "cost": 3,
+   "traits": [
+    "Beach Pop",
+    "Choreographer"
+   ],
+   "name": "Syndra",
+   "icon": 69,
+   "api": "DA_Syndra19",
+   "ability": "Serve's Up",
+   "range": 4,
+   "scaling": [
+    {
+     "type": "magic",
+     "terms": [
+      [
+       "AP",
+       [
+        350.0,
+        525.0,
+        850.0
+       ]
+      ]
+     ]
+    },
+    {
+     "type": "magic",
+     "terms": [
+      [
+       "AP",
+       [
+        110.0,
+        165.0,
+        265.0
+       ]
+      ]
+     ]
+    }
+   ]
+  },
+  "DA_Taliyah19": {
+   "start_mana": 0.0,
+   "max_mana": 40.0,
+   "role": "Magic Caster",
+   "cast_seconds": 1.93,
+   "attack_speed": 0.8,
+   "attack_damage": 30,
+   "armor": 50,
+   "mr": 50,
+   "health": 950,
+   "timing_status": "TFT Flow · Until ability ends",
+   "lock_seconds": 1.93,
+   "release_rule": "Until ability ends",
+   "cost": 5,
+   "traits": [
+    "Beach Pop",
+    "Encore"
+   ],
+   "name": "Taliyah",
+   "icon": 70,
+   "api": "DA_Taliyah19",
+   "ability": "Crowd Surfing",
+   "range": 4,
+   "scaling": [
+    {
+     "type": "magic",
+     "terms": [
+      [
+       "AP",
+       [
+        200.0,
+        300.0,
+        2000.0
+       ]
+      ]
+     ]
+    },
+    {
+     "type": "magic",
+     "terms": [
+      [
+       "AP",
+       [
+        160.0,
+        240.0,
+        2000.0
+       ]
+      ]
+     ]
+    }
+   ]
+  },
+  "DA_Taric19": {
+   "start_mana": 30.0,
+   "max_mana": 90.0,
+   "role": "Magic Tank",
+   "cast_seconds": 0.77,
+   "attack_speed": 0.65,
+   "attack_damage": 65,
+   "armor": 40,
+   "mr": 40,
+   "health": 700,
+   "timing_status": "TFTraits · Shield expires",
+   "lock_seconds": 4,
+   "release_rule": "Shield expires",
+   "cost": 1,
+   "traits": [
+    "Beach Pop",
+    "Juggernaut"
+   ],
+   "name": "Taric",
+   "icon": 71,
+   "api": "DA_Taric19",
+   "ability": "Good Reverberations",
+   "range": 1,
+   "scaling": []
+  },
+  "DA_Teemo19": {
+   "start_mana": 0.0,
+   "max_mana": 100.0,
+   "role": "Magic Caster",
+   "cast_seconds": 2,
+   "attack_speed": 0.8,
+   "attack_damage": 55,
+   "armor": 45,
+   "mr": 45,
+   "health": 900,
+   "timing_status": "TFT Flow · 2s",
+   "lock_seconds": 2,
+   "release_rule": "2s",
+   "cost": 5,
+   "traits": [
+    "Hyperpop",
+    "Hype Man"
+   ],
+   "name": "Teemo",
+   "icon": 72,
+   "api": "DA_Teemo19",
+   "ability": "Going Viral",
+   "range": 4,
+   "scaling": [
+    {
+     "type": "magic",
+     "terms": [
+      [
+       "AP",
+       [
+        85.0,
+        130.0,
+        1337.0
+       ]
+      ]
+     ]
+    },
+    {
+     "type": "magic",
+     "terms": [
+      [
+       "AP",
+       [
+        70.0,
+        105.0,
+        800.0
+       ]
+      ]
+     ]
+    },
+    {
+     "type": "magic",
+     "terms": [
+      [
+       "AP",
+       [
+        460.0,
+        725.0,
+        13337.0
+       ]
+      ]
+     ]
+    }
+   ]
+  },
+  "DA_Thresh19": {
+   "start_mana": 40.0,
+   "max_mana": 100.0,
+   "role": "Magic Tank",
+   "cast_seconds": 0.5,
+   "attack_speed": 0.6,
+   "attack_damage": 50,
+   "armor": 60,
+   "mr": 60,
+   "health": 1200,
+   "timing_status": "TFT Flow · 3s",
+   "lock_seconds": 3,
+   "release_rule": "3s",
+   "cost": 4,
+   "traits": [
+    "Classical",
+    "Frontman"
+   ],
+   "name": "Thresh",
+   "icon": 73,
+   "api": "DA_Thresh19",
+   "ability": "Dark Passage (Reprise)",
+   "range": 1,
+   "scaling": [
+    {
+     "type": "true",
+     "terms": [
+      [
+       "AP",
+       [
+        50.0,
+        75.0,
+        1000.0
+       ]
+      ]
+     ]
+    }
+   ]
+  },
+  "DA_Tibbers19": {
+   "start_mana": 40.0,
+   "max_mana": 100.0,
+   "role": "Attack Tank",
+   "cast_seconds": 0.7,
+   "attack_speed": 0.65,
+   "attack_damage": 50,
+   "armor": 50,
+   "mr": 50,
+   "health": null,
+   "timing_status": "TFT Flow · Shield expires",
+   "lock_seconds": 4,
+   "release_rule": "Shield expires",
+   "cost": 3,
+   "traits": [
+    "Ionic Spark",
+    "Bodyguard"
+   ],
+   "name": "Tibbers",
+   "icon": 74,
+   "api": "DA_Tibbers19",
+   "ability": "Girl's Best Friend",
+   "range": 1,
+   "scaling": []
+  },
+  "DA_Tristana19": {
+   "start_mana": 0.0,
+   "max_mana": 55.0,
+   "role": "Attack Caster",
+   "cast_seconds": 0.55,
+   "attack_speed": 0.75,
+   "attack_damage": 45,
+   "armor": 30,
+   "mr": 30,
+   "health": 550,
+   "timing_status": "TFT Flow · Until ability ends",
+   "lock_seconds": 0.55,
+   "release_rule": "Until ability ends",
+   "cost": 2,
+   "traits": [
+    "Hyperpop",
+    "Hitmaker"
+   ],
+   "name": "Tristana",
+   "icon": 75,
+   "api": "DA_Tristana19",
+   "ability": "Head Banger",
+   "range": 4,
+   "scaling": [
+    {
+     "type": "physical",
+     "terms": [
+      [
+       "AD",
+       [
+        140.0,
+        210.0,
+        315.0
+       ]
+      ],
+      [
+       "AP",
+       [
+        15.0,
+        20.0,
+        30.0
+       ]
+      ]
+     ]
+    },
+    {
+     "type": "physical",
+     "terms": [
+      [
+       "AD",
+       [
+        280.0,
+        420.0,
+        630.0
+       ]
+      ],
+      [
+       "AP",
+       [
+        30.0,
+        40.0,
+        60.0
+       ]
+      ]
+     ]
+    }
+   ]
+  },
+  "DA_TwistedFate19": {
+   "start_mana": 0.0,
+   "max_mana": 50.0,
+   "role": "Magic Marksman",
+   "cast_seconds": 2.3,
+   "attack_speed": 0.8,
+   "attack_damage": 30,
+   "armor": 45,
+   "mr": 45,
+   "health": 900,
+   "timing_status": "TFT Flow · 2.3s",
+   "lock_seconds": 2.3,
+   "release_rule": "2.3s",
+   "cost": 5,
+   "traits": [
+    "Tango",
+    "Trickshot"
+   ],
+   "name": "Twisted Fate",
+   "icon": 76,
+   "api": "DA_TwistedFate19",
+   "ability": "Wildcard Cortado",
+   "range": 4,
+   "scaling": [
+    {
+     "type": "magic",
+     "terms": [
+      [
+       "AP",
+       [
+        125.0,
+        190.0,
+        2000.0
+       ]
+      ]
+     ]
+    },
+    {
+     "type": "magic",
+     "terms": [
+      [
+       "AP",
+       [
+        30.0,
+        45.0,
+        1000.0
+       ]
+      ]
+     ]
+    }
+   ]
+  },
+  "DA_Varus19": {
+   "start_mana": 30.0,
+   "max_mana": 65.0,
+   "role": "Attack Caster",
+   "cast_seconds": 1.02,
+   "attack_speed": 0.7,
+   "attack_damage": 35,
+   "armor": 25,
+   "mr": 25,
+   "health": 500,
+   "timing_status": "TFT Flow · 1s",
+   "lock_seconds": 1,
+   "release_rule": "1s",
+   "cost": 1,
+   "traits": [
+    "Rock",
+    "Encore"
+   ],
+   "name": "Varus",
+   "icon": 77,
+   "api": "DA_Varus19",
+   "ability": "One Thousand Arrows",
+   "range": 4,
+   "scaling": [
+    {
+     "type": "physical",
+     "terms": [
+      [
+       "AD",
+       [
+        245.0,
+        370.0,
+        590.0
+       ]
+      ],
+      [
+       "AP",
+       [
+        30.0,
+        45.0,
+        70.0
+       ]
+      ]
+     ]
+    },
+    {
+     "type": "physical",
+     "terms": [
+      [
+       "AD",
+       [
+        122.5,
+        185.0,
+        295.0
+       ]
+      ],
+      [
+       "AP",
+       [
+        15.0,
+        22.5,
+        35.0
+       ]
+      ]
+     ]
+    }
+   ]
+  },
+  "DA_Vayne19": {
+   "start_mana": 0.0,
+   "max_mana": 50.0,
+   "role": "Attack Marksman",
+   "cast_seconds": 0.51,
+   "attack_speed": 0.8,
+   "attack_damage": 62,
+   "armor": 40,
+   "mr": 40,
+   "health": 850,
+   "timing_status": "TFT Flow · Until ability ends",
+   "lock_seconds": 0.51,
+   "release_rule": "Until ability ends",
+   "cost": 4,
+   "traits": [
+    "Rock",
+    "Trickshot"
+   ],
+   "name": "Vayne",
+   "icon": 78,
+   "api": "DA_Vayne19",
+   "ability": "Darkest Hour",
+   "range": 5,
+   "scaling": [
+    {
+     "type": "physical",
+     "terms": [
+      [
+       "AD",
+       [
+        175.0,
+        265.0,
+        2400.0
+       ]
+      ]
+     ]
+    }
+   ]
+  },
+  "DA_Vi19": {
+   "start_mana": 0.0,
+   "max_mana": 50.0,
+   "role": "Attack Fighter",
+   "cast_seconds": 0.65,
+   "attack_speed": 0.9,
+   "attack_damage": 80,
+   "armor": 65,
+   "mr": 65,
+   "health": 1200,
+   "timing_status": "TFT Flow · Shield expires",
+   "lock_seconds": 2,
+   "release_rule": "Shield expires",
+   "cost": 5,
+   "traits": [
+    "EDM",
+    "Juggernaut"
+   ],
+   "name": "Vi",
+   "icon": 79,
+   "api": "DA_Vi19",
+   "ability": "Drop the Beatdown",
+   "range": 1,
+   "scaling": [
+    {
+     "type": "physical",
+     "terms": [
+      [
+       "AD",
+       [
+        130.0,
+        200.0,
+        8000.0
+       ]
+      ]
+     ]
+    },
+    {
+     "type": "physical",
+     "terms": [
+      [
+       "AD",
+       [
+        35.0,
+        55.0,
+        500.0
+       ]
+      ]
+     ]
+    }
+   ]
+  },
+  "DA_Viego19": {
+   "start_mana": 0.0,
+   "max_mana": 40.0,
+   "role": "Attack Fighter",
+   "cast_seconds": 1.86,
+   "attack_speed": 0.8,
+   "attack_damage": 55,
+   "armor": 55,
+   "mr": 55,
+   "health": 850,
+   "timing_status": "TFT Flow · 1.83s",
+   "lock_seconds": 1.83,
+   "release_rule": "1.83s",
+   "cost": 3,
+   "traits": [
+    "Pentakill",
+    "Choreographer",
+    "Slayer"
+   ],
+   "name": "Viego",
+   "icon": 80,
+   "api": "DA_Viego19",
+   "ability": "Singled Out",
+   "range": 1,
+   "scaling": [
+    {
+     "type": "physical",
+     "terms": [
+      [
+       "AD",
+       [
+        26.0,
+        40.0,
+        63.0
+       ]
+      ],
+      [
+       "AP",
+       [
+        3.0,
+        5.0,
+        7.0
+       ]
+      ]
+     ]
+    }
+   ]
+  },
+  "DA_Vladimir19": {
+   "start_mana": 0.0,
+   "max_mana": 40.0,
+   "role": "Magic Fighter",
+   "cast_seconds": 0.96,
+   "attack_speed": 0.75,
+   "attack_damage": 40,
+   "armor": 60,
+   "mr": 60,
+   "health": 1150,
+   "timing_status": "TFTraits · Until ability ends",
+   "lock_seconds": 0.96,
+   "release_rule": "Until ability ends",
+   "cost": 5,
+   "traits": [
+    "Classical",
+    "Arcanist"
+   ],
+   "name": "Vladimir",
+   "icon": 81,
+   "api": "DA_Vladimir19",
+   "ability": "The Opera Phantom",
+   "range": 2,
+   "scaling": [
+    {
+     "type": "magic",
+     "terms": [
+      [
+       "AP",
+       [
+        110.0,
+        165.0,
+        1500.0
+       ]
+      ]
+     ]
+    },
+    {
+     "type": "magic",
+     "terms": [
+      [
+       "AP",
+       [
+        400.0,
+        640.0,
+        9999.0
+       ]
+      ]
+     ]
+    }
+   ]
+  },
+  "DA_Wukong19": {
+   "start_mana": 40.0,
+   "max_mana": 100.0,
+   "role": "Attack Tank",
+   "cast_seconds": 0.13,
+   "attack_speed": 0.65,
+   "attack_damage": 60,
+   "armor": 65,
+   "mr": 65,
+   "health": 1350,
+   "timing_status": "TFT Flow · Until ability ends",
+   "lock_seconds": 0.13,
+   "release_rule": "Until ability ends",
+   "cost": 4,
+   "traits": [
+    "Gu Feng"
+   ],
+   "name": "Wukong",
+   "icon": 82,
+   "api": "DA_Wukong19",
+   "ability": "The Tricks of the Many Mythical Tricksters",
+   "range": 1,
+   "scaling": [
+    {
+     "type": "physical",
+     "terms": [
+      [
+       "AD",
+       [
+        30.0,
+        45.0,
+        2500.0
+       ]
+      ]
+     ]
+    }
+   ]
+  },
+  "DA_Xayah19": {
+   "start_mana": 0.0,
+   "max_mana": 60.0,
+   "role": "Attack Caster",
+   "cast_seconds": 2.13,
+   "attack_speed": 0.8,
+   "attack_damage": 55,
+   "armor": 40,
+   "mr": 40,
+   "health": 850,
+   "timing_status": "TFT Flow · Until ability ends",
+   "lock_seconds": 2.13,
+   "release_rule": "Until ability ends",
+   "cost": 4,
+   "traits": [
+    "Gu Feng",
+    "Hitmaker"
+   ],
+   "name": "Xayah",
+   "icon": 83,
+   "api": "DA_Xayah19",
+   "ability": "Feathers Flying Like Leaves on the Wind",
+   "range": 4,
+   "scaling": [
+    {
+     "type": "physical",
+     "terms": [
+      [
+       "AD",
+       [
+        23.0,
+        35.0,
+        150.0
+       ]
+      ],
+      [
+       "AP",
+       [
+        3.0,
+        5.0,
+        16.0
+       ]
+      ]
+     ]
+    }
+   ]
+  },
+  "DA_Yasuo19": {
+   "start_mana": 0.0,
+   "max_mana": 30.0,
+   "role": "Attack Fighter",
+   "cast_seconds": 0.78,
+   "attack_speed": 0.85,
+   "attack_damage": 60,
+   "armor": 65,
+   "mr": 65,
+   "health": 1100,
+   "timing_status": "TFTraits · Until ability ends",
+   "lock_seconds": 0.78,
+   "release_rule": "Until ability ends",
+   "cost": 4,
+   "traits": [
+    "True Damage",
+    "Slayer"
+   ],
+   "name": "Yasuo",
+   "icon": 84,
+   "api": "DA_Yasuo19",
+   "ability": "Last Breath",
+   "range": 1,
+   "scaling": [
+    {
+     "type": "physical",
+     "terms": [
+      [
+       "AD",
+       [
+        180.0,
+        270.0,
+        1400.0
+       ]
+      ]
+     ]
+    },
+    {
+     "type": "physical",
+     "terms": [
+      [
+       "AD",
+       [
+        400.0,
+        600.0,
+        2500.0
+       ]
+      ]
+     ]
+    },
+    {
+     "type": "physical",
+     "terms": [
+      [
+       "AD",
+       [
+        180.0,
+        270.0,
+        2000.0
+       ]
+      ],
+      [
+       "AP",
+       [
+        30.0,
+        45.0,
+        200.0
+       ]
+      ]
+     ]
+    }
+   ]
+  },
+  "DA_Yone19": {
+   "start_mana": 0.0,
+   "max_mana": 50.0,
+   "role": "Attack Fighter",
+   "cast_seconds": 0.67,
+   "attack_speed": 0.85,
+   "attack_damage": 58,
+   "armor": 70,
+   "mr": 70,
+   "health": 1150,
+   "timing_status": "TFTraits · Until ability ends",
+   "lock_seconds": 0.67,
+   "release_rule": "Until ability ends",
+   "cost": 4,
+   "traits": [
+    "Heartsteel",
+    "Slayer"
+   ],
+   "name": "Yone",
+   "icon": 85,
+   "api": "DA_Yone19",
+   "ability": "Two Sides",
+   "range": 1,
+   "scaling": [
+    {
+     "type": "physical",
+     "terms": [
+      [
+       "AD",
+       [
+        58.0,
+        87.0,
+        130.5
+       ]
+      ]
+     ]
+    },
+    {
+     "type": "physical",
+     "terms": [
+      [
+       "AD",
+       [
+        42.0,
+        63.0,
+        350.0
+       ]
+      ]
+     ]
+    },
+    {
+     "type": "physical",
+     "terms": [
+      [
+       "AD",
+       [
+        235.0,
+        350.0,
+        1500.0
+       ]
+      ]
+     ]
+    }
+   ]
+  },
+  "DA_Yorick19": {
+   "start_mana": 50.0,
+   "max_mana": 100.0,
+   "role": "Magic Tank",
+   "cast_seconds": 2.71,
+   "attack_speed": 0.6,
+   "attack_damage": 65,
+   "armor": 60,
+   "mr": 60,
+   "health": 1300,
+   "timing_status": "TFT Flow · 2.65s",
+   "lock_seconds": 2.65,
+   "release_rule": "2.65s",
+   "cost": 4,
+   "traits": [
+    "Pentakill",
+    "Juggernaut"
+   ],
+   "name": "Yorick",
+   "icon": 86,
+   "api": "DA_Yorick19",
+   "ability": "Danse Macabre",
+   "range": 1,
+   "scaling": [
+    {
+     "type": "magic",
+     "terms": [
+      [
+       "AP",
+       [
+        25.0,
+        40.0,
+        1250.0
+       ]
+      ]
+     ]
+    },
+    {
+     "type": "magic",
+     "terms": [
+      [
+       "AP",
+       [
+        100.0,
+        150.0,
+        2400.0
+       ]
+      ]
+     ]
+    }
+   ]
+  },
+  "DA_Yuumi19": {
+   "start_mana": 0.0,
+   "max_mana": 20.0,
+   "role": "Magic Caster",
+   "cast_seconds": 1,
+   "attack_speed": 0.8,
+   "attack_damage": 30,
+   "armor": 40,
+   "mr": 40,
+   "health": 850,
+   "timing_status": "TFTraits · Until ability ends",
+   "lock_seconds": 1,
+   "release_rule": "Until ability ends",
+   "cost": 4,
+   "traits": [
+    "Illbeats",
+    "Encore"
+   ],
+   "name": "Yuumi",
+   "icon": 87,
+   "api": "DA_Yuumi19",
+   "ability": "Girl, Put Your Records On (Your Head)",
+   "range": 4,
+   "scaling": [
+    {
+     "type": "magic",
+     "terms": [
+      [
+       "AP",
+       [
+        200.0,
+        300.0,
+        1500.0
+       ]
+      ]
+     ]
+    }
+   ]
+  },
+  "DA_Zac19": {
+   "start_mana": 60.0,
+   "max_mana": 110.0,
+   "role": "Magic Tank",
+   "cast_seconds": 0.65,
+   "attack_speed": 0.6,
+   "attack_damage": 65,
+   "armor": 60,
+   "mr": 60,
+   "health": 1300,
+   "timing_status": "TFT Flow · 0.64s",
+   "lock_seconds": 0.64,
+   "release_rule": "0.64s",
+   "cost": 4,
+   "traits": [
+    "Beach Pop",
+    "Juggernaut"
+   ],
+   "name": "Zac",
+   "icon": 88,
+   "api": "DA_Zac19",
+   "ability": "Cannonball!",
+   "range": 1,
+   "scaling": [
+    {
+     "type": "magic",
+     "terms": [
+      [
+       "AP",
+       [
+        250.0,
+        375.0,
+        3500.0
+       ]
+      ]
+     ]
+    }
+   ]
+  },
+  "DA_Zeri19": {
+   "start_mana": 0.0,
+   "max_mana": 150.0,
+   "role": "Attack Caster",
+   "cast_seconds": 1,
+   "attack_speed": 0.8,
+   "attack_damage": 60,
+   "armor": 45,
+   "mr": 45,
+   "health": 900,
+   "timing_status": "TFT Flow · 0.95s",
+   "lock_seconds": 0.95,
+   "release_rule": "0.95s",
+   "cost": 5,
+   "traits": [
+    "Goth",
+    "Swiftstriker"
+   ],
+   "name": "Zeri",
+   "icon": 89,
+   "api": "DA_Zeri19",
+   "ability": "Lasers After Midnight",
+   "range": 4,
+   "scaling": [
+    {
+     "type": "physical",
+     "terms": [
+      [
+       "AD",
+       [
+        125.0,
+        190.0,
+        1000.0
+       ]
+      ],
+      [
+       "AP",
+       [
+        30.0,
+        45.0,
+        500.0
+       ]
+      ]
+     ]
+    }
+   ]
+  },
+  "DA_Ziggs19": {
+   "start_mana": 0.0,
+   "max_mana": 50.0,
+   "role": "Magic Marksman",
+   "cast_seconds": 0.8,
+   "attack_speed": 0.7,
+   "attack_damage": 10,
+   "armor": 25,
+   "mr": 25,
+   "health": 500,
+   "timing_status": "TFT Flow · 0.78s",
+   "lock_seconds": 0.78,
+   "release_rule": "0.78s",
+   "cost": 1,
+   "traits": [
+    "Hyperpop",
+    "Arcanist",
+    "Swiftstriker"
+   ],
+   "name": "Ziggs",
+   "icon": 90,
+   "api": "DA_Ziggs19",
+   "ability": "GlitterBOM3S",
+   "range": 4,
+   "scaling": [
+    {
+     "type": "magic",
+     "terms": [
+      [
+       "AP",
+       [
+        33.0,
+        50.0,
+        75.0
+       ]
+      ]
+     ]
+    },
+    {
+     "type": "magic",
+     "terms": [
+      [
+       "AP",
+       [
+        155.0,
+        235.0,
+        355.0
+       ]
+      ]
+     ]
+    },
+    {
+     "type": "magic",
+     "terms": [
+      [
+       "AP",
+       [
+        70.0,
+        105.0,
+        160.0
+       ]
+      ]
+     ]
+    }
+   ]
+  },
+  "DA_Zoe19": {
+   "start_mana": 15.0,
+   "max_mana": 90.0,
+   "role": "Magic Caster",
+   "cast_seconds": 1.85,
+   "attack_speed": 0.7,
+   "attack_damage": 30,
+   "armor": 25,
+   "mr": 25,
+   "health": 500,
+   "timing_status": "TFT Flow · 1.82s",
+   "lock_seconds": 1.82,
+   "release_rule": "1.82s",
+   "cost": 1,
+   "traits": [
+    "Beach Pop",
+    "Arcanist"
+   ],
+   "name": "Zoe",
+   "icon": 91,
+   "api": "DA_Zoe19",
+   "ability": "Paddle Ball",
+   "range": 4,
+   "scaling": [
+    {
+     "type": "magic",
+     "terms": [
+      [
+       "AP",
+       [
+        470.0,
+        705.0,
+        1200.0
+       ]
+      ]
+     ]
+    }
+   ]
+  },
+  "TFT19_Demonvision_InfernalIdol": {
+   "name": "Infernal Idol",
+   "icon": 92,
+   "api": "TFT19_Demonvision_InfernalIdol"
+  },
+  "TFT19_Maracas": {
+   "name": "Maracas",
+   "icon": 93,
+   "api": "TFT19_Maracas"
+  },
+  "TFT19_Ukelele": {
+   "name": "Ukulele",
+   "icon": 94,
+   "api": "TFT19_Ukelele"
+  }
+ },
+ "boards": [
+  {
+   "slug": "set-19-samira-qiyana",
+   "title": "Renegade Reroll",
+   "tier": "S",
+   "style": "2-Cost Reroll",
+   "featured": "DA_Qiyana19",
+   "units": [
+    {
+     "id": "DA_Kennen19",
+     "stars": 2,
+     "items": [],
+     "pos": 13
+    },
+    {
+     "id": "DA_Gragas19",
+     "stars": 3,
+     "items": [
+      "Gargoyle Stoneplate",
+      "Spirit Visage",
+      "Crownguard"
+     ],
+     "pos": 1
+    },
+    {
+     "id": "DA_Qiyana19",
+     "stars": 3,
+     "items": [
+      "Hand Of Justice",
+      "Edge of Night",
+      "Deathblade"
+     ],
+     "pos": 0
+    },
+    {
+     "id": "DA_Ekko19",
+     "stars": 2,
+     "items": [],
+     "pos": 6
+    },
+    {
+     "id": "DA_Evelynn19",
+     "stars": 3,
+     "items": [
+      "Jeweled Gauntlet",
+      "Rabadon's Deathcap",
+      "Hand Of Justice"
+     ],
+     "pos": 14
+    },
+    {
+     "id": "DA_Leona19",
+     "stars": 2,
+     "items": [],
+     "pos": 27
+    },
+    {
+     "id": "DA_Aurora19",
+     "stars": 2,
+     "items": [
+      "Morellonomicon"
+     ],
+     "pos": 22
+    },
+    {
+     "id": "DA_Graves19",
+     "stars": 2,
+     "items": [
+      "DA_ThiefsGloves"
+     ],
+     "pos": 21
+    }
+   ],
+   "tabs": [
+    "set-19-samira-qiyana"
+   ],
+   "listed": true,
+   "grade": null,
+   "augment": "DA_Renegade19_HighRolling",
+   "updated": "2026-12-25",
+   "alternatives": [
+    {
+     "id": "DA_Qiyana19",
+     "items": [
+      "DA_KDA19_Emblem"
+     ]
+    },
+    {
+     "id": "DA_Qiyana19",
+     "items": [
+      "DA_Artifact_GoldCollector",
+      "DA_Artifact_Fishbones",
+      "DA_Artifact_SilvermereDawn"
+     ]
+    }
+   ]
+  },
+  {
+   "slug": "set-19-draven-kaisa",
+   "title": "Draven Kai'Sa",
+   "tier": "S",
+   "style": "3-Cost Reroll",
+   "featured": "DA_Draven19",
+   "units": [
+    {
+     "id": "TFT19_Demonvision_InfernalIdol",
+     "stars": 2,
+     "items": [],
+     "pos": 17
+    },
+    {
+     "id": "DA_Olaf19",
+     "stars": 2,
+     "items": [],
+     "pos": 3
+    },
+    {
+     "id": "DA_Illaoi19",
+     "stars": 2,
+     "items": [],
+     "pos": 1
+    },
+    {
+     "id": "DA_Swain19",
+     "stars": 2,
+     "items": [],
+     "pos": 2
+    },
+    {
+     "id": "DA_Braum19",
+     "stars": 3,
+     "items": [
+      "Gargoyle Stoneplate",
+      "Crownguard",
+      "Protector's Vow"
+     ],
+     "pos": 4
+    },
+    {
+     "id": "DA_Draven19",
+     "stars": 3,
+     "items": [
+      "Infinity Edge",
+      "Spear of Shojin",
+      "Deathblade"
+     ],
+     "pos": 26
+    },
+    {
+     "id": "DA_Kaisa19",
+     "stars": 3,
+     "items": [
+      "Guinsoo's Rageblade",
+      "Kraken's Fury",
+      "Last Whisper"
+     ],
+     "pos": 25
+    },
+    {
+     "id": "DA_Vayne19",
+     "stars": 2,
+     "items": [],
+     "pos": 21
+    },
+    {
+     "id": "DA_TwistedFate19",
+     "stars": 1,
+     "items": [],
+     "pos": 27
+    }
+   ],
+   "tabs": [
+    "set-19-draven-kaisa",
+    "set-19-draven-viego"
+   ],
+   "listed": true,
+   "grade": null,
+   "augment": null,
+   "updated": "2026-12-25",
+   "alternatives": [
+    {
+     "id": "DA_Draven19",
+     "items": [
+      "DA_Artifact_GoldCollector",
+      "DA_Artifact_SilvermereDawn"
+     ]
+    },
+    {
+     "id": "DA_Kaisa19",
+     "items": [
+      "DA_Artifact_TitanicHydra",
+      "DA_Artifact_GamblersBlade",
+      "DA_IllBeats19_Emblem"
+     ]
+    }
+   ]
+  },
+  {
+   "slug": "set-19-jaxdd",
+   "title": "JAXDD",
+   "tier": "A",
+   "style": "2-Cost Reroll",
+   "featured": "DA_Jax19",
+   "units": [
+    {
+     "id": "DA_Kennen19",
+     "stars": 3,
+     "items": [],
+     "pos": 6
+    },
+    {
+     "id": "DA_Lillia19",
+     "stars": 3,
+     "items": [],
+     "pos": 5
+    },
+    {
+     "id": "DA_Jax19",
+     "stars": 3,
+     "items": [
+      "Titan's Resolve",
+      "Bloodthirster",
+      "Spear of Shojin"
+     ],
+     "pos": 7
+    },
+    {
+     "id": "DA_Nasus19",
+     "stars": 3,
+     "items": [
+      "Warmog's Armor",
+      "Spirit Visage",
+      "Crownguard"
+     ],
+     "pos": 1
+    },
+    {
+     "id": "DA_Seraphine19_Indie",
+     "stars": 3,
+     "items": [
+      "Morellonomicon",
+      "Void Staff",
+      "Spear of Shojin"
+     ],
+     "pos": 21
+    },
+    {
+     "id": "DA_KSante19",
+     "stars": 1,
+     "items": [],
+     "pos": 3
+    },
+    {
+     "id": "DA_Leona19",
+     "stars": 1,
+     "items": [],
+     "pos": 15
+    },
+    {
+     "id": "DA_Vi19",
+     "stars": 1,
+     "items": [
+      "DA_ThiefsGloves"
+     ],
+     "pos": 4
+    }
+   ],
+   "tabs": [
+    "set-19-jaxdd"
+   ],
+   "listed": true,
+   "grade": null,
+   "augment": null,
+   "updated": "2026-12-25",
+   "alternatives": [
+    {
+     "id": "DA_Jax19",
+     "items": [
+      "DA_Artifact_Dawncore",
+      "DA_Artifact_LichBane"
+     ]
+    }
+   ]
+  },
+  {
+   "slug": "set-19-jazz-pentakill",
+   "title": "Swiftstriker Kayle",
+   "tier": "A",
+   "style": "4-Cost Fast 8",
+   "featured": "DA_Kayle19",
+   "units": [
+    {
+     "id": "TFT19_Demonvision_InfernalIdol",
+     "stars": 2,
+     "items": [],
+     "pos": 25
+    },
+    {
+     "id": "DA_Olaf19",
+     "stars": 1,
+     "items": [],
+     "pos": 27
+    },
+    {
+     "id": "DA_Bard19",
+     "stars": 1,
+     "items": [],
+     "pos": 23
+    },
+    {
+     "id": "DA_Galio19",
+     "stars": 1,
+     "items": [],
+     "pos": 20
+    },
+    {
+     "id": "DA_Swain19",
+     "stars": 1,
+     "items": [],
+     "pos": 10
+    },
+    {
+     "id": "DA_Locke19",
+     "stars": 2,
+     "items": [
+      "DA_ThiefsGloves"
+     ],
+     "pos": 9
+    },
+    {
+     "id": "DA_Mel19",
+     "stars": 1,
+     "items": [
+      "Void Staff",
+      "Spear of Shojin"
+     ],
+     "pos": 22
+    },
+    {
+     "id": "DA_Kayle19",
+     "stars": 1,
+     "items": [
+      "Jeweled Gauntlet",
+      "Striker's Flail",
+      "Red Buff"
+     ],
+     "pos": 21
+    },
+    {
+     "id": "DA_Yorick19",
+     "stars": 1,
+     "items": [
+      "Gargoyle Stoneplate",
+      "Gargoyle Stoneplate",
+      "Protector's Vow"
+     ],
+     "pos": 3
+    }
+   ],
+   "tabs": [
+    "set-19-jazz-pentakill",
+    "set-19-pentakayle"
+   ],
+   "listed": true,
+   "grade": null,
+   "augment": null,
+   "updated": "2026-12-25",
+   "alternatives": [
+    {
+     "id": "DA_Kayle19",
+     "items": [
+      "DA_Artifact_StatikkShiv"
+     ]
+    }
+   ]
+  },
+  {
+   "slug": "set-19-backstage-access",
+   "title": "Backstage Access",
+   "tier": "A",
+   "style": "4-Cost Fast 8",
+   "featured": "DA_Aurora19",
+   "units": [
+    {
+     "id": "TFT19_Demonvision_InfernalIdol",
+     "stars": 2,
+     "items": [],
+     "pos": 23
+    },
+    {
+     "id": "DA_Galio19",
+     "stars": 2,
+     "items": [],
+     "pos": 3
+    },
+    {
+     "id": "DA_Swain19",
+     "stars": 2,
+     "items": [],
+     "pos": 4
+    },
+    {
+     "id": "DA_Locke19",
+     "stars": 2,
+     "items": [
+      "DA_ThiefsGloves"
+     ],
+     "pos": 2
+    },
+    {
+     "id": "DA_Alistar19",
+     "stars": 2,
+     "items": [
+      "Protector's Vow",
+      "Protector's Vow",
+      "Spirit Visage"
+     ],
+     "pos": 1
+    },
+    {
+     "id": "DA_Aurora19",
+     "stars": 2,
+     "items": [
+      "Jeweled Gauntlet",
+      "Striker's Flail",
+      "Spear of Shojin"
+     ],
+     "pos": 24
+    },
+    {
+     "id": "DA_Bard19",
+     "stars": 2,
+     "items": [
+      "Void Staff",
+      "Morellonomicon"
+     ],
+     "pos": 26
+    },
+    {
+     "id": "DA_Mel19",
+     "stars": 2,
+     "items": [],
+     "pos": 22
+    },
+    {
+     "id": "DA_Pyke19",
+     "stars": 2,
+     "items": [
+      "Edge of Night"
+     ],
+     "pos": 25
+    }
+   ],
+   "tabs": [
+    "set-19-backstage-access"
+   ],
+   "listed": true,
+   "grade": null,
+   "augment": null,
+   "updated": "2026-12-25",
+   "alternatives": [
+    {
+     "id": "DA_Alistar19",
+     "items": [
+      "DA_Artifact_HorizonFocus"
+     ]
+    },
+    {
+     "id": "DA_Aurora19",
+     "items": [
+      "DA_Artifact_Manazane"
+     ]
+    }
+   ]
+  },
+  {
+   "slug": "set-19-vayne-graves",
+   "title": "Vayne Graves",
+   "tier": "A",
+   "style": "4-Cost Fast 8",
+   "featured": "DA_Vayne19",
+   "units": [
+    {
+     "id": "DA_Gnar19",
+     "stars": 2,
+     "items": [],
+     "pos": 21
+    },
+    {
+     "id": "DA_Vayne19",
+     "stars": 2,
+     "items": [
+      "Guinsoo's Rageblade",
+      "Kraken's Fury",
+      "Last Whisper"
+     ],
+     "pos": 27
+    },
+    {
+     "id": "DA_Taric19",
+     "stars": 2,
+     "items": [],
+     "pos": 12
+    },
+    {
+     "id": "TFT19_Maracas",
+     "stars": 2,
+     "items": [],
+     "pos": 11
+    },
+    {
+     "id": "DA_Zac19",
+     "stars": 2,
+     "items": [
+      "Protector's Vow",
+      "Gargoyle Stoneplate",
+      "Sunfire Cape"
+     ],
+     "pos": 5
+    },
+    {
+     "id": "DA_Yorick19",
+     "stars": 2,
+     "items": [],
+     "pos": 4
+    },
+    {
+     "id": "DA_Graves19",
+     "stars": 2,
+     "items": [
+      "Sterak's Gage",
+      "Hand Of Justice",
+      "Striker's Flail"
+     ],
+     "pos": 19
+    },
+    {
+     "id": "DA_Pyke19",
+     "stars": 2,
+     "items": [],
+     "pos": 18
+    },
+    {
+     "id": "DA_Olaf19",
+     "stars": 2,
+     "items": [],
+     "pos": 10
+    },
+    {
+     "id": "TFT19_Demonvision_InfernalIdol",
+     "stars": 2,
+     "items": [],
+     "pos": 22
+    }
+   ],
+   "tabs": [
+    "set-19-vayne-graves",
+    "set-19-ad-juggs-vayne",
+    "set-19-jazz-vayne"
+   ],
+   "listed": true,
+   "grade": null,
+   "augment": null,
+   "updated": "2026-12-25",
+   "alternatives": [
+    {
+     "id": "DA_Vayne19",
+     "items": [
+      "DA_Artifact_GoldCollector",
+      "DA_Artifact_GamblersBlade",
+      "DA_Renegade19_Emblem"
+     ]
+    },
+    {
+     "id": "DA_Graves19",
+     "items": [
+      "DA_Artifact_HellfireHatchet",
+      "DA_Artifact_TitanicHydra",
+      "DA_Artifact_WitsEnd"
+     ]
+    }
+   ]
+  },
+  {
+   "slug": "set-19-ahri-yuumi",
+   "title": "Ahri Yuumi",
+   "tier": "A",
+   "style": "4-Cost Fast 8",
+   "featured": "DA_19_Ahri",
+   "units": [
+    {
+     "id": "DA_Illaoi19",
+     "stars": 2,
+     "items": [],
+     "pos": 21
+    },
+    {
+     "id": "DA_Lucian19",
+     "stars": 2,
+     "items": [],
+     "pos": 22
+    },
+    {
+     "id": "DA_Galio19",
+     "stars": 2,
+     "items": [],
+     "pos": 23
+    },
+    {
+     "id": "DA_KSante19",
+     "stars": 2,
+     "items": [],
+     "pos": 24
+    },
+    {
+     "id": "DA_Leona19",
+     "stars": 1,
+     "items": [],
+     "pos": 20
+    },
+    {
+     "id": "DA_Yuumi19",
+     "stars": 2,
+     "items": [
+      "Void Staff",
+      "Morellonomicon"
+     ],
+     "pos": 26
+    },
+    {
+     "id": "DA_19_Ahri",
+     "stars": 1,
+     "items": [
+      "Spear of Shojin",
+      "Rabadon's Deathcap",
+      "Jeweled Gauntlet"
+     ],
+     "pos": 27
+    },
+    {
+     "id": "DA_Garen19",
+     "stars": 2,
+     "items": [
+      "Gargoyle Stoneplate",
+      "Sterak's Gage",
+      "Sterak's Gage"
+     ],
+     "pos": 4
+    },
+    {
+     "id": "DA_Smeech19",
+     "stars": 2,
+     "items": [],
+     "pos": 25
+    }
+   ],
+   "tabs": [
+    "set-19-ahri-yuumi",
+    "set-19-ahri-alune",
+    "set-19-foxtrot-ahri"
+   ],
+   "listed": true,
+   "grade": null,
+   "augment": null,
+   "updated": "2026-12-25",
+   "alternatives": []
+  },
+  {
+   "slug": "set-19-heartsteel",
+   "title": "Heartsteel Aphelios",
+   "tier": "B",
+   "style": "4-Cost Fast 8",
+   "featured": "DA_Aphelios19",
+   "units": [
+    {
+     "id": "DA_Kayn19",
+     "stars": 1,
+     "items": [],
+     "pos": 23
+    },
+    {
+     "id": "DA_Sett19",
+     "stars": 1,
+     "items": [],
+     "pos": 21
+    },
+    {
+     "id": "DA_Ezreal19",
+     "stars": 2,
+     "items": [],
+     "pos": 22
+    },
+    {
+     "id": "DA_KSante19",
+     "stars": 1,
+     "items": [
+      "Protector's Vow",
+      "Evenshroud",
+      "Sunfire Cape"
+     ],
+     "pos": 5
+    },
+    {
+     "id": "DA_Alune19",
+     "stars": 1,
+     "items": [],
+     "pos": 24
+    },
+    {
+     "id": "DA_Yone19",
+     "stars": 1,
+     "items": [
+      "DA_ThiefsGloves"
+     ],
+     "pos": 26
+    },
+    {
+     "id": "DA_Leona19",
+     "stars": 1,
+     "items": [
+      "Spirit Visage",
+      "Crownguard",
+      "Bramble Vest"
+     ],
+     "pos": 4
+    },
+    {
+     "id": "DA_Aphelios19",
+     "stars": 1,
+     "items": [
+      "Guinsoo's Rageblade",
+      "Infinity Edge",
+      "Striker's Flail"
+     ],
+     "pos": 27
+    }
+   ],
+   "tabs": [
+    "set-19-heartsteel",
+    "set-19-max-cap-aphelios"
+   ],
+   "listed": true,
+   "grade": null,
+   "augment": null,
+   "updated": "2026-12-25",
+   "alternatives": [
+    {
+     "id": "DA_Leona19",
+     "items": [
+      "DA_Frontman19_Emblem"
+     ]
+    },
+    {
+     "id": "DA_Aphelios19",
+     "items": [
+      "DA_Artifact_GoldCollector"
+     ]
+    }
+   ]
+  },
+  {
+   "slug": "set-19-ashe-lulu",
+   "title": "Lulu Annie",
+   "tier": "B",
+   "style": "2-Cost Reroll",
+   "featured": "DA_Lulu19",
+   "units": [
+    {
+     "id": "TFT19_Maracas",
+     "stars": 2,
+     "items": [],
+     "pos": 15
+    },
+    {
+     "id": "DA_Taric19",
+     "stars": 2,
+     "items": [],
+     "pos": 8
+    },
+    {
+     "id": "DA_Ziggs19",
+     "stars": 2,
+     "items": [],
+     "pos": 27
+    },
+    {
+     "id": "DA_Annie19",
+     "stars": 3,
+     "items": [
+      "Gargoyle Stoneplate",
+      "Crownguard",
+      "Titan's Resolve"
+     ],
+     "pos": 3
+    },
+    {
+     "id": "DA_Ashe19",
+     "stars": 3,
+     "items": [
+      "Deathblade",
+      "Last Whisper",
+      "Infinity Edge"
+     ],
+     "pos": 21
+    },
+    {
+     "id": "DA_Lulu19",
+     "stars": 3,
+     "items": [
+      "Spear of Shojin",
+      "Archangel's Staff",
+      "Blue Buff"
+     ],
+     "pos": 22
+    },
+    {
+     "id": "DA_Syndra19",
+     "stars": 2,
+     "items": [],
+     "pos": 14
+    }
+   ],
+   "tabs": [
+    "set-19-ashe-lulu"
+   ],
+   "listed": true,
+   "grade": null,
+   "augment": null,
+   "updated": "2026-12-25",
+   "alternatives": [
+    {
+     "id": "DA_Ashe19",
+     "items": [
+      "DA_Choreographer19_Emblem"
+     ]
+    },
+    {
+     "id": "DA_Lulu19",
+     "items": [
+      "DA_Artifact_Dawncore",
+      "DA_Artifact_EternalPact"
+     ]
+    }
+   ]
+  },
+  {
+   "slug": "set-19-ionic-spazz",
+   "title": "Jazz Jinx Yuumi",
+   "tier": "B",
+   "style": "4-Cost Fast 8",
+   "featured": "DA_Jinx19",
+   "units": [
+    {
+     "id": "DA_Annie19",
+     "stars": 2,
+     "items": [],
+     "pos": 2
+    },
+    {
+     "id": "DA_Lucian19",
+     "stars": 2,
+     "items": [],
+     "pos": 25
+    },
+    {
+     "id": "DA_Braum19",
+     "stars": 2,
+     "items": [],
+     "pos": 3
+    },
+    {
+     "id": "DA_Galio19",
+     "stars": 2,
+     "items": [],
+     "pos": 1
+    },
+    {
+     "id": "DA_Mel19",
+     "stars": 1,
+     "items": [
+      "Void Staff",
+      "Morellonomicon"
+     ],
+     "pos": 23
+    },
+    {
+     "id": "DA_Jinx19",
+     "stars": 2,
+     "items": [
+      "Last Whisper",
+      "Infinity Edge",
+      "Guinsoo's Rageblade"
+     ],
+     "pos": 27
+    },
+    {
+     "id": "DA_Shyvana19",
+     "stars": 2,
+     "items": [
+      "Crownguard",
+      "Protector's Vow",
+      "Gargoyle Stoneplate"
+     ],
+     "pos": 4
+    },
+    {
+     "id": "DA_Yuumi19",
+     "stars": 2,
+     "items": [
+      "Blue Buff",
+      "Jeweled Gauntlet",
+      "Striker's Flail"
+     ],
+     "pos": 21
+    },
+    {
+     "id": "DA_Smeech19",
+     "stars": 2,
+     "items": [
+      "Sterak's Gage",
+      "Bloodthirster"
+     ],
+     "pos": 26
+    }
+   ],
+   "tabs": [
+    "set-19-ionic-spazz"
+   ],
+   "listed": true,
+   "grade": null,
+   "augment": null,
+   "updated": "2026-12-25",
+   "alternatives": []
+  },
+  {
+   "slug": "set-19-ionic-spark",
+   "title": "Ionic Spark",
+   "tier": "B",
+   "style": "4-Cost Fast 8",
+   "featured": "DA_Gwen19",
+   "units": [
+    {
+     "id": "DA_Jinx19",
+     "stars": 1,
+     "items": [
+      "Guinsoo's Rageblade",
+      "Last Whisper",
+      "Infinity Edge"
+     ],
+     "pos": 21
+    },
+    {
+     "id": "DA_MissFortune19",
+     "stars": 1,
+     "items": [],
+     "pos": 23
+    },
+    {
+     "id": "DA_Shyvana19",
+     "stars": 1,
+     "items": [
+      "Spirit Visage",
+      "Gargoyle Stoneplate",
+      "Spirit Visage"
+     ],
+     "pos": 3
+    },
+    {
+     "id": "DA_Gwen19",
+     "stars": 1,
+     "items": [
+      "Morellonomicon",
+      "Jeweled Gauntlet",
+      "Hand Of Justice"
+     ],
+     "pos": 17
+    },
+    {
+     "id": "DA_KSante19",
+     "stars": 2,
+     "items": [],
+     "pos": 10
+    },
+    {
+     "id": "DA_Aurora19",
+     "stars": 1,
+     "items": [],
+     "pos": 27
+    },
+    {
+     "id": "DA_Annie19",
+     "stars": 1,
+     "items": [],
+     "pos": 18
+    },
+    {
+     "id": "DA_Elise19",
+     "stars": 1,
+     "items": [],
+     "pos": 16
+    },
+    {
+     "id": "DA_Tibbers19",
+     "stars": 1,
+     "items": [],
+     "pos": 9
+    }
+   ],
+   "tabs": [
+    "set-19-ionic-spark"
+   ],
+   "listed": true,
+   "grade": null,
+   "augment": null,
+   "updated": "2026-12-25",
+   "alternatives": []
+  },
+  {
+   "slug": "set-19-xayah-flex",
+   "title": "Xayah Flex",
+   "tier": "B",
+   "style": "4-Cost Fast 8",
+   "featured": "DA_Xayah19",
+   "units": [
+    {
+     "id": "DA_Illaoi19",
+     "stars": 2,
+     "items": [],
+     "pos": 3
+    },
+    {
+     "id": "DA_Lucian19",
+     "stars": 2,
+     "items": [
+      "Last Whisper"
+     ],
+     "pos": 22
+    },
+    {
+     "id": "DA_Galio19",
+     "stars": 2,
+     "items": [],
+     "pos": 4
+    },
+    {
+     "id": "DA_Yone19",
+     "stars": 2,
+     "items": [],
+     "pos": 27
+    },
+    {
+     "id": "DA_Wukong19",
+     "stars": 1,
+     "items": [
+      "Warmog's Armor",
+      "Protector's Vow",
+      "Gargoyle Stoneplate"
+     ],
+     "pos": 2
+    },
+    {
+     "id": "DA_Xayah19",
+     "stars": 2,
+     "items": [
+      "Blue Buff",
+      "Infinity Edge",
+      "Striker's Flail"
+     ],
+     "pos": 21
+    },
+    {
+     "id": "DA_Yuumi19",
+     "stars": 2,
+     "items": [
+      "Morellonomicon",
+      "Spear of Shojin",
+      "Void Staff"
+     ],
+     "pos": 24
+    },
+    {
+     "id": "DA_Rell19",
+     "stars": 2,
+     "items": [],
+     "pos": 5
+    },
+    {
+     "id": "DA_Smeech19",
+     "stars": 2,
+     "items": [],
+     "pos": 26
+    }
+   ],
+   "tabs": [
+    "set-19-xayah-flex"
+   ],
+   "listed": true,
+   "grade": null,
+   "augment": null,
+   "updated": "2026-12-25",
+   "alternatives": [
+    {
+     "id": "DA_Xayah19",
+     "items": [
+      "DA_BlueBuff",
+      "DA_InfinityEdge",
+      "DA_StrikersFlail"
+     ]
+    }
+   ]
+  },
+  {
+   "slug": "set-19-jhin-flex",
+   "title": "Jazz Jhin",
+   "tier": "B",
+   "style": "4-Cost Fast 8",
+   "featured": "DA_Jhin19",
+   "units": [
+    {
+     "id": "DA_Lucian19",
+     "stars": 1,
+     "items": [],
+     "pos": 25
+    },
+    {
+     "id": "DA_Nasus19",
+     "stars": 1,
+     "items": [],
+     "pos": 16
+    },
+    {
+     "id": "DA_Galio19",
+     "stars": 1,
+     "items": [],
+     "pos": 18
+    },
+    {
+     "id": "DA_KSante19",
+     "stars": 1,
+     "items": [],
+     "pos": 15
+    },
+    {
+     "id": "DA_Mel19",
+     "stars": 1,
+     "items": [],
+     "pos": 21
+    },
+    {
+     "id": "DA_Jhin19",
+     "stars": 1,
+     "items": [
+      "Deathblade",
+      "Infinity Edge",
+      "Last Whisper"
+     ],
+     "pos": 27
+    },
+    {
+     "id": "DA_Thresh19",
+     "stars": 1,
+     "items": [
+      "Spirit Visage",
+      "Crownguard",
+      "Gargoyle Stoneplate"
+     ],
+     "pos": 4
+    },
+    {
+     "id": "DA_Vladimir19",
+     "stars": 1,
+     "items": [
+      "Blue Buff",
+      "Morellonomicon"
+     ],
+     "pos": 17
+    }
+   ],
+   "tabs": [
+    "set-19-jhin-flex"
+   ],
+   "listed": true,
+   "grade": null,
+   "augment": null,
+   "updated": "2026-12-25",
+   "alternatives": [
+    {
+     "id": "DA_Jhin19",
+     "items": [
+      "DA_Artifact_GoldCollector",
+      "DA_Artifact_Fishbones",
+      "DA_Hitmaker19_Emblem"
+     ]
+    }
+   ]
+  },
+  {
+   "slug": "set-19-goth-baddie",
+   "title": "Goth Baddie",
+   "tier": "B",
+   "style": "Fast 9",
+   "featured": "DA_Zeri19",
+   "units": [
+    {
+     "id": "DA_Jax19",
+     "stars": 1,
+     "items": [],
+     "pos": 7
+    },
+    {
+     "id": "DA_Bard19",
+     "stars": 1,
+     "items": [],
+     "pos": 21
+    },
+    {
+     "id": "DA_Galio19",
+     "stars": 1,
+     "items": [],
+     "pos": 1
+    },
+    {
+     "id": "DA_Leona19",
+     "stars": 1,
+     "items": [],
+     "pos": 3
+    },
+    {
+     "id": "DA_Vi19",
+     "stars": 1,
+     "items": [
+      "Sterak's Gage",
+      "Bloodthirster"
+     ],
+     "pos": 4
+    },
+    {
+     "id": "DA_DrMundo19",
+     "stars": 1,
+     "items": [
+      "Warmog's Armor",
+      "Dragon's Claw",
+      "Bramble Vest"
+     ],
+     "pos": 5
+    },
+    {
+     "id": "DA_Nunu19",
+     "stars": 1,
+     "items": [
+      "Morellonomicon",
+      "Ionic Spark",
+      "Adaptive Helm"
+     ],
+     "pos": 13
+    },
+    {
+     "id": "DA_Zeri19",
+     "stars": 1,
+     "items": [
+      "Spear of Shojin",
+      "Infinity Edge",
+      "Last Whisper"
+     ],
+     "pos": 27
+    },
+    {
+     "id": "DA_Smeech19",
+     "stars": 2,
+     "items": [],
+     "pos": 2
+    }
+   ],
+   "tabs": [
+    "set-19-goth-baddie",
+    "set-19-vlad-romance"
+   ],
+   "listed": true,
+   "grade": null,
+   "augment": null,
+   "updated": "2026-12-25",
+   "alternatives": [
+    {
+     "id": "DA_Zeri19",
+     "items": [
+      "DA_SpearOfShojin",
+      "DA_SpearOfShojin",
+      "DA_InfinityEdge"
+     ]
+    }
+   ]
+  },
+  {
+   "slug": "set-19-beach-rock",
+   "title": "Beach Beats",
+   "tier": "B",
+   "style": "4-Cost Fast 8",
+   "featured": "DA_Graves19",
+   "units": [
+    {
+     "id": "TFT19_Maracas",
+     "stars": 1,
+     "items": [],
+     "pos": 15
+    },
+    {
+     "id": "TFT19_Ukelele",
+     "stars": 2,
+     "items": [],
+     "pos": 10
+    },
+    {
+     "id": "DA_Taric19",
+     "stars": 1,
+     "items": [],
+     "pos": 17
+    },
+    {
+     "id": "DA_Zoe19",
+     "stars": 1,
+     "items": [],
+     "pos": 27
+    },
+    {
+     "id": "DA_Renekton19",
+     "stars": 1,
+     "items": [],
+     "pos": 18
+    },
+    {
+     "id": "DA_Illaoi19",
+     "stars": 2,
+     "items": [],
+     "pos": 11
+    },
+    {
+     "id": "DA_Graves19",
+     "stars": 1,
+     "items": [
+      "Hand Of Justice",
+      "Sterak's Gage",
+      "Quicksilver"
+     ],
+     "pos": 14
+    },
+    {
+     "id": "DA_Zac19",
+     "stars": 1,
+     "items": [
+      "Warmog's Armor",
+      "Gargoyle Stoneplate",
+      "Crownguard"
+     ],
+     "pos": 3
+    },
+    {
+     "id": "DA_Yuumi19",
+     "stars": 2,
+     "items": [
+      "Morellonomicon",
+      "Void Staff",
+      "DA_Oceansong19_Emblem"
+     ],
+     "pos": 22
+    },
+    {
+     "id": "DA_Pyke19",
+     "stars": 1,
+     "items": [
+      "DA_ThiefsGloves"
+     ],
+     "pos": 16
+    },
+    {
+     "id": "DA_Taliyah19",
+     "stars": 1,
+     "items": [
+      "Spear of Shojin",
+      "Jeweled Gauntlet",
+      "Rabadon's Deathcap"
+     ],
+     "pos": 21
+    }
+   ],
+   "tabs": [
+    "set-19-beach-rock",
+    "set-19-swiftstriker-graves",
+    "set-19-graves-juggs"
+   ],
+   "listed": true,
+   "grade": null,
+   "augment": null,
+   "updated": "2026-12-25",
+   "alternatives": [
+    {
+     "id": "DA_Graves19",
+     "items": [
+      "DA_Artifact_TitanicHydra",
+      "DA_Artifact_HellfireHatchet",
+      "DA_Artifact_GoldCollector"
+     ]
+    },
+    {
+     "id": "DA_Graves19",
+     "items": [
+      "DA_Artifact_WitsEnd",
+      "DA_Artifact_Fishbones"
+     ]
+    }
+   ]
+  },
+  {
+   "slug": "set-19-malzahar-prodigy",
+   "title": "Malzahar Prodigy",
+   "tier": "B",
+   "style": "3-Cost Reroll",
+   "featured": "DA_Malzahar19",
+   "units": [
+    {
+     "id": "DA_Neeko19",
+     "stars": 1,
+     "items": [],
+     "pos": 24
+    },
+    {
+     "id": "DA_Lux19",
+     "stars": 1,
+     "items": [],
+     "pos": 25
+    },
+    {
+     "id": "DA_Braum19",
+     "stars": 3,
+     "items": [],
+     "pos": 18
+    },
+    {
+     "id": "DA_Ekko19",
+     "stars": 2,
+     "items": [],
+     "pos": 17
+    },
+    {
+     "id": "DA_Amumu19",
+     "stars": 3,
+     "items": [
+      "Gargoyle Stoneplate",
+      "Spirit Visage",
+      "Warmog's Armor"
+     ],
+     "pos": 3
+    },
+    {
+     "id": "DA_Malzahar19",
+     "stars": 3,
+     "items": [
+      "Rabadon's Deathcap",
+      "Jeweled Gauntlet",
+      "Striker's Flail"
+     ],
+     "pos": 27
+    },
+    {
+     "id": "DA_Alune19",
+     "stars": 1,
+     "items": [
+      "Morellonomicon",
+      "Blue Buff"
+     ],
+     "pos": 26
+    },
+    {
+     "id": "DA_DrMundo19",
+     "stars": 2,
+     "items": [],
+     "pos": 16
+    }
+   ],
+   "tabs": [
+    "set-19-malzahar-prodigy"
+   ],
+   "listed": true,
+   "grade": null,
+   "augment": null,
+   "updated": "2026-12-25",
+   "alternatives": [
+    {
+     "id": "DA_Amumu19",
+     "items": [
+      "TFT_Emblem_CHANGEME"
+     ]
+    },
+    {
+     "id": "DA_Malzahar19",
+     "items": [
+      "DA_Artifact_EternalPact"
+     ]
+    }
+   ]
+  },
+  {
+   "slug": "set-19-sad-senna",
+   "title": "Sad Senna",
+   "tier": "B",
+   "style": "3-Cost Reroll",
+   "featured": "DA_Senna19",
+   "units": [
+    {
+     "id": "DA_Kennen19",
+     "stars": 1,
+     "items": [],
+     "pos": 22
+    },
+    {
+     "id": "DA_Ekko19",
+     "stars": 2,
+     "items": [],
+     "pos": 21
+    },
+    {
+     "id": "DA_Amumu19",
+     "stars": 3,
+     "items": [
+      "Gargoyle Stoneplate",
+      "Spirit Visage",
+      "Crownguard"
+     ],
+     "pos": 4
+    },
+    {
+     "id": "DA_Senna19",
+     "stars": 3,
+     "items": [
+      "Spear of Shojin",
+      "Infinity Edge",
+      "Spear of Shojin"
+     ],
+     "pos": 27
+    },
+    {
+     "id": "DA_Yone19",
+     "stars": 2,
+     "items": [],
+     "pos": 23
+    },
+    {
+     "id": "DA_Xayah19",
+     "stars": 2,
+     "items": [
+      "Last Whisper"
+     ],
+     "pos": 26
+    },
+    {
+     "id": "DA_Yasuo19",
+     "stars": 2,
+     "items": [
+      "Sterak's Gage",
+      "Infinity Edge",
+      "Hand Of Justice"
+     ],
+     "pos": 19
+    },
+    {
+     "id": "DA_Akali_TrueDamage19",
+     "stars": 1,
+     "items": [
+      "Edge of Night",
+      "Morellonomicon"
+     ],
+     "pos": 25
+    }
+   ],
+   "tabs": [
+    "set-19-sad-senna"
+   ],
+   "listed": true,
+   "grade": null,
+   "augment": null,
+   "updated": "2026-12-25",
+   "alternatives": [
+    {
+     "id": "DA_Senna19",
+     "items": [
+      "DA_Artifact_GoldCollector",
+      "DA_Artifact_SilvermereDawn",
+      "DA_Artifact_Fishbones"
+     ]
+    }
+   ]
+  },
+  {
+   "slug": "set-19-r-and-b-arcanist",
+   "title": "R&B Arcanist",
+   "tier": "B",
+   "style": "4-Cost Fast 8",
+   "featured": "DA_Mel19",
+   "units": [
+    {
+     "id": "DA_Mel19",
+     "stars": 1,
+     "items": [
+      "Blue Buff",
+      "Void Staff",
+      "Archangel's Staff"
+     ],
+     "pos": 27
+    },
+    {
+     "id": "DA_Rell19",
+     "stars": 1,
+     "items": [
+      "Gargoyle Stoneplate",
+      "Warmog's Armor",
+      "Protector's Vow"
+     ],
+     "pos": 4
+    },
+    {
+     "id": "DA_Vladimir19",
+     "stars": 1,
+     "items": [
+      "Morellonomicon",
+      "Adaptive Helm"
+     ],
+     "pos": 17
+    },
+    {
+     "id": "DA_Nunu19",
+     "stars": 1,
+     "items": [],
+     "pos": 14
+    },
+    {
+     "id": "DA_Annie19",
+     "stars": 1,
+     "items": [],
+     "pos": 10
+    },
+    {
+     "id": "DA_Nasus19",
+     "stars": 2,
+     "items": [],
+     "pos": 9
+    },
+    {
+     "id": "DA_Swain19",
+     "stars": 1,
+     "items": [],
+     "pos": 8
+    },
+    {
+     "id": "DA_DrMundo19",
+     "stars": 1,
+     "items": [],
+     "pos": 7
+    },
+    {
+     "id": "DA_Leona19",
+     "stars": 1,
+     "items": [],
+     "pos": 11
+    }
+   ],
+   "tabs": [
+    "set-19-r-and-b-arcanist"
+   ],
+   "listed": false,
+   "grade": null,
+   "augment": null,
+   "updated": "2026-12-25",
+   "alternatives": []
+  },
+  {
+   "slug": "set-19-slayer-viego",
+   "title": "Slayer Viego",
+   "tier": "B",
+   "style": "3-Cost Reroll",
+   "featured": "DA_Viego19",
+   "units": [
+    {
+     "id": "DA_Kayn19",
+     "stars": 1,
+     "items": [],
+     "pos": 22
+    },
+    {
+     "id": "DA_Camille19",
+     "stars": 2,
+     "items": [],
+     "pos": 23
+    },
+    {
+     "id": "DA_Amumu19",
+     "stars": 3,
+     "items": [
+      "Gargoyle Stoneplate",
+      "Crownguard",
+      "Warmog's Armor"
+     ],
+     "pos": 4
+    },
+    {
+     "id": "DA_Briar19",
+     "stars": 3,
+     "items": [
+      "Sterak's Gage",
+      "Bloodthirster",
+      "Titan's Resolve"
+     ],
+     "pos": 26
+    },
+    {
+     "id": "DA_Viego19",
+     "stars": 3,
+     "items": [
+      "Edge of Night",
+      "Infinity Edge",
+      "Hand Of Justice"
+     ],
+     "pos": 27
+    },
+    {
+     "id": "DA_Yone19",
+     "stars": 1,
+     "items": [],
+     "pos": 21
+    },
+    {
+     "id": "DA_Yasuo19",
+     "stars": 2,
+     "items": [],
+     "pos": 24
+    },
+    {
+     "id": "DA_Garen19",
+     "stars": 1,
+     "items": [
+      "Evenshroud",
+      "Sunfire Cape"
+     ],
+     "pos": 20
+    }
+   ],
+   "tabs": [
+    "set-19-slayer-viego"
+   ],
+   "listed": true,
+   "grade": null,
+   "augment": null,
+   "updated": "2026-12-25",
+   "alternatives": [
+    {
+     "id": "DA_Viego19",
+     "items": [
+      "DA_Artifact_Fishbones",
+      "DA_Artifact_GoldCollector",
+      "DA_Artifact_Dawncore"
+     ]
+    },
+    {
+     "id": "DA_Viego19",
+     "items": [
+      "DA_Artifact_RapidFireCannon",
+      "DA_Artifact_ZhonyasParadox",
+      "DA_Artifact_Mittens"
+     ]
+    }
+   ]
+  },
+  {
+   "slug": "set-19-sona-max-cap",
+   "title": "Sona Max Cap",
+   "tier": "B",
+   "style": "Fast 9",
+   "featured": "DA_Sona19",
+   "units": [
+    {
+     "id": "DA_Galio19",
+     "stars": 2,
+     "items": [],
+     "pos": 2
+    },
+    {
+     "id": "DA_KSante19",
+     "stars": 2,
+     "items": [],
+     "pos": 0
+    },
+    {
+     "id": "DA_Swain19",
+     "stars": 2,
+     "items": [],
+     "pos": 5
+    },
+    {
+     "id": "DA_Garen19",
+     "stars": 2,
+     "items": [],
+     "pos": 1
+    },
+    {
+     "id": "DA_Mel19",
+     "stars": 2,
+     "items": [],
+     "pos": 25
+    },
+    {
+     "id": "DA_Leona19",
+     "stars": 2,
+     "items": [
+      "Warmog's Armor",
+      "Crownguard",
+      "Steadfast Heart"
+     ],
+     "pos": 6
+    },
+    {
+     "id": "DA_DrMundo19",
+     "stars": 2,
+     "items": [],
+     "pos": 3
+    },
+    {
+     "id": "DA_Smeech19",
+     "stars": 2,
+     "items": [
+      "DA_ThiefsGloves"
+     ],
+     "pos": 4
+    },
+    {
+     "id": "DA_Rakan19",
+     "stars": 2,
+     "items": [
+      "Morellonomicon",
+      "Void Staff",
+      "Protector's Vow"
+     ],
+     "pos": 15
+    },
+    {
+     "id": "DA_Rakan19",
+     "stars": 2,
+     "items": [
+      "Morellonomicon",
+      "Void Staff",
+      "Protector's Vow"
+     ],
+     "pos": 19
+    },
+    {
+     "id": "DA_Rakan19",
+     "stars": 2,
+     "items": [
+      "Morellonomicon",
+      "Void Staff",
+      "Protector's Vow"
+     ],
+     "pos": 17
+    },
+    {
+     "id": "DA_Sona19",
+     "stars": 2,
+     "items": [
+      "Blue Buff",
+      "Adaptive Helm",
+      "Guinsoo's Rageblade"
+     ],
+     "pos": 27
+    }
+   ],
+   "tabs": [
+    "set-19-sona-max-cap"
+   ],
+   "listed": true,
+   "grade": null,
+   "augment": null,
+   "updated": "2026-12-25",
+   "alternatives": []
+  },
+  {
+   "slug": "set-19-sad-sax",
+   "title": "Sad Sax",
+   "tier": "B",
+   "style": "3-Cost Reroll",
+   "featured": "DA_Bard19",
+   "units": [
+    {
+     "id": "DA_Jax19",
+     "stars": 2,
+     "items": [],
+     "pos": 18
+    },
+    {
+     "id": "DA_Galio19",
+     "stars": 2,
+     "items": [],
+     "pos": 16
+    },
+    {
+     "id": "DA_KSante19",
+     "stars": 2,
+     "items": [],
+     "pos": 15
+    },
+    {
+     "id": "DA_Swain19",
+     "stars": 2,
+     "items": [],
+     "pos": 17
+    },
+    {
+     "id": "DA_Amumu19",
+     "stars": 3,
+     "items": [
+      "Gargoyle Stoneplate",
+      "Crownguard",
+      "Spirit Visage"
+     ],
+     "pos": 3
+    },
+    {
+     "id": "DA_Bard19",
+     "stars": 3,
+     "items": [
+      "Jeweled Gauntlet",
+      "Striker's Flail",
+      "Nashor's Tooth"
+     ],
+     "pos": 21
+    },
+    {
+     "id": "DA_Mel19",
+     "stars": 2,
+     "items": [
+      "Morellonomicon",
+      "Void Staff"
+     ],
+     "pos": 23
+    }
+   ],
+   "tabs": [
+    "set-19-sad-sax"
+   ],
+   "listed": true,
+   "grade": null,
+   "augment": null,
+   "updated": "2026-12-25",
+   "alternatives": []
+  },
+  {
+   "slug": "set-19-kda-reroll",
+   "title": "K/DA RE/ROLL",
+   "tier": "C",
+   "style": "1-Cost Reroll",
+   "featured": "DA_Evelynn19",
+   "units": [
+    {
+     "id": "DA_Lillia19",
+     "stars": 3,
+     "items": [],
+     "pos": 5
+    },
+    {
+     "id": "DA_Neeko19",
+     "stars": 3,
+     "items": [],
+     "pos": 21
+    },
+    {
+     "id": "DA_Seraphine19_Indie",
+     "stars": 3,
+     "items": [
+      "Void Staff",
+      "Morellonomicon",
+      "Spear of Shojin"
+     ],
+     "pos": 22
+    },
+    {
+     "id": "DA_Gragas19",
+     "stars": 3,
+     "items": [
+      "Gargoyle Stoneplate",
+      "Spirit Visage",
+      "Crownguard"
+     ],
+     "pos": 2
+    },
+    {
+     "id": "DA_Ekko19",
+     "stars": 1,
+     "items": [],
+     "pos": 4
+    },
+    {
+     "id": "DA_Kaisa19",
+     "stars": 1,
+     "items": [],
+     "pos": 23
+    },
+    {
+     "id": "DA_Evelynn19",
+     "stars": 3,
+     "items": [
+      "Jeweled Gauntlet",
+      "Striker's Flail",
+      "Rabadon's Deathcap"
+     ],
+     "pos": 0
+    },
+    {
+     "id": "DA_Leona19",
+     "stars": 1,
+     "items": [],
+     "pos": 3
+    }
+   ],
+   "tabs": [
+    "set-19-kda-reroll"
+   ],
+   "listed": true,
+   "grade": null,
+   "augment": null,
+   "updated": "2026-12-25",
+   "alternatives": [
+    {
+     "id": "DA_Seraphine19_Indie",
+     "items": [
+      "DA_KDA19_Emblem"
+     ]
+    }
+   ]
+  },
+  {
+   "slug": "set-19-ap-juggs-yuumi",
+   "title": "AP Juggs",
+   "tier": "C",
+   "style": "4-Cost Fast 8",
+   "featured": "DA_Yuumi19",
+   "units": [
+    {
+     "id": "DA_Taric19",
+     "stars": 1,
+     "items": [],
+     "pos": 17
+    },
+    {
+     "id": "DA_Annie19",
+     "stars": 1,
+     "items": [],
+     "pos": 11
+    },
+    {
+     "id": "DA_Braum19",
+     "stars": 1,
+     "items": [],
+     "pos": 9
+    },
+    {
+     "id": "DA_Ekko19",
+     "stars": 1,
+     "items": [],
+     "pos": 21
+    },
+    {
+     "id": "DA_Yorick19",
+     "stars": 1,
+     "items": [],
+     "pos": 3
+    },
+    {
+     "id": "DA_Yuumi19",
+     "stars": 1,
+     "items": [
+      "Archangel's Staff",
+      "Blue Buff",
+      "Hextech Gunblade"
+     ],
+     "pos": 27
+    },
+    {
+     "id": "DA_Zac19",
+     "stars": 1,
+     "items": [
+      "Gargoyle Stoneplate",
+      "Ionic Spark",
+      "Spirit Visage"
+     ],
+     "pos": 4
+    },
+    {
+     "id": "DA_Taliyah19",
+     "stars": 1,
+     "items": [
+      "Spear of Shojin",
+      "Jeweled Gauntlet",
+      "Striker's Flail"
+     ],
+     "pos": 18
+    },
+    {
+     "id": "TFT19_Maracas",
+     "stars": 2,
+     "items": [],
+     "pos": 10
+    }
+   ],
+   "tabs": [
+    "set-19-ap-juggs-yuumi"
+   ],
+   "listed": true,
+   "grade": null,
+   "augment": null,
+   "updated": "2026-12-25",
+   "alternatives": [
+    {
+     "id": "DA_Yuumi19",
+     "items": [
+      "DA_Artifact_BlightingJewel",
+      "DA_Artifact_LichBane"
+     ]
+    }
+   ]
+  },
+  {
+   "slug": "set-19-chordekaiser",
+   "title": "Chordekaiser",
+   "tier": "C",
+   "style": "4-Cost Fast 8",
+   "featured": "DA_Mordekaiser19",
+   "units": [
+    {
+     "id": "DA_Olaf19",
+     "stars": 1,
+     "items": [],
+     "pos": 6
+    },
+    {
+     "id": "DA_Garen19",
+     "stars": 2,
+     "items": [
+      "Crownguard",
+      "Sterak's Gage",
+      "Protector's Vow"
+     ],
+     "pos": 2
+    },
+    {
+     "id": "DA_Mordekaiser19",
+     "stars": 1,
+     "items": [
+      "Edge of Night",
+      "Guinsoo's Rageblade",
+      "Bloodthirster"
+     ],
+     "pos": 14
+    },
+    {
+     "id": "DA_Nidalee19",
+     "stars": 2,
+     "items": [
+      "Morellonomicon",
+      "Void Staff",
+      "Jeweled Gauntlet"
+     ],
+     "pos": 21
+    },
+    {
+     "id": "DA_Yorick19",
+     "stars": 1,
+     "items": [],
+     "pos": 3
+    },
+    {
+     "id": "DA_Karthus19",
+     "stars": 1,
+     "items": [],
+     "pos": 24
+    },
+    {
+     "id": "DA_Viego19",
+     "stars": 1,
+     "items": [
+      "DA_ThiefsGloves"
+     ],
+     "pos": 4
+    },
+    {
+     "id": "DA_Mel19",
+     "stars": 2,
+     "items": [],
+     "pos": 27
+    }
+   ],
+   "tabs": [
+    "set-19-chordekaiser"
+   ],
+   "listed": true,
+   "grade": null,
+   "augment": null,
+   "updated": "2026-12-25",
+   "alternatives": []
+  },
+  {
+   "slug": "set-19-hyperpop-reroll",
+   "title": "Hyperpop Reroll",
+   "tier": "C",
+   "style": "1-Cost Reroll",
+   "featured": "DA_Ziggs19",
+   "units": [
+    {
+     "id": "DA_Kobuko19",
+     "stars": 3,
+     "items": [
+      "Gargoyle Stoneplate",
+      "Gargoyle Stoneplate",
+      "Spirit Visage"
+     ],
+     "pos": 3
+    },
+    {
+     "id": "DA_Ziggs19",
+     "stars": 3,
+     "items": [
+      "Guinsoo's Rageblade",
+      "Jeweled Gauntlet",
+      "Striker's Flail"
+     ],
+     "pos": 21
+    },
+    {
+     "id": "DA_Tristana19",
+     "stars": 1,
+     "items": [],
+     "pos": 27
+    },
+    {
+     "id": "DA_Seraphine19_Indie",
+     "stars": 3,
+     "items": [
+      "Void Staff",
+      "Morellonomicon",
+      "Spear of Shojin"
+     ],
+     "pos": 22
+    },
+    {
+     "id": "DA_Teemo19",
+     "stars": 1,
+     "items": [],
+     "pos": 23
+    },
+    {
+     "id": "DA_Lulu19",
+     "stars": 3,
+     "items": [],
+     "pos": 24
+    },
+    {
+     "id": "DA_Swain19",
+     "stars": 1,
+     "items": [],
+     "pos": 9
+    }
+   ],
+   "tabs": [
+    "set-19-hyperpop-reroll"
+   ],
+   "listed": true,
+   "grade": null,
+   "augment": null,
+   "updated": "2026-12-25",
+   "alternatives": []
+  },
+  {
+   "slug": "set-19-renata-guards",
+   "title": "Renata Guards",
+   "tier": "C",
+   "style": "2-Cost Reroll",
+   "featured": "DA_RenataGlasc19",
+   "units": [
+    {
+     "id": "DA_Lillia19",
+     "stars": 1,
+     "items": [],
+     "pos": 3
+    },
+    {
+     "id": "DA_Jax19",
+     "stars": 3,
+     "items": [
+      "Titan's Resolve",
+      "Bloodthirster",
+      "Spear of Shojin"
+     ],
+     "pos": 14
+    },
+    {
+     "id": "DA_Nasus19",
+     "stars": 3,
+     "items": [
+      "Sunfire Cape",
+      "Ionic Spark",
+      "Warmog's Armor"
+     ],
+     "pos": 1
+    },
+    {
+     "id": "DA_RenataGlasc19",
+     "stars": 3,
+     "items": [
+      "Archangel's Staff",
+      "Hextech Gunblade",
+      "Blue Buff"
+     ],
+     "pos": 21
+    },
+    {
+     "id": "DA_Garen19",
+     "stars": 1,
+     "items": [
+      "DA_Bodyguard19_Emblem"
+     ],
+     "pos": 2
+    },
+    {
+     "id": "DA_KSante19",
+     "stars": 1,
+     "items": [],
+     "pos": 4
+    },
+    {
+     "id": "DA_Leona19",
+     "stars": 1,
+     "items": [],
+     "pos": 5
+    }
+   ],
+   "tabs": [
+    "set-19-renata-guards"
+   ],
+   "listed": false,
+   "grade": null,
+   "augment": null,
+   "updated": "2026-12-25",
+   "alternatives": [
+    {
+     "id": "DA_Jax19",
+     "items": [
+      "DA_SpearOfShojinRadiant"
+     ]
+    },
+    {
+     "id": "DA_RenataGlasc19",
+     "items": [
+      "DA_Artifact_BlightingJewel",
+      "DA_Artifact_EternalPact",
+      "DA_Item_Artifact_TalismanOfAscension"
+     ]
+    }
+   ]
+  },
+  {
+   "slug": "set-19-gu-damage",
+   "title": "True Damage Cashout",
+   "tier": "C",
+   "style": "4-Cost Fast 8",
+   "featured": "DA_Akali_TrueDamage19",
+   "units": [
+    {
+     "id": "DA_Kennen19",
+     "stars": 2,
+     "items": [],
+     "pos": 6
+    },
+    {
+     "id": "DA_Qiyana19",
+     "stars": 2,
+     "items": [],
+     "pos": 13
+    },
+    {
+     "id": "DA_Ekko19",
+     "stars": 2,
+     "items": [],
+     "pos": 5
+    },
+    {
+     "id": "DA_Yone19",
+     "stars": 2,
+     "items": [
+      "DA_ThiefsGloves"
+     ],
+     "pos": 2
+    },
+    {
+     "id": "DA_Yasuo19",
+     "stars": 2,
+     "items": [
+      "Infinity Edge",
+      "Sterak's Gage",
+      "Bloodthirster"
+     ],
+     "pos": 0
+    },
+    {
+     "id": "DA_Yorick19",
+     "stars": 2,
+     "items": [
+      "Evenshroud",
+      "Protector's Vow",
+      "Spirit Visage"
+     ],
+     "pos": 1
+    },
+    {
+     "id": "DA_Akali_TrueDamage19",
+     "stars": 1,
+     "items": [
+      "Jeweled Gauntlet",
+      "Hand Of Justice"
+     ],
+     "pos": 4
+    },
+    {
+     "id": "DA_Pyke19",
+     "stars": 2,
+     "items": [
+      "Edge of Night",
+      "Hand Of Justice"
+     ],
+     "pos": 3
+    }
+   ],
+   "tabs": [
+    "set-19-gu-damage"
+   ],
+   "listed": true,
+   "grade": null,
+   "augment": null,
+   "updated": "2026-12-25",
+   "alternatives": []
+  },
+  {
+   "slug": "set-19-lucian-ez",
+   "title": "Encore Ezreal",
+   "tier": "C",
+   "style": "2-Cost Reroll",
+   "featured": "DA_Ezreal19",
+   "units": [
+    {
+     "id": "DA_Sett19",
+     "stars": 2,
+     "items": [],
+     "pos": 17
+    },
+    {
+     "id": "DA_Ezreal19",
+     "stars": 3,
+     "items": [
+      "Infinity Edge",
+      "Blue Buff",
+      "Striker's Flail"
+     ],
+     "pos": 21
+    },
+    {
+     "id": "DA_Lucian19",
+     "stars": 3,
+     "items": [
+      "Spear of Shojin",
+      "Red Buff",
+      "Last Whisper"
+     ],
+     "pos": 22
+    },
+    {
+     "id": "DA_Nasus19",
+     "stars": 3,
+     "items": [
+      "Gargoyle Stoneplate",
+      "Crownguard",
+      "Warmog's Armor"
+     ],
+     "pos": 3
+    },
+    {
+     "id": "DA_Galio19",
+     "stars": 1,
+     "items": [],
+     "pos": 16
+    },
+    {
+     "id": "DA_KSante19",
+     "stars": 2,
+     "items": [],
+     "pos": 18
+    },
+    {
+     "id": "DA_Jhin19",
+     "stars": 2,
+     "items": [],
+     "pos": 26
+    },
+    {
+     "id": "DA_Yuumi19",
+     "stars": 2,
+     "items": [],
+     "pos": 27
+    }
+   ],
+   "tabs": [
+    "set-19-lucian-ez"
+   ],
+   "listed": true,
+   "grade": null,
+   "augment": null,
+   "updated": "2026-12-25",
+   "alternatives": [
+    {
+     "id": "DA_Ezreal19",
+     "items": [
+      "DA_Artifact_GoldCollector",
+      "DA_Artifact_Dawncore",
+      "DA_Artifact_SilvermereDawn"
+     ]
+    }
+   ]
+  },
+  {
+   "slug": "set-19-firestarter",
+   "title": "FIRE/STARTER",
+   "tier": "C",
+   "style": "4-Cost Fast 8",
+   "featured": "DA_AkaliKDA19",
+   "units": [
+    {
+     "id": "DA_Lillia19",
+     "stars": 1,
+     "items": [],
+     "pos": 10
+    },
+    {
+     "id": "DA_Neeko19",
+     "stars": 2,
+     "items": [],
+     "pos": 22
+    },
+    {
+     "id": "DA_Gragas19",
+     "stars": 1,
+     "items": [],
+     "pos": 9
+    },
+    {
+     "id": "DA_Evelynn19",
+     "stars": 3,
+     "items": [
+      "Jeweled Gauntlet",
+      "Rabadon's Deathcap"
+     ],
+     "pos": 26
+    },
+    {
+     "id": "DA_Kaisa19",
+     "stars": 3,
+     "items": [
+      "Guinsoo's Rageblade",
+      "Kraken's Fury"
+     ],
+     "pos": 27
+    },
+    {
+     "id": "DA_Garen19",
+     "stars": 1,
+     "items": [
+      "DA_KDA19_Emblem"
+     ],
+     "pos": 11
+    },
+    {
+     "id": "DA_19_Ahri",
+     "stars": 1,
+     "items": [
+      "Spear of Shojin",
+      "Jeweled Gauntlet",
+      "Void Staff"
+     ],
+     "pos": 21
+    },
+    {
+     "id": "DA_Leona19",
+     "stars": 1,
+     "items": [
+      "Warmog's Armor",
+      "Protector's Vow",
+      "Gargoyle Stoneplate"
+     ],
+     "pos": 3
+    },
+    {
+     "id": "DA_AkaliKDA19",
+     "stars": 1,
+     "items": [
+      "Edge of Night",
+      "Red Buff",
+      "Infinity Edge"
+     ],
+     "pos": 14
+    }
+   ],
+   "tabs": [
+    "set-19-firestarter"
+   ],
+   "listed": true,
+   "grade": null,
+   "augment": null,
+   "updated": "2026-12-25",
+   "alternatives": []
+  },
+  {
+   "slug": "set-19-kaynarina",
+   "title": "Kaynarina",
+   "tier": "C",
+   "style": "1-Cost Reroll",
+   "featured": "DA_Kayn19",
+   "units": [
+    {
+     "id": "DA_Elise19",
+     "stars": 3,
+     "items": [],
+     "pos": 20
+    },
+    {
+     "id": "DA_Katarina19",
+     "stars": 3,
+     "items": [
+      "Edge of Night",
+      "Jeweled Gauntlet",
+      "Hand Of Justice"
+     ],
+     "pos": 14
+    },
+    {
+     "id": "DA_Kayn19",
+     "stars": 3,
+     "items": [
+      "Infinity Edge",
+      "Sterak's Gage",
+      "Hand Of Justice"
+     ],
+     "pos": 0
+    },
+    {
+     "id": "DA_Sett19",
+     "stars": 3,
+     "items": [
+      "Gargoyle Stoneplate",
+      "Sunfire Cape",
+      "Evenshroud"
+     ],
+     "pos": 7
+    },
+    {
+     "id": "DA_Camille19",
+     "stars": 1,
+     "items": [],
+     "pos": 23
+    },
+    {
+     "id": "DA_Nasus19",
+     "stars": 1,
+     "items": [],
+     "pos": 18
+    },
+    {
+     "id": "DA_Briar19",
+     "stars": 1,
+     "items": [],
+     "pos": 21
+    },
+    {
+     "id": "DA_KSante19",
+     "stars": 1,
+     "items": [],
+     "pos": 19
+    }
+   ],
+   "tabs": [
+    "set-19-kaynarina"
+   ],
+   "listed": true,
+   "grade": null,
+   "augment": "DA_EarlyLearnings",
+   "updated": "2026-12-25",
+   "alternatives": [
+    {
+     "id": "DA_Katarina19",
+     "items": [
+      "DA_Artifact_LichBane",
+      "DA_Artifact_SeekersArmguard",
+      "DA_Artifact_WitsEnd"
+     ]
+    },
+    {
+     "id": "DA_Kayn19",
+     "items": [
+      "DA_Artifact_Mittens",
+      "DA_Artifact_GoldCollector",
+      "DA_Artifact_DeathsDefiance"
+     ]
+    }
+   ]
+  },
+  {
+   "slug": "set-19-rock-idol",
+   "title": "Rock Idol",
+   "tier": "C",
+   "style": "4-Cost Fast 8",
+   "featured": "TFT19_Demonvision_InfernalIdol",
+   "units": [
+    {
+     "id": "TFT19_Demonvision_InfernalIdol",
+     "stars": 1,
+     "items": [],
+     "pos": 15
+    },
+    {
+     "id": "DA_Olaf19",
+     "stars": 1,
+     "items": [],
+     "pos": 13
+    },
+    {
+     "id": "DA_Varus19",
+     "stars": 1,
+     "items": [],
+     "pos": 27
+    },
+    {
+     "id": "DA_Camille19",
+     "stars": 1,
+     "items": [],
+     "pos": 17
+    },
+    {
+     "id": "DA_Swain19",
+     "stars": 1,
+     "items": [],
+     "pos": 12
+    },
+    {
+     "id": "DA_Locke19",
+     "stars": 1,
+     "items": [
+      "DA_ThiefsGloves"
+     ],
+     "pos": 16
+    },
+    {
+     "id": "DA_Vayne19",
+     "stars": 1,
+     "items": [
+      "Guinsoo's Rageblade",
+      "Infinity Edge",
+      "Last Whisper"
+     ],
+     "pos": 21
+    },
+    {
+     "id": "DA_Yorick19",
+     "stars": 2,
+     "items": [
+      "Warmog's Armor",
+      "Gargoyle Stoneplate",
+      "Spirit Visage"
+     ],
+     "pos": 3
+    },
+    {
+     "id": "DA_TwistedFate19",
+     "stars": 2,
+     "items": [],
+     "pos": 22
+    },
+    {
+     "id": "DA_Pyke19",
+     "stars": 1,
+     "items": [
+      "Edge of Night",
+      "Hand Of Justice",
+      "Sterak's Gage"
+     ],
+     "pos": 14
+    }
+   ],
+   "tabs": [
+    "set-19-rock-idol"
+   ],
+   "listed": true,
+   "grade": null,
+   "augment": null,
+   "updated": "2026-12-25",
+   "alternatives": [
+    {
+     "id": "DA_Vayne19",
+     "items": [
+      "DA_Artifact_NavoriFlickerblade",
+      "DA_Artifact_GoldCollector"
+     ]
+    }
+   ]
+  },
+  {
+   "slug": "set-19-jugg-karthus",
+   "title": "Karthus Juggs",
+   "tier": "C",
+   "style": "2-Cost Reroll",
+   "featured": "DA_Karthus19",
+   "units": [
+    {
+     "id": "DA_Olaf19",
+     "stars": 2,
+     "items": [],
+     "pos": 0
+    },
+    {
+     "id": "DA_Taric19",
+     "stars": 3,
+     "items": [],
+     "pos": 4
+    },
+    {
+     "id": "DA_Annie19",
+     "stars": 3,
+     "items": [
+      "Gargoyle Stoneplate",
+      "Warmog's Armor",
+      "Protector's Vow"
+     ],
+     "pos": 5
+    },
+    {
+     "id": "DA_Karthus19",
+     "stars": 3,
+     "items": [
+      "Spear of Shojin",
+      "Striker's Flail",
+      "Jeweled Gauntlet"
+     ],
+     "pos": 27
+    },
+    {
+     "id": "DA_Seraphine19_Indie",
+     "stars": 3,
+     "items": [
+      "Void Staff",
+      "Spear of Shojin",
+      "Morellonomicon"
+     ],
+     "pos": 26
+    },
+    {
+     "id": "DA_Braum19",
+     "stars": 2,
+     "items": [],
+     "pos": 1
+    },
+    {
+     "id": "DA_Yorick19",
+     "stars": 2,
+     "items": [],
+     "pos": 3
+    },
+    {
+     "id": "DA_Zac19",
+     "stars": 2,
+     "items": [],
+     "pos": 2
+    }
+   ],
+   "tabs": [
+    "set-19-jugg-karthus"
+   ],
+   "listed": true,
+   "grade": null,
+   "augment": null,
+   "updated": "2026-12-25",
+   "alternatives": [
+    {
+     "id": "DA_Karthus19",
+     "items": [
+      "DA_Artifact_LudensTempest",
+      "DA_Artifact_Manazane",
+      "DA_Artifact_EternalPact"
+     ]
+    }
+   ]
+  },
+  {
+   "slug": "set-19-ap-juggs-kayle",
+   "title": "AP Juggs (Kayle)",
+   "tier": "C",
+   "style": "4-Cost Fast 8",
+   "featured": "DA_Zac19",
+   "units": [
+    {
+     "id": "DA_Jax19",
+     "stars": 2,
+     "items": [],
+     "pos": 20
+    },
+    {
+     "id": "DA_Braum19",
+     "stars": 2,
+     "items": [],
+     "pos": 2
+    },
+    {
+     "id": "DA_Yorick19",
+     "stars": 2,
+     "items": [],
+     "pos": 0
+    },
+    {
+     "id": "DA_Kayle19",
+     "stars": 2,
+     "items": [
+      "Guinsoo's Rageblade",
+      "Hextech Gunblade",
+      "Archangel's Staff"
+     ],
+     "pos": 27
+    },
+    {
+     "id": "DA_Zac19",
+     "stars": 2,
+     "items": [
+      "Sunfire Cape",
+      "Ionic Spark",
+      "Protector's Vow"
+     ],
+     "pos": 5
+    },
+    {
+     "id": "DA_Vi19",
+     "stars": 2,
+     "items": [
+      "DA_ThiefsGloves"
+     ],
+     "pos": 4
+    },
+    {
+     "id": "DA_Annie19",
+     "stars": 2,
+     "items": [],
+     "pos": 1
+    },
+    {
+     "id": "DA_Olaf19",
+     "stars": 2,
+     "items": [],
+     "pos": 3
+    }
+   ],
+   "tabs": [
+    "set-19-ap-juggs-kayle"
+   ],
+   "listed": false,
+   "grade": null,
+   "augment": null,
+   "updated": "2026-12-25",
+   "alternatives": [
+    {
+     "id": "DA_Kayle19",
+     "items": [
+      "DA_Artifact_StatikkShiv"
+     ]
+    }
+   ]
+  },
+  {
+   "slug": "set-19-gu-feng",
+   "title": "BEAST Gu Feng",
+   "tier": "X",
+   "style": "Fast 9",
+   "featured": "DA_Xayah19",
+   "units": [
+    {
+     "id": "DA_KSante19",
+     "stars": 2,
+     "items": [],
+     "pos": 0
+    },
+    {
+     "id": "DA_Alune19",
+     "stars": 2,
+     "items": [],
+     "pos": 25
+    },
+    {
+     "id": "DA_Leona19",
+     "stars": 2,
+     "items": [],
+     "pos": 1
+    },
+    {
+     "id": "DA_Wukong19",
+     "stars": 1,
+     "items": [
+      "Warmog's Armor",
+      "Bramble Vest",
+      "Dragon's Claw"
+     ],
+     "pos": 4
+    },
+    {
+     "id": "DA_Xayah19",
+     "stars": 1,
+     "items": [
+      "Last Whisper",
+      "Infinity Edge",
+      "Blue Buff"
+     ],
+     "pos": 27
+    },
+    {
+     "id": "DA_DrMundo19",
+     "stars": 2,
+     "items": [],
+     "pos": 2
+    },
+    {
+     "id": "DA_MissFortune19",
+     "stars": 2,
+     "items": [],
+     "pos": 21
+    },
+    {
+     "id": "DA_Janna19",
+     "stars": 1,
+     "items": [
+      "Spear of Shojin",
+      "Morellonomicon"
+     ],
+     "pos": 26
+    },
+    {
+     "id": "DA_LeeSin19",
+     "stars": 1,
+     "items": [
+      "Sterak's Gage",
+      "Edge of Night",
+      "DA_Heavenscale19_DangerousItem"
+     ],
+     "pos": 3
+    }
+   ],
+   "tabs": [
+    "set-19-gu-feng"
+   ],
+   "listed": true,
+   "grade": "A",
+   "augment": null,
+   "updated": "2026-12-25",
+   "alternatives": []
+  },
+  {
+   "slug": "set-19-dig-on-this-jazz",
+   "title": "Dig On This Jazz",
+   "tier": "X",
+   "style": "3-Cost Reroll",
+   "featured": "DA_Galio19",
+   "units": [
+    {
+     "id": "DA_Ziggs19",
+     "stars": 2,
+     "items": [],
+     "pos": 25
+    },
+    {
+     "id": "DA_Ezreal19",
+     "stars": 2,
+     "items": [],
+     "pos": 23
+    },
+    {
+     "id": "DA_Tristana19",
+     "stars": 2,
+     "items": [],
+     "pos": 24
+    },
+    {
+     "id": "DA_Lucian19",
+     "stars": 3,
+     "items": [
+      "Spear of Shojin",
+      "Last Whisper",
+      "Infinity Edge"
+     ],
+     "pos": 21
+    },
+    {
+     "id": "DA_Swain19",
+     "stars": 2,
+     "items": [],
+     "pos": 9
+    },
+    {
+     "id": "DA_Bard19",
+     "stars": 3,
+     "items": [
+      "Jeweled Gauntlet",
+      "Spear of Shojin",
+      "Morellonomicon"
+     ],
+     "pos": 22
+    },
+    {
+     "id": "DA_Galio19",
+     "stars": 3,
+     "items": [
+      "Gargoyle Stoneplate",
+      "Spirit Visage",
+      "Warmog's Armor"
+     ],
+     "pos": 3
+    }
+   ],
+   "tabs": [
+    "set-19-dig-on-this-jazz"
+   ],
+   "listed": true,
+   "grade": "B",
+   "augment": "DA_Jazz19_DigOnThis",
+   "updated": "2026-12-25",
+   "alternatives": [
+    {
+     "id": "DA_Lucian19",
+     "items": [
+      "DA_Artifact_GoldCollector"
+     ]
+    }
+   ]
+  },
+  {
+   "slug": "set-19-kda-eve-kaisa",
+   "title": "100% Chance of Slay",
+   "tier": "X",
+   "style": "3-Cost Reroll",
+   "featured": "DA_Kaisa19",
+   "units": [
+    {
+     "id": "DA_Lillia19",
+     "stars": 1,
+     "items": [],
+     "pos": 4
+    },
+    {
+     "id": "DA_Neeko19",
+     "stars": 2,
+     "items": [],
+     "pos": 27
+    },
+    {
+     "id": "DA_Samira19",
+     "stars": 2,
+     "items": [],
+     "pos": 22
+    },
+    {
+     "id": "DA_Gragas19",
+     "stars": 3,
+     "items": [
+      "Protector's Vow",
+      "Warmog's Armor",
+      "Gargoyle Stoneplate"
+     ],
+     "pos": 2
+    },
+    {
+     "id": "DA_Ekko19",
+     "stars": 2,
+     "items": [],
+     "pos": 3
+    },
+    {
+     "id": "DA_Evelynn19",
+     "stars": 3,
+     "items": [
+      "Hand Of Justice",
+      "Jeweled Gauntlet",
+      "Nashor's Tooth"
+     ],
+     "pos": 0
+    },
+    {
+     "id": "DA_Kaisa19",
+     "stars": 3,
+     "items": [
+      "Guinsoo's Rageblade",
+      "Infinity Edge",
+      "Last Whisper"
+     ],
+     "pos": 21
+    },
+    {
+     "id": "DA_Leona19",
+     "stars": 1,
+     "items": [],
+     "pos": 5
+    },
+    {
+     "id": "DA_AkaliKDA19",
+     "stars": 1,
+     "items": [
+      "Edge of Night",
+      "Red Buff"
+     ],
+     "pos": 14
+    }
+   ],
+   "tabs": [
+    "set-19-kda-eve-kaisa"
+   ],
+   "listed": true,
+   "grade": "B",
+   "augment": "DA_19_HundredPercentChanceOfSlay",
+   "updated": "2026-12-25",
+   "alternatives": [
+    {
+     "id": "DA_Kaisa19",
+     "items": [
+      "DA_Artifact_GamblersBlade",
+      "DA_Artifact_TitanicHydra"
+     ]
+    }
+   ]
+  },
+  {
+   "slug": "set-19-hes-electric-kennen",
+   "title": "He's Electric Kennen",
+   "tier": "X",
+   "style": "1-Cost Reroll",
+   "featured": "DA_Kennen19",
+   "units": [
+    {
+     "id": "DA_Lillia19",
+     "stars": 1,
+     "items": [],
+     "pos": 19
+    },
+    {
+     "id": "DA_Kennen19",
+     "stars": 3,
+     "items": [
+      "Jeweled Gauntlet",
+      "Hand Of Justice",
+      "Striker's Flail"
+     ],
+     "pos": 0
+    },
+    {
+     "id": "DA_Jax19",
+     "stars": 1,
+     "items": [],
+     "pos": 17
+    },
+    {
+     "id": "DA_Nasus19",
+     "stars": 1,
+     "items": [],
+     "pos": 20
+    },
+    {
+     "id": "DA_KSante19",
+     "stars": 1,
+     "items": [],
+     "pos": 27
+    },
+    {
+     "id": "DA_Leona19",
+     "stars": 1,
+     "items": [
+      "Gargoyle Stoneplate",
+      "Protector's Vow",
+      "Warmog's Armor"
+     ],
+     "pos": 1
+    },
+    {
+     "id": "DA_Akali_TrueDamage19",
+     "stars": 1,
+     "items": [
+      "Morellonomicon",
+      "Ionic Spark",
+      "Edge of Night"
+     ],
+     "pos": 7
+    },
+    {
+     "id": "DA_Ekko19",
+     "stars": 2,
+     "items": [],
+     "pos": 18
+    }
+   ],
+   "tabs": [
+    "set-19-hes-electric-kennen"
+   ],
+   "listed": true,
+   "grade": "B",
+   "augment": "DA_Kennen19_HeroAugment",
+   "updated": "2026-12-25",
+   "alternatives": [
+    {
+     "id": "DA_Kennen19",
+     "items": [
+      "DA_Artifact_Dawncore",
+      "DA_Artifact_LudensTempest",
+      "DA_Artifact_SeekersArmguard"
+     ]
+    }
+   ]
+  },
+  {
+   "slug": "set-19-lifeguard-on-duty-renekton",
+   "title": "Lifeguard on Duty Renekton",
+   "tier": "X",
+   "style": "2-Cost Reroll",
+   "featured": "DA_Renekton19",
+   "units": [
+    {
+     "id": "DA_Ashe19",
+     "stars": 3,
+     "items": [
+      "Last Whisper",
+      "Red Buff",
+      "Guinsoo's Rageblade"
+     ],
+     "pos": 21
+    },
+    {
+     "id": "DA_Jax19",
+     "stars": 2,
+     "items": [],
+     "pos": 22
+    },
+    {
+     "id": "DA_Renekton19",
+     "stars": 3,
+     "items": [
+      "Sterak's Gage",
+      "Infinity Edge",
+      "Hand Of Justice"
+     ],
+     "pos": 14
+    },
+    {
+     "id": "DA_Bard19",
+     "stars": 2,
+     "items": [],
+     "pos": 27
+    },
+    {
+     "id": "DA_Taric19",
+     "stars": 2,
+     "items": [],
+     "pos": 8
+    },
+    {
+     "id": "DA_KSante19",
+     "stars": 2,
+     "items": [
+      "Crownguard",
+      "Warmog's Armor",
+      "Gargoyle Stoneplate"
+     ],
+     "pos": 3
+    },
+    {
+     "id": "DA_Vi19",
+     "stars": 2,
+     "items": [],
+     "pos": 16
+    },
+    {
+     "id": "DA_Galio19",
+     "stars": 2,
+     "items": [],
+     "pos": 7
+    },
+    {
+     "id": "TFT19_Maracas",
+     "stars": 2,
+     "items": [],
+     "pos": 15
+    }
+   ],
+   "tabs": [
+    "set-19-lifeguard-on-duty-renekton"
+   ],
+   "listed": true,
+   "grade": "B",
+   "augment": "DA_Renekton19_HeroAugment",
+   "updated": "2026-12-25",
+   "alternatives": []
+  },
+  {
+   "slug": "set-19-dancin-n-prancin-lillia",
+   "title": "Dancin N Prancin Lillia",
+   "tier": "X",
+   "style": "1-Cost Reroll",
+   "featured": "DA_Lillia19",
+   "units": [
+    {
+     "id": "DA_Lillia19",
+     "stars": 3,
+     "items": [
+      "Bloodthirster",
+      "Titan's Resolve",
+      "Archangel's Staff"
+     ],
+     "pos": 0
+    },
+    {
+     "id": "DA_Neeko19",
+     "stars": 3,
+     "items": [
+      "Spear of Shojin",
+      "Jeweled Gauntlet"
+     ],
+     "pos": 21
+    },
+    {
+     "id": "DA_Gragas19",
+     "stars": 3,
+     "items": [
+      "Gargoyle Stoneplate",
+      "Spirit Visage",
+      "Crownguard"
+     ],
+     "pos": 1
+    },
+    {
+     "id": "DA_Ekko19",
+     "stars": 1,
+     "items": [],
+     "pos": 2
+    },
+    {
+     "id": "DA_Evelynn19",
+     "stars": 1,
+     "items": [],
+     "pos": 6
+    },
+    {
+     "id": "DA_Seraphine19_Indie",
+     "stars": 3,
+     "items": [
+      "Void Staff",
+      "Morellonomicon",
+      "DA_KDA19_Emblem"
+     ],
+     "pos": 22
+    },
+    {
+     "id": "DA_Leona19",
+     "stars": 1,
+     "items": [],
+     "pos": 3
+    },
+    {
+     "id": "DA_19_Ahri",
+     "stars": 1,
+     "items": [],
+     "pos": 23
+    }
+   ],
+   "tabs": [
+    "set-19-dancin-n-prancin-lillia"
+   ],
+   "listed": true,
+   "grade": "C",
+   "augment": "DA_Lillia19_HeroAugment",
+   "updated": "2026-12-25",
+   "alternatives": []
+  },
+  {
+   "slug": "set-19-axe-crescendo-olaf",
+   "title": "Axe Crescendo Olaf",
+   "tier": "X",
+   "style": "1-Cost Reroll",
+   "featured": "DA_Olaf19",
+   "units": [
+    {
+     "id": "DA_Olaf19",
+     "stars": 3,
+     "items": [
+      "Guinsoo's Rageblade",
+      "Kraken's Fury",
+      "Infinity Edge"
+     ],
+     "pos": 27
+    },
+    {
+     "id": "DA_Taric19",
+     "stars": 3,
+     "items": [
+      "Evenshroud",
+      "Crownguard",
+      "Protector's Vow"
+     ],
+     "pos": 5
+    },
+    {
+     "id": "DA_Annie19",
+     "stars": 3,
+     "items": [],
+     "pos": 4
+    },
+    {
+     "id": "DA_Karthus19",
+     "stars": 3,
+     "items": [],
+     "pos": 21
+    },
+    {
+     "id": "DA_Braum19",
+     "stars": 1,
+     "items": [],
+     "pos": 3
+    },
+    {
+     "id": "DA_Yorick19",
+     "stars": 1,
+     "items": [],
+     "pos": 2
+    },
+    {
+     "id": "DA_Zac19",
+     "stars": 2,
+     "items": [],
+     "pos": 1
+    }
+   ],
+   "tabs": [
+    "set-19-axe-crescendo-olaf"
+   ],
+   "listed": true,
+   "grade": "C",
+   "augment": "DA_Olaf19_HeroAugment",
+   "updated": "2026-12-25",
+   "alternatives": []
+  },
+  {
+   "slug": "set-19-punch-line-sett",
+   "title": "Punch Line Sett",
+   "tier": "X",
+   "style": "1-Cost Reroll",
+   "featured": "DA_Sett19",
+   "units": [
+    {
+     "id": "DA_Kayn19",
+     "stars": 1,
+     "items": [],
+     "pos": 3
+    },
+    {
+     "id": "DA_Sett19",
+     "stars": 3,
+     "items": [
+      "Infinity Edge",
+      "Hand Of Justice",
+      "Striker's Flail"
+     ],
+     "pos": 27
+    },
+    {
+     "id": "DA_Ezreal19",
+     "stars": 1,
+     "items": [],
+     "pos": 25
+    },
+    {
+     "id": "DA_KSante19",
+     "stars": 1,
+     "items": [],
+     "pos": 2
+    },
+    {
+     "id": "DA_Alune19",
+     "stars": 1,
+     "items": [],
+     "pos": 21
+    },
+    {
+     "id": "DA_Yone19",
+     "stars": 1,
+     "items": [],
+     "pos": 4
+    },
+    {
+     "id": "DA_Leona19",
+     "stars": 1,
+     "items": [
+      "Protector's Vow",
+      "Crownguard",
+      "Gargoyle Stoneplate"
+     ],
+     "pos": 5
+    },
+    {
+     "id": "DA_Aphelios19",
+     "stars": 1,
+     "items": [
+      "Guinsoo's Rageblade",
+      "Last Whisper",
+      "Red Buff"
+     ],
+     "pos": 26
+    }
+   ],
+   "tabs": [
+    "set-19-punch-line-sett"
+   ],
+   "listed": true,
+   "grade": "C",
+   "augment": "DA_Sett19_HeroAugment",
+   "updated": "2026-12-25",
+   "alternatives": [
+    {
+     "id": "DA_Sett19",
+     "items": [
+      "DA_InfinityEdge",
+      "DA_Artifact_SilvermereDawn",
+      "DA_BlueBuff"
+     ]
+    }
+   ]
+  },
+  {
+   "slug": "set-19-bite-marks-elise",
+   "title": "Bite Marks Elise",
+   "tier": "X",
+   "style": "1-Cost Reroll",
+   "featured": "DA_Elise19",
+   "units": [
+    {
+     "id": "DA_Elise19",
+     "stars": 3,
+     "items": [
+      "Jeweled Gauntlet",
+      "Hand Of Justice",
+      "Striker's Flail"
+     ],
+     "pos": 6
+    },
+    {
+     "id": "DA_Annie19",
+     "stars": 1,
+     "items": [],
+     "pos": 11
+    },
+    {
+     "id": "DA_Swain19",
+     "stars": 1,
+     "items": [],
+     "pos": 0
+    },
+    {
+     "id": "DA_Tibbers19",
+     "stars": 1,
+     "items": [],
+     "pos": 19
+    },
+    {
+     "id": "DA_Aurora19",
+     "stars": 1,
+     "items": [
+      "Morellonomicon",
+      "Spear of Shojin"
+     ],
+     "pos": 13
+    },
+    {
+     "id": "DA_Jinx19",
+     "stars": 1,
+     "items": [
+      "Guinsoo's Rageblade",
+      "Infinity Edge"
+     ],
+     "pos": 20
+    },
+    {
+     "id": "DA_Shyvana19",
+     "stars": 1,
+     "items": [
+      "Crownguard",
+      "Gargoyle Stoneplate",
+      "Spirit Visage"
+     ],
+     "pos": 5
+    },
+    {
+     "id": "DA_Gwen19",
+     "stars": 1,
+     "items": [
+      "Jeweled Gauntlet",
+      "Striker's Flail",
+      "Void Staff"
+     ],
+     "pos": 12
+    }
+   ],
+   "tabs": [
+    "set-19-bite-marks-elise"
+   ],
+   "listed": true,
+   "grade": "C",
+   "augment": "DA_Elise19_HeroAugment",
+   "updated": "2026-12-25",
+   "alternatives": []
+  },
+  {
+   "slug": "set-19-tibbers-i-cant-see-the-stage-annie",
+   "title": "Tibbers, I Can't See the Stage Annie",
+   "tier": "X",
+   "style": "2-Cost Reroll",
+   "featured": "DA_Annie19",
+   "units": [
+    {
+     "id": "DA_Tibbers19",
+     "stars": 3,
+     "items": [],
+     "pos": 13
+    },
+    {
+     "id": "DA_Gwen19",
+     "stars": 2,
+     "items": [
+      "Morellonomicon",
+      "Void Staff"
+     ],
+     "pos": 12
+    },
+    {
+     "id": "DA_KSante19",
+     "stars": 2,
+     "items": [],
+     "pos": 11
+    },
+    {
+     "id": "DA_Elise19",
+     "stars": 2,
+     "items": [],
+     "pos": 6
+    },
+    {
+     "id": "DA_Shyvana19",
+     "stars": 2,
+     "items": [
+      "Gargoyle Stoneplate",
+      "Spirit Visage",
+      "Protector's Vow"
+     ],
+     "pos": 5
+    },
+    {
+     "id": "DA_Lux19",
+     "stars": 2,
+     "items": [],
+     "pos": 19
+    },
+    {
+     "id": "DA_Annie19",
+     "stars": 3,
+     "items": [
+      "Jeweled Gauntlet",
+      "Spear of Shojin",
+      "Striker's Flail"
+     ],
+     "pos": 27
+    },
+    {
+     "id": "DA_Aurora19",
+     "stars": 2,
+     "items": [],
+     "pos": 20
+    },
+    {
+     "id": "DA_Swain19",
+     "stars": 2,
+     "items": [],
+     "pos": 26
+    }
+   ],
+   "tabs": [
+    "set-19-tibbers-i-cant-see-the-stage-annie"
+   ],
+   "listed": true,
+   "grade": "C",
+   "augment": "DA_Annie19_HeroAugment",
+   "updated": "2026-12-25",
+   "alternatives": [
+    {
+     "id": "DA_Annie19",
+     "items": [
+      "DA_SpearOfShojin",
+      "DA_JeweledGauntlet",
+      "DA_HextechGunblade"
+     ]
+    }
+   ]
+  },
+  {
+   "slug": "set-19-pentakayle",
+   "title": "PentaKayle",
+   "tier": "B",
+   "style": "4-Cost Fast 8",
+   "featured": "DA_Kayle19",
+   "units": [
+    {
+     "id": "TFT19_Demonvision_InfernalIdol",
+     "stars": 2,
+     "items": [],
+     "pos": 4
+    },
+    {
+     "id": "DA_Olaf19",
+     "stars": 1,
+     "items": [],
+     "pos": 6
+    },
+    {
+     "id": "DA_Karthus19",
+     "stars": 1,
+     "items": [],
+     "pos": 23
+    },
+    {
+     "id": "DA_Swain19",
+     "stars": 1,
+     "items": [],
+     "pos": 5
+    },
+    {
+     "id": "DA_Viego19",
+     "stars": 1,
+     "items": [
+      "DA_ThiefsGloves"
+     ],
+     "pos": 15
+    },
+    {
+     "id": "DA_Locke19",
+     "stars": 1,
+     "items": [
+      "DA_Pentakill19_Emblem"
+     ],
+     "pos": 3
+    },
+    {
+     "id": "DA_Kayle19",
+     "stars": 1,
+     "items": [
+      "Jeweled Gauntlet",
+      "Void Staff",
+      "Red Buff"
+     ],
+     "pos": 21
+    },
+    {
+     "id": "DA_Yorick19",
+     "stars": 1,
+     "items": [
+      "Warmog's Armor",
+      "Dragon's Claw",
+      "Bramble Vest"
+     ],
+     "pos": 2
+    },
+    {
+     "id": "DA_Mordekaiser19",
+     "stars": 1,
+     "items": [
+      "Edge of Night",
+      "Guinsoo's Rageblade",
+      "Bloodthirster"
+     ],
+     "pos": 14
+    }
+   ],
+   "tabs": [
+    "set-19-jazz-pentakill",
+    "set-19-pentakayle"
+   ],
+   "listed": false,
+   "grade": null,
+   "augment": null,
+   "updated": "2026-12-25",
+   "alternatives": []
+  },
+  {
+   "slug": "set-19-classic-rock",
+   "title": "Classic Rock",
+   "tier": "B",
+   "style": "4-Cost Fast 8",
+   "featured": "DA_Jhin19",
+   "units": [
+    {
+     "id": "DA_Varus19",
+     "stars": 1,
+     "items": [],
+     "pos": 21
+    },
+    {
+     "id": "DA_Samira19",
+     "stars": 1,
+     "items": [],
+     "pos": 23
+    },
+    {
+     "id": "DA_Jhin19",
+     "stars": 1,
+     "items": [
+      "Deathblade",
+      "Infinity Edge",
+      "Last Whisper"
+     ],
+     "pos": 27
+    },
+    {
+     "id": "DA_Thresh19",
+     "stars": 1,
+     "items": [
+      "Spirit Visage",
+      "Crownguard",
+      "Gargoyle Stoneplate"
+     ],
+     "pos": 4
+    },
+    {
+     "id": "DA_Vayne19",
+     "stars": 1,
+     "items": [
+      "Guinsoo's Rageblade",
+      "Kraken's Fury",
+      "Kraken's Fury"
+     ],
+     "pos": 26
+    },
+    {
+     "id": "DA_Pyke19",
+     "stars": 1,
+     "items": [],
+     "pos": 24
+    },
+    {
+     "id": "DA_Vladimir19",
+     "stars": 1,
+     "items": [
+      "Void Staff",
+      "Morellonomicon",
+      "Adaptive Helm"
+     ],
+     "pos": 18
+    },
+    {
+     "id": "TFT19_Demonvision_InfernalIdol",
+     "stars": 1,
+     "items": [],
+     "pos": 17
+    },
+    {
+     "id": "DA_Swain19",
+     "stars": 1,
+     "items": [],
+     "pos": 16
+    }
+   ],
+   "tabs": [
+    "set-19-jhin-flex",
+    "set-19-classic-rock"
+   ],
+   "listed": false,
+   "grade": null,
+   "augment": null,
+   "updated": "2026-12-25",
+   "alternatives": []
+  },
+  {
+   "slug": "set-19-senna-steel",
+   "title": "Senna Steel",
+   "tier": "C",
+   "style": "3-Cost Reroll",
+   "featured": "DA_Senna19",
+   "units": [
+    {
+     "id": "DA_Kennen19",
+     "stars": 1,
+     "items": [],
+     "pos": 17
+    },
+    {
+     "id": "DA_Sett19",
+     "stars": 1,
+     "items": [],
+     "pos": 16
+    },
+    {
+     "id": "DA_Ezreal19",
+     "stars": 1,
+     "items": [],
+     "pos": 25
+    },
+    {
+     "id": "DA_Lucian19",
+     "stars": 3,
+     "items": [
+      "Last Whisper",
+      "Spear of Shojin",
+      "Infinity Edge"
+     ],
+     "pos": 26
+    },
+    {
+     "id": "DA_Galio19",
+     "stars": 1,
+     "items": [],
+     "pos": 15
+    },
+    {
+     "id": "DA_KSante19",
+     "stars": 3,
+     "items": [
+      "Crownguard",
+      "Gargoyle Stoneplate",
+      "Warmog's Armor"
+     ],
+     "pos": 4
+    },
+    {
+     "id": "DA_Senna19",
+     "stars": 3,
+     "items": [
+      "Spear of Shojin",
+      "Infinity Edge",
+      "Deathblade"
+     ],
+     "pos": 27
+    },
+    {
+     "id": "DA_Akali_TrueDamage19",
+     "stars": 1,
+     "items": [
+      "Edge of Night",
+      "Morellonomicon"
+     ],
+     "pos": 20
+    }
+   ],
+   "tabs": [
+    "set-19-sad-senna",
+    "set-19-senna-steel"
+   ],
+   "listed": false,
+   "grade": null,
+   "augment": null,
+   "updated": "2026-12-25",
+   "alternatives": []
+  },
+  {
+   "slug": "set-19-ashe-reroll",
+   "title": "Ashe Strikers",
+   "tier": "C",
+   "style": "2-Cost Reroll",
+   "featured": "DA_Ashe19",
+   "units": [
+    {
+     "id": "TFT19_Maracas",
+     "stars": 2,
+     "items": [],
+     "pos": 19
+    },
+    {
+     "id": "DA_Ashe19",
+     "stars": 2,
+     "items": [
+      "Deathblade",
+      "Last Whisper",
+      "Infinity Edge"
+     ],
+     "pos": 26
+    },
+    {
+     "id": "DA_Jax19",
+     "stars": 3,
+     "items": [
+      "Bloodthirster",
+      "Spear of Shojin",
+      "Titan's Resolve"
+     ],
+     "pos": 20
+    },
+    {
+     "id": "DA_Renekton19",
+     "stars": 3,
+     "items": [
+      "Spirit Visage",
+      "Warmog's Armor",
+      "Sunfire Cape"
+     ],
+     "pos": 12
+    },
+    {
+     "id": "DA_Bard19",
+     "stars": 2,
+     "items": [],
+     "pos": 21
+    },
+    {
+     "id": "DA_Galio19",
+     "stars": 2,
+     "items": [],
+     "pos": 11
+    },
+    {
+     "id": "DA_KSante19",
+     "stars": 2,
+     "items": [],
+     "pos": 14
+    },
+    {
+     "id": "DA_Zac19",
+     "stars": 1,
+     "items": [],
+     "pos": 25
+    },
+    {
+     "id": "DA_Vi19",
+     "stars": 2,
+     "items": [],
+     "pos": 18
+    }
+   ],
+   "tabs": [
+    "set-19-ashe-reroll"
+   ],
+   "listed": false,
+   "grade": null,
+   "augment": null,
+   "updated": "2026-12-25",
+   "alternatives": [
+    {
+     "id": "DA_Ashe19",
+     "items": [
+      "DA_Artifact_GoldCollector",
+      "DA_Artifact_GamblersBlade",
+      "DA_Artifact_NavoriFlickerblade"
+     ]
+    }
+   ]
+  },
+  {
+   "slug": "set-19-draven-viego",
+   "title": "DIEGO",
+   "tier": "B",
+   "style": "3-Cost Reroll",
+   "featured": "DA_Draven19",
+   "units": [
+    {
+     "id": "DA_Gnar19",
+     "stars": 2,
+     "items": [],
+     "pos": 21
+    },
+    {
+     "id": "DA_Kaisa19",
+     "stars": 2,
+     "items": [],
+     "pos": 22
+    },
+    {
+     "id": "DA_Braum19",
+     "stars": 3,
+     "items": [
+      "Gargoyle Stoneplate",
+      "Crownguard",
+      "Warmog's Armor"
+     ],
+     "pos": 4
+    },
+    {
+     "id": "DA_Draven19",
+     "stars": 3,
+     "items": [
+      "Blue Buff",
+      "Last Whisper",
+      "Infinity Edge"
+     ],
+     "pos": 26
+    },
+    {
+     "id": "DA_Viego19",
+     "stars": 3,
+     "items": [
+      "Infinity Edge",
+      "Sterak's Gage",
+      "Edge of Night"
+     ],
+     "pos": 20
+    },
+    {
+     "id": "DA_Yone19",
+     "stars": 2,
+     "items": [],
+     "pos": 19
+    },
+    {
+     "id": "DA_Yorick19",
+     "stars": 2,
+     "items": [],
+     "pos": 15
+    },
+    {
+     "id": "DA_TwistedFate19",
+     "stars": 1,
+     "items": [],
+     "pos": 27
+    }
+   ],
+   "tabs": [
+    "set-19-draven-kaisa",
+    "set-19-draven-viego"
+   ],
+   "listed": false,
+   "grade": null,
+   "augment": null,
+   "updated": "2026-12-25",
+   "alternatives": [
+    {
+     "id": "DA_Viego19",
+     "items": [
+      "DA_IllBeats19_Emblem",
+      "DA_Artifact_Fishbones",
+      "DA_Artifact_GoldCollector"
+     ]
+    },
+    {
+     "id": "DA_Draven19",
+     "items": [
+      "DA_Artifact_SilvermereDawn",
+      "DA_BlueBuff"
+     ]
+    }
+   ]
+  },
+  {
+   "slug": "set-19-ad-juggs-vayne",
+   "title": "Trickshot Juggs",
+   "tier": "A",
+   "style": "4-Cost Fast 8",
+   "featured": "DA_Vayne19",
+   "units": [
+    {
+     "id": "TFT19_Demonvision_InfernalIdol",
+     "stars": 2,
+     "items": [],
+     "pos": 2
+    },
+    {
+     "id": "DA_Gnar19",
+     "stars": 2,
+     "items": [],
+     "pos": 21
+    },
+    {
+     "id": "DA_Olaf19",
+     "stars": 2,
+     "items": [],
+     "pos": 0
+    },
+    {
+     "id": "DA_Braum19",
+     "stars": 2,
+     "items": [],
+     "pos": 1
+    },
+    {
+     "id": "DA_Draven19",
+     "stars": 2,
+     "items": [
+      "Infinity Edge",
+      "Blue Buff"
+     ],
+     "pos": 25
+    },
+    {
+     "id": "DA_Zac19",
+     "stars": 2,
+     "items": [],
+     "pos": 3
+    },
+    {
+     "id": "DA_Vayne19",
+     "stars": 2,
+     "items": [
+      "Guinsoo's Rageblade",
+      "Last Whisper",
+      "Kraken's Fury"
+     ],
+     "pos": 26
+    },
+    {
+     "id": "DA_Yorick19",
+     "stars": 2,
+     "items": [
+      "Protector's Vow",
+      "Gargoyle Stoneplate",
+      "Crownguard"
+     ],
+     "pos": 4
+    },
+    {
+     "id": "DA_Pyke19",
+     "stars": 2,
+     "items": [],
+     "pos": 23
+    },
+    {
+     "id": "DA_TwistedFate19",
+     "stars": 2,
+     "items": [],
+     "pos": 27
+    }
+   ],
+   "tabs": [
+    "set-19-vayne-graves",
+    "set-19-ad-juggs-vayne",
+    "set-19-jazz-vayne"
+   ],
+   "listed": false,
+   "grade": null,
+   "augment": null,
+   "updated": "2026-12-25",
+   "alternatives": [
+    {
+     "id": "DA_Vayne19",
+     "items": [
+      "DA_Artifact_GoldCollector",
+      "DA_Artifact_GamblersBlade",
+      "DA_Artifact_NavoriFlickerblade"
+     ]
+    }
+   ]
+  },
+  {
+   "slug": "set-19-vlad-romance",
+   "title": "Goth Vladdies",
+   "tier": "B",
+   "style": "Fast 9",
+   "featured": "DA_Zeri19",
+   "units": [
+    {
+     "id": "DA_Nasus19",
+     "stars": 2,
+     "items": [],
+     "pos": 5
+    },
+    {
+     "id": "DA_Bard19",
+     "stars": 1,
+     "items": [],
+     "pos": 27
+    },
+    {
+     "id": "DA_Galio19",
+     "stars": 1,
+     "items": [],
+     "pos": 4
+    },
+    {
+     "id": "DA_KSante19",
+     "stars": 2,
+     "items": [],
+     "pos": 6
+    },
+    {
+     "id": "DA_Swain19",
+     "stars": 2,
+     "items": [],
+     "pos": 3
+    },
+    {
+     "id": "DA_Rell19",
+     "stars": 2,
+     "items": [
+      "Gargoyle Stoneplate",
+      "Crownguard",
+      "Protector's Vow"
+     ],
+     "pos": 1
+    },
+    {
+     "id": "DA_Vladimir19",
+     "stars": 2,
+     "items": [
+      "Blue Buff",
+      "Morellonomicon",
+      "Jeweled Gauntlet"
+     ],
+     "pos": 17
+    },
+    {
+     "id": "DA_Zeri19",
+     "stars": 1,
+     "items": [
+      "Spear of Shojin",
+      "Infinity Edge",
+      "Last Whisper"
+     ],
+     "pos": 21
+    },
+    {
+     "id": "DA_Smeech19",
+     "stars": 2,
+     "items": [
+      "Bloodthirster",
+      "Sterak's Gage"
+     ],
+     "pos": 2
+    }
+   ],
+   "tabs": [
+    "set-19-goth-baddie",
+    "set-19-vlad-romance"
+   ],
+   "listed": false,
+   "grade": null,
+   "augment": null,
+   "updated": "2026-12-25",
+   "alternatives": [
+    {
+     "id": "DA_Zeri19",
+     "items": [
+      "DA_SpearOfShojin",
+      "DA_SpearOfShojin",
+      "DA_InfinityEdge"
+     ]
+    }
+   ]
+  },
+  {
+   "slug": "set-19-ahri-alune",
+   "title": "Ahri Alune",
+   "tier": "B",
+   "style": "4-Cost Fast 8",
+   "featured": "DA_19_Ahri",
+   "units": [
+    {
+     "id": "DA_KSante19",
+     "stars": 2,
+     "items": [],
+     "pos": 22
+    },
+    {
+     "id": "DA_Malzahar19",
+     "stars": 2,
+     "items": [],
+     "pos": 26
+    },
+    {
+     "id": "DA_Viego19",
+     "stars": 2,
+     "items": [],
+     "pos": 23
+    },
+    {
+     "id": "DA_Leona19",
+     "stars": 2,
+     "items": [],
+     "pos": 19
+    },
+    {
+     "id": "DA_Yone19",
+     "stars": 2,
+     "items": [
+      "DA_ThiefsGloves"
+     ],
+     "pos": 24
+    },
+    {
+     "id": "DA_19_Ahri",
+     "stars": 1,
+     "items": [
+      "Spear of Shojin",
+      "Rabadon's Deathcap",
+      "Jeweled Gauntlet"
+     ],
+     "pos": 27
+    },
+    {
+     "id": "DA_Alune19",
+     "stars": 2,
+     "items": [
+      "Morellonomicon",
+      "Spear of Shojin",
+      "Jeweled Gauntlet"
+     ],
+     "pos": 25
+    },
+    {
+     "id": "DA_Garen19",
+     "stars": 2,
+     "items": [
+      "Gargoyle Stoneplate",
+      "Sterak's Gage",
+      "Sterak's Gage"
+     ],
+     "pos": 4
+    }
+   ],
+   "tabs": [
+    "set-19-ahri-yuumi",
+    "set-19-ahri-alune",
+    "set-19-foxtrot-ahri"
+   ],
+   "listed": false,
+   "grade": null,
+   "augment": null,
+   "updated": "2026-12-25",
+   "alternatives": []
+  },
+  {
+   "slug": "set-19-swiftstriker-graves",
+   "title": "Swiftstriker Graves",
+   "tier": "B",
+   "style": "4-Cost Fast 8",
+   "featured": "DA_Graves19",
+   "units": [
+    {
+     "id": "TFT19_Maracas",
+     "stars": 2,
+     "items": [],
+     "pos": 8
+    },
+    {
+     "id": "DA_Locke19",
+     "stars": 2,
+     "items": [],
+     "pos": 2
+    },
+    {
+     "id": "DA_Pyke19",
+     "stars": 2,
+     "items": [
+      "DA_ThiefsGloves"
+     ],
+     "pos": 7
+    },
+    {
+     "id": "DA_Zac19",
+     "stars": 1,
+     "items": [
+      "Protector's Vow",
+      "Warmog's Armor",
+      "Evenshroud"
+     ],
+     "pos": 1
+    },
+    {
+     "id": "DA_Kayle19",
+     "stars": 2,
+     "items": [
+      "Red Buff"
+     ],
+     "pos": 21
+    },
+    {
+     "id": "DA_Olaf19",
+     "stars": 2,
+     "items": [],
+     "pos": 6
+    },
+    {
+     "id": "TFT19_Demonvision_InfernalIdol",
+     "stars": 2,
+     "items": [],
+     "pos": 9
+    },
+    {
+     "id": "DA_Yorick19",
+     "stars": 2,
+     "items": [],
+     "pos": 5
+    },
+    {
+     "id": "DA_Graves19",
+     "stars": 1,
+     "items": [
+      "Hand Of Justice",
+      "DA_Swiftstriker19_Emblem",
+      "Edge of Night"
+     ],
+     "pos": 15
+    },
+    {
+     "id": "DA_Taric19",
+     "stars": 2,
+     "items": [],
+     "pos": 16
+    }
+   ],
+   "tabs": [
+    "set-19-beach-rock",
+    "set-19-swiftstriker-graves",
+    "set-19-graves-juggs"
+   ],
+   "listed": false,
+   "grade": null,
+   "augment": null,
+   "updated": "2026-12-25",
+   "alternatives": [
+    {
+     "id": "DA_Graves19",
+     "items": [
+      "DA_Artifact_HellfireHatchet",
+      "DA_Artifact_TitanicHydra",
+      "DA_Artifact_DeathsDefiance"
+     ]
+    }
+   ]
+  },
+  {
+   "slug": "set-19-max-cap-aphelios",
+   "title": "Max Cap Aphelios",
+   "tier": "B",
+   "style": "Fast 9",
+   "featured": "DA_Aphelios19",
+   "units": [
+    {
+     "id": "DA_KSante19",
+     "stars": 1,
+     "items": [],
+     "pos": 4
+    },
+    {
+     "id": "DA_Alune19",
+     "stars": 1,
+     "items": [],
+     "pos": 21
+    },
+    {
+     "id": "DA_Leona19",
+     "stars": 1,
+     "items": [],
+     "pos": 1
+    },
+    {
+     "id": "DA_Garen19",
+     "stars": 2,
+     "items": [
+      "Protector's Vow",
+      "Crownguard",
+      "Spirit Visage"
+     ],
+     "pos": 5
+    },
+    {
+     "id": "DA_Rell19",
+     "stars": 2,
+     "items": [],
+     "pos": 2
+    },
+    {
+     "id": "DA_DrMundo19",
+     "stars": 2,
+     "items": [
+      "DA_ThiefsGloves"
+     ],
+     "pos": 3
+    },
+    {
+     "id": "DA_TwistedFate19",
+     "stars": 2,
+     "items": [
+      "Last Whisper"
+     ],
+     "pos": 26
+    },
+    {
+     "id": "DA_Aphelios19",
+     "stars": 1,
+     "items": [
+      "Guinsoo's Rageblade",
+      "Infinity Edge",
+      "Striker's Flail"
+     ],
+     "pos": 27
+    },
+    {
+     "id": "DA_Nidalee19",
+     "stars": 2,
+     "items": [
+      "Jeweled Gauntlet",
+      "Hand Of Justice",
+      "Nashor's Tooth"
+     ],
+     "pos": 25
+    }
+   ],
+   "tabs": [
+    "set-19-heartsteel",
+    "set-19-max-cap-aphelios"
+   ],
+   "listed": false,
+   "grade": null,
+   "augment": null,
+   "updated": "2026-12-25",
+   "alternatives": [
+    {
+     "id": "DA_Leona19",
+     "items": [
+      "DA_Frontman19_Emblem"
+     ]
+    },
+    {
+     "id": "DA_Aphelios19",
+     "items": [
+      "DA_Artifact_GoldCollector"
+     ]
+    }
+   ]
+  },
+  {
+   "slug": "set-19-beach-spark",
+   "title": "Beach Spark",
+   "tier": "B",
+   "style": "4-Cost Fast 8",
+   "featured": "DA_Graves19",
+   "units": [
+    {
+     "id": "TFT19_Maracas",
+     "stars": 1,
+     "items": [],
+     "pos": 26
+    },
+    {
+     "id": "TFT19_Ukelele",
+     "stars": 2,
+     "items": [],
+     "pos": 10
+    },
+    {
+     "id": "DA_Zoe19",
+     "stars": 1,
+     "items": [],
+     "pos": 25
+    },
+    {
+     "id": "DA_Annie19",
+     "stars": 2,
+     "items": [],
+     "pos": 11
+    },
+    {
+     "id": "DA_Ezreal19",
+     "stars": 2,
+     "items": [],
+     "pos": 21
+    },
+    {
+     "id": "DA_Renekton19",
+     "stars": 1,
+     "items": [],
+     "pos": 9
+    },
+    {
+     "id": "DA_Shyvana19",
+     "stars": 2,
+     "items": [],
+     "pos": 3
+    },
+    {
+     "id": "DA_Aurora19",
+     "stars": 2,
+     "items": [
+      "Spear of Shojin",
+      "Jeweled Gauntlet",
+      "Striker's Flail"
+     ],
+     "pos": 27
+    },
+    {
+     "id": "DA_Graves19",
+     "stars": 1,
+     "items": [
+      "Hand Of Justice",
+      "Sterak's Gage",
+      "Quicksilver"
+     ],
+     "pos": 19
+    },
+    {
+     "id": "DA_Zac19",
+     "stars": 1,
+     "items": [
+      "Gargoyle Stoneplate",
+      "Crownguard",
+      "Protector's Vow"
+     ],
+     "pos": 4
+    },
+    {
+     "id": "DA_Taliyah19",
+     "stars": 1,
+     "items": [
+      "Void Staff",
+      "Morellonomicon"
+     ],
+     "pos": 18
+    }
+   ],
+   "tabs": [
+    "set-19-beach-rock",
+    "set-19-swiftstriker-graves",
+    "set-19-beach-spark",
+    "set-19-graves-juggs"
+   ],
+   "listed": false,
+   "grade": null,
+   "augment": null,
+   "updated": "2026-12-25",
+   "alternatives": []
+  },
+  {
+   "slug": "set-19-foxtrot-ahri",
+   "title": "Foxtrot Ahri",
+   "tier": "C",
+   "style": "4-Cost Fast 8",
+   "featured": "DA_19_Ahri",
+   "units": [
+    {
+     "id": "DA_Galio19",
+     "stars": 2,
+     "items": [],
+     "pos": 4
+    },
+    {
+     "id": "DA_KSante19",
+     "stars": 2,
+     "items": [],
+     "pos": 6
+    },
+    {
+     "id": "DA_Swain19",
+     "stars": 2,
+     "items": [],
+     "pos": 3
+    },
+    {
+     "id": "DA_Viego19",
+     "stars": 2,
+     "items": [],
+     "pos": 14
+    },
+    {
+     "id": "DA_Garen19",
+     "stars": 2,
+     "items": [],
+     "pos": 5
+    },
+    {
+     "id": "DA_19_Ahri",
+     "stars": 1,
+     "items": [
+      "Spear of Shojin",
+      "Rabadon's Deathcap",
+      "Jeweled Gauntlet"
+     ],
+     "pos": 21
+    },
+    {
+     "id": "DA_Leona19",
+     "stars": 1,
+     "items": [
+      "Warmog's Armor",
+      "Protector's Vow",
+      "Gargoyle Stoneplate"
+     ],
+     "pos": 1
+    },
+    {
+     "id": "DA_Mel19",
+     "stars": 2,
+     "items": [
+      "Void Staff",
+      "Morellonomicon",
+      "Spear of Shojin"
+     ],
+     "pos": 23
+    },
+    {
+     "id": "DA_Smeech19",
+     "stars": 2,
+     "items": [
+      "Sterak's Gage",
+      "Bloodthirster"
+     ],
+     "pos": 2
+    }
+   ],
+   "tabs": [
+    "set-19-ahri-yuumi",
+    "set-19-ahri-alune",
+    "set-19-foxtrot-ahri"
+   ],
+   "listed": false,
+   "grade": null,
+   "augment": null,
+   "updated": "2026-12-25",
+   "alternatives": []
+  },
+  {
+   "slug": "set-19-jazz-vayne",
+   "title": "Jazz Vayne",
+   "tier": "B",
+   "style": "4-Cost Fast 8",
+   "featured": "DA_Vayne19",
+   "units": [
+    {
+     "id": "DA_Smeech19",
+     "stars": 2,
+     "items": [],
+     "pos": 4
+    },
+    {
+     "id": "DA_Rell19",
+     "stars": 2,
+     "items": [
+      "Warmog's Armor",
+      "Protector's Vow",
+      "Crownguard"
+     ],
+     "pos": 5
+    },
+    {
+     "id": "DA_Vayne19",
+     "stars": 2,
+     "items": [
+      "Guinsoo's Rageblade",
+      "Infinity Edge",
+      "Last Whisper"
+     ],
+     "pos": 27
+    },
+    {
+     "id": "DA_Pyke19",
+     "stars": 2,
+     "items": [
+      "Edge of Night",
+      "Sterak's Gage"
+     ],
+     "pos": 20
+    },
+    {
+     "id": "DA_Vladimir19",
+     "stars": 2,
+     "items": [
+      "Blue Buff",
+      "Morellonomicon",
+      "Void Staff"
+     ],
+     "pos": 18
+    },
+    {
+     "id": "DA_Swain19",
+     "stars": 2,
+     "items": [],
+     "pos": 0
+    },
+    {
+     "id": "TFT19_Demonvision_InfernalIdol",
+     "stars": 2,
+     "items": [],
+     "pos": 1
+    },
+    {
+     "id": "DA_Galio19",
+     "stars": 2,
+     "items": [],
+     "pos": 2
+    },
+    {
+     "id": "DA_Yone19",
+     "stars": 2,
+     "items": [],
+     "pos": 3
+    },
+    {
+     "id": "DA_Samira19",
+     "stars": 2,
+     "items": [],
+     "pos": 26
+    }
+   ],
+   "tabs": [
+    "set-19-vayne-graves",
+    "set-19-ad-juggs-vayne",
+    "set-19-jazz-vayne"
+   ],
+   "listed": false,
+   "grade": null,
+   "augment": null,
+   "updated": "2026-12-25",
+   "alternatives": [
+    {
+     "id": "DA_Vayne19",
+     "items": [
+      "DA_Artifact_GoldCollector",
+      "DA_Artifact_GamblersBlade",
+      "DA_Artifact_NavoriFlickerblade"
+     ]
+    }
+   ]
+  },
+  {
+   "slug": "set-19-graves-juggs",
+   "title": "ReneGraves",
+   "tier": "C",
+   "style": "4-Cost Fast 8",
+   "featured": "DA_Graves19",
+   "units": [
+    {
+     "id": "TFT19_Maracas",
+     "stars": 2,
+     "items": [],
+     "pos": 8
+    },
+    {
+     "id": "DA_Taric19",
+     "stars": 2,
+     "items": [],
+     "pos": 27
+    },
+    {
+     "id": "DA_Samira19",
+     "stars": 2,
+     "items": [],
+     "pos": 21
+    },
+    {
+     "id": "DA_Evelynn19",
+     "stars": 2,
+     "items": [],
+     "pos": 25
+    },
+    {
+     "id": "DA_Yorick19",
+     "stars": 2,
+     "items": [],
+     "pos": 2
+    },
+    {
+     "id": "DA_Aurora19",
+     "stars": 2,
+     "items": [
+      "Morellonomicon",
+      "Spear of Shojin"
+     ],
+     "pos": 15
+    },
+    {
+     "id": "DA_Graves19",
+     "stars": 1,
+     "items": [
+      "Hand Of Justice",
+      "Striker's Flail",
+      "Sterak's Gage"
+     ],
+     "pos": 7
+    },
+    {
+     "id": "DA_Zac19",
+     "stars": 1,
+     "items": [
+      "Protector's Vow",
+      "Warmog's Armor",
+      "Evenshroud"
+     ],
+     "pos": 1
+    },
+    {
+     "id": "DA_Vi19",
+     "stars": 2,
+     "items": [],
+     "pos": 9
+    },
+    {
+     "id": "DA_Pyke19",
+     "stars": 2,
+     "items": [
+      "DA_ThiefsGloves"
+     ],
+     "pos": 16
+    }
+   ],
+   "tabs": [
+    "set-19-beach-rock",
+    "set-19-swiftstriker-graves",
+    "set-19-graves-juggs"
+   ],
+   "listed": false,
+   "grade": null,
+   "augment": null,
+   "updated": "2026-12-25",
+   "alternatives": [
+    {
+     "id": "DA_Graves19",
+     "items": [
+      "DA_Artifact_HellfireHatchet",
+      "DA_Artifact_TitanicHydra",
+      "DA_Artifact_DeathsDefiance"
+     ]
+    }
+   ]
+  }
+ ]
+}

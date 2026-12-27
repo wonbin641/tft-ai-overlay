@@ -1,0 +1,37 @@
+slots,rank,items,damage,dps,attacks,casts,missiles
+1,1,Deathblade,1974.47,197.45,7,1,16
+1,2,Giant Slayer,1840.92,184.09,8,1,16
+1,3,Infinity Edge,1813.74,181.37,7,1,16
+1,4,Last Whisper,1770.49,177.05,9,1,16
+1,5,Sterak's Gage,1597.08,159.71,7,1,16
+1,6,Hand Of Justice,1584.26,158.43,7,1,16
+1,7,Striker's Flail,1525.63,152.56,8,1,16
+1,8,Kraken's Fury,1518.65,151.86,8,1,16
+1,9,Jeweled Gauntlet,1483.57,148.36,7,1,16
+1,10,Red Buff,1481.56,148.16,10,1,17
+1,11,Guinsoo's Rageblade,1446.06,144.61,10,1,17
+1,12,Quicksilver,1417.72,141.77,9,1,17
+2,1,Deathblade + Giant Slayer,2914.49,291.45,8,1,16
+2,2,Deathblade + Deathblade,2894.68,289.47,7,1,16
+2,3,Deathblade + Last Whisper,2814.65,281.46,9,1,16
+2,4,Deathblade + Infinity Edge,2784.91,278.49,7,1,16
+2,5,Giant Slayer + Last Whisper,2754.53,275.45,10,1,17
+2,6,Giant Slayer + Giant Slayer,2715.8,271.58,9,1,17
+2,7,Giant Slayer + Infinity Edge,2697.65,269.76,8,1,16
+2,8,Infinity Edge + Last Whisper,2681.14,268.11,9,1,16
+2,9,Infinity Edge + Infinity Edge,2587.38,258.74,7,1,16
+2,10,Infinity Edge + Striker's Flail,2566.76,256.68,8,1,16
+2,11,Deathblade + Striker's Flail,2494.87,249.49,8,1,16
+2,12,Deathblade + Red Buff,2425.24,242.52,10,1,17
+3,1,Deathblade + Giant Slayer + Last Whisper,4263.45,426.35,10,1,17
+3,2,Deathblade + Deathblade + Giant Slayer,4200.3,420.03,8,1,16
+3,3,Deathblade + Giant Slayer + Giant Slayer,4188.26,418.83,9,1,17
+3,4,Giant Slayer + Infinity Edge + Last Whisper,4092.3,409.23,10,1,17
+3,5,Deathblade + Deathblade + Last Whisper,4065.22,406.52,9,1,16
+3,6,Deathblade + Giant Slayer + Infinity Edge,4054.41,405.44,8,1,16
+3,7,Deathblade + Infinity Edge + Last Whisper,4040.63,404.06,9,1,16
+3,8,Deathblade + Deathblade + Deathblade,3969.99,397.0,7,1,16
+3,9,Infinity Edge + Infinity Edge + Last Whisper,3969.06,396.91,9,1,16
+3,10,Deathblade + Infinity Edge + Striker's Flail,3942.84,394.28,8,1,16
+3,11,Deathblade + Deathblade + Infinity Edge,3941.95,394.19,7,1,16
+3,12,Giant Slayer + Giant Slayer + Infinity Edge,3907.43,390.74,9,1,17

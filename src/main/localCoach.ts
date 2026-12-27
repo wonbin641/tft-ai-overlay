@@ -5,13 +5,39 @@ import {
   DetectedScreenTelemetry,
   LatestMetaSnapshot,
   MetaCompEntry,
+  Set19ArtifactGuide,
+  Set19GalaxyRule,
+  Set19IntelPack,
+  Set19KrItemStat,
   SetLookupDictionary,
   UrgencyLevel,
 } from '../shared/types';
-import { OcrScanResult, matchDictionaryTerms, runWindowsOcr } from './localOcr';
+import {
+  OcrLineBox,
+  OcrScanResult,
+  RunWindowsOcrOptions,
+  matchDictionaryTerms,
+  runWindowsOcr,
+} from './localOcr';
+import {
+  CollabNarrowResult,
+  computeGalaxyCompAdjustment,
+  detectArtifactsFromLines,
+  detectEmblemsFromLines,
+  detectGalaxyFromLines,
+  findKrHighValueShopHits,
+  getSimBestItemsForCarry,
+  narrowCollabGroups,
+} from './set19Intel';
 
 export interface OcrRunner {
-  (pngBuffer: Buffer, projectRoot: string): Promise<OcrScanResult>;
+  (pngBuffer: Buffer, projectRoot: string, options?: RunWindowsOcrOptions): Promise<OcrScanResult>;
+}
+
+export interface AnalyzeExtraOptions {
+  intel?: Set19IntelPack | null;
+  hudCropMode?: boolean;
+  captureTargetKind?: 'tft_window' | 'display';
 }
 
 interface PreviousTurnMemory {
@@ -19,13 +45,14 @@ interface PreviousTurnMemory {
   level: number | null;
   gold: number | null;
   matchedCompName: string | null;
+  detectedGalaxy: string | null;
 }
 
 const FALLBACK_SET19_TRAITS = [
   '전쟁기계', '무법자', '안무가', '일류 비트', '클래식', '경호대', '재주꾼',
   '학살자', '비전 마법사', 'K/DA', 'True Damage', 'HEARTSTEEL', '펜타킬',
   '재즈', 'EDM', '스타 제조기', '비치 팝', '하이퍼팝', '고풍', 'Ionic Spark',
-  '앙코르', '변덕쟁이', '거물', 'R&B',
+  '앙코르', '콜라보', '매니저', '신동', '프론트맨', '락', 'R&B', '고스족',
 ];
 
 const FALLBACK_SET19_CHAMPIONS = [
@@ -37,11 +64,14 @@ const FALLBACK_SET19_CHAMPIONS = [
   '스미치', '소나', '라칸', '리 신', '티모', '트위스티드 페이트', '니달리', '바이',
   '바루스', '직스', '니코', '카밀', '레나타 글라스크', '트리스타나', '브라움', '스웨인',
   '일라오이', '파이크', '나르', '신드라', '케인', '갈리오', '루시안', '미스 포츈',
+  '이즈리얼', '세나', '티버', '문도 박사', '자야', '오공', '잔나', '제리', '누누와 윌럼프',
+  '내셔 남작', '알리스타', '알룬', '로크', '유나라', '엘리스',
 ];
 
 function getDictionaries(
   meta: LatestMetaSnapshot | null,
-  lookup: SetLookupDictionary | null
+  lookup: SetLookupDictionary | null,
+  intel?: Set19IntelPack | null
 ): { champions: string[]; traits: string[]; augments: string[] } {
   const champSet = new Set<string>(FALLBACK_SET19_CHAMPIONS);
   const traitSet = new Set<string>(FALLBACK_SET19_TRAITS);
@@ -54,6 +84,16 @@ function getDictionaries(
     }
     for (const t of lookup.traits) traitSet.add(t);
     for (const a of lookup.augments) augmentSet.add(a);
+  }
+
+  if (intel) {
+    for (const g of intel.collabGroups || []) {
+      for (const ch of g.champions) champSet.add(ch);
+    }
+    for (const u of Object.keys(intel.krChallenger?.units || {})) {
+      const clean = u.replace(/\(.*\)$/, '');
+      if (clean.length >= 2) champSet.add(clean);
+    }
   }
 
   if (meta) {
@@ -72,26 +112,63 @@ function getDictionaries(
   };
 }
 
+function selectRegionLines(
+  lines: OcrLineBox[],
+  roiTag: string,
+  fallbackPredicate: (l: OcrLineBox) => boolean
+): OcrLineBox[] {
+  const byTag = lines.filter((l) => l.roi === roiTag);
+  if (byTag.length > 0) return byTag;
+  return lines.filter(fallbackPredicate);
+}
+
 /**
- * OCR 결과와 바운딩 박스 좌표를 바탕으로 TFT 인게임 상태(스테이지/레벨/골드/특성/상점/증강) 추출
+ * OCR 결과와 바운딩 박스 좌표(또는 HUD ROI 태그)를 바탕으로
+ * TFT 인게임 상태(스테이지/레벨/골드/특성/상점/증강/은하계/유물/상징/콜라보) 추출
  */
 export function extractTelemetryFromOcr(
   ocr: OcrScanResult,
   sourceName: string,
   meta: LatestMetaSnapshot | null,
-  lookup: SetLookupDictionary | null
+  lookup: SetLookupDictionary | null,
+  intel: Set19IntelPack | null = null,
+  captureTargetKind?: 'tft_window' | 'display'
 ): DetectedScreenTelemetry {
-  const dicts = getDictionaries(meta, lookup);
+  const dicts = getDictionaries(meta, lookup, intel);
 
-  const topCenterLines = ocr.lines.filter((l) => l.ny <= 0.14 && l.nx >= 0.2 && l.nx <= 0.8);
-  const leftTraitLines = ocr.lines.filter((l) => l.nx <= 0.25 && l.ny >= 0.08 && l.ny <= 0.8);
-  const bottomLeftLines = ocr.lines.filter((l) => l.nx <= 0.3 && l.ny >= 0.72);
-  const bottomGoldLines = ocr.lines.filter(
+  const topCenterLines = selectRegionLines(
+    ocr.lines,
+    'topBar',
+    (l) => l.ny <= 0.14 && l.nx >= 0.2 && l.nx <= 0.8
+  );
+  const leftTraitLines = selectRegionLines(
+    ocr.lines,
+    'leftTraits',
+    (l) => l.nx <= 0.25 && l.ny >= 0.08 && l.ny <= 0.8
+  );
+  const bottomLeftLines = selectRegionLines(
+    ocr.lines,
+    'bottomLeft',
+    (l) => l.nx <= 0.3 && l.ny >= 0.72
+  );
+  const bottomGoldLines = selectRegionLines(
+    ocr.lines,
+    'bottomGold',
     (l) => l.nx >= 0.36 && l.nx <= 0.66 && l.ny >= 0.74 && l.ny <= 0.91
   );
-  const bottomShopLines = ocr.lines.filter((l) => l.ny >= 0.82 && l.nx >= 0.18 && l.nx <= 0.88);
-  const rightHpLines = ocr.lines.filter((l) => l.nx >= 0.78 && l.ny >= 0.1 && l.ny <= 0.88);
-  const centerModalLines = ocr.lines.filter(
+  const bottomShopLines = selectRegionLines(
+    ocr.lines,
+    'bottomShop',
+    (l) => l.ny >= 0.82 && l.nx >= 0.18 && l.nx <= 0.88
+  );
+  const rightHpLines = selectRegionLines(
+    ocr.lines,
+    'rightPlayers',
+    (l) => l.nx >= 0.78 && l.ny >= 0.1 && l.ny <= 0.88
+  );
+  const centerModalLines = selectRegionLines(
+    ocr.lines,
+    'centerModal',
     (l) => l.nx >= 0.12 && l.nx <= 0.88 && l.ny >= 0.16 && l.ny <= 0.78
   );
 
@@ -182,9 +259,24 @@ export function extractTelemetryFromOcr(
     /증강.*선택|증강체|아이템\s*모루|선택하세요|새로고침\s*\(\d\)/.test(centerText) ||
     detectedAugments.length >= 2;
 
-  const isGameWindowTitle = /league of legends|teamfight tactics|전략적 팀 전투|롤토체스/i.test(
-    sourceName
+  // 8. 세트 19 전용 텔레메트리 (은하계 / 오른 유물 / 상징 / 콜라보 확정 풀)
+  const galaxyRule = detectGalaxyFromLines(
+    [...topCenterLines, ...centerModalLines].map((l) => l.text),
+    intel
   );
+  const artifactHits = detectArtifactsFromLines(
+    [...centerModalLines, ...leftTraitLines, ...ocr.lines].map((l) => l.text),
+    intel
+  );
+  const emblemHits = detectEmblemsFromLines(
+    [...centerModalLines, ...leftTraitLines, ...ocr.lines].map((l) => l.text),
+    intel
+  );
+  const collabNarrow = narrowCollabGroups(detectedChampions, activeTraits, intel);
+
+  const isGameWindowTitle =
+    captureTargetKind === 'tft_window' ||
+    /tftclient|league of legends|teamfight tactics|전략적 팀 전투|롤토체스/i.test(sourceName);
   const tftSignals =
     (stage ? 2 : 0) +
     (level !== null ? 2 : 0) +
@@ -192,6 +284,9 @@ export function extractTelemetryFromOcr(
     (activeTraits.length > 0 ? 2 : 0) +
     (shopChampions.length >= 2 ? 2 : 0) +
     (augmentSelectionOpen ? 2 : 0) +
+    (galaxyRule ? 2 : 0) +
+    (artifactHits.length > 0 ? 1 : 0) +
+    (emblemHits.length > 0 ? 1 : 0) +
     (/경험치\s*구매|새로고침|상점\s*잠금/.test(ocr.fullText) ? 2 : 0);
 
   const isLikelyTft = isGameWindowTitle || tftSignals >= 3;
@@ -207,6 +302,12 @@ export function extractTelemetryFromOcr(
     detectedChampions: detectedChampions.slice(0, 10),
     augmentSelectionOpen,
     detectedAugments,
+    detectedGalaxy: galaxyRule?.nameKo || null,
+    detectedArtifacts: artifactHits.map((a) => a.nameKo),
+    detectedEmblems: emblemHits.map((e) => e.nameKo),
+    collabMatchSummary: collabNarrow?.summary || null,
+    captureTargetKind,
+    ocrMode: ocr.ocrMode || 'full_frame',
     matchedCompName: null,
     ocrLineCount: ocr.lines.length,
     ocrElapsedMs: ocr.elapsedMs,
@@ -215,9 +316,20 @@ export function extractTelemetryFromOcr(
 
 function scoreMatchingComps(
   telemetry: DetectedScreenTelemetry,
-  meta: LatestMetaSnapshot | null
-): Array<{ comp: MetaCompEntry; score: number; matchedUnits: string[]; matchedTraits: string[] }> {
+  meta: LatestMetaSnapshot | null,
+  intel: Set19IntelPack | null,
+  activeGalaxy: Set19GalaxyRule | null,
+  emblemHits: Set19KrItemStat[]
+): Array<{
+  comp: MetaCompEntry;
+  score: number;
+  matchedUnits: string[];
+  matchedTraits: string[];
+  galaxyNote: string | null;
+}> {
   if (!meta?.consensusComps?.length) return [];
+
+  const emblemTraitNames = emblemHits.map((e) => e.nameKo.replace(/\s*상징$/, '').trim());
 
   const scored = meta.consensusComps.map((comp) => {
     const matchedUnits = comp.units.filter((u) => telemetry.detectedChampions.includes(u));
@@ -230,9 +342,39 @@ function scoreMatchingComps(
       ? 2.2
       : 0;
     const tierBonus = comp.tier === 'S' ? 1.4 : comp.tier === 'A' ? 0.7 : 0;
-    const score = matchedTraits.length * 3.2 + matchedUnits.length * 2.0 + carryBonus + tierBonus;
 
-    return { comp, score, matchedUnits, matchedTraits };
+    // 세트 19 은하계 가중치 (dao-tft 25개 은하계 규칙)
+    const galaxyAdj = computeGalaxyCompAdjustment(comp, activeGalaxy);
+
+    // 감지된 상징과 조합 특성 일치 시 강력한 보너스
+    const emblemBonus = emblemTraitNames.some(
+      (et) =>
+        et.length >= 2 &&
+        (comp.traits.includes(et) || comp.name.includes(et))
+    )
+      ? 2.8
+      : 0;
+
+    // KR 챌린저 19.2 핵심 기물 고밸류 보너스
+    let krBonus = 0;
+    if (intel?.krChallenger?.units) {
+      const carryName = comp.coreBuilds[0]?.champion;
+      const carryStat = carryName ? intel.krChallenger.units[carryName] : undefined;
+      if (carryStat && carryStat.games >= 200 && carryStat.avgPlacement <= 3.85) {
+        krBonus = 0.5;
+      }
+    }
+
+    const score =
+      matchedTraits.length * 3.2 +
+      matchedUnits.length * 2.0 +
+      carryBonus +
+      tierBonus +
+      galaxyAdj.delta +
+      emblemBonus +
+      krBonus;
+
+    return { comp, score, matchedUnits, matchedTraits, galaxyNote: galaxyAdj.reason };
   });
 
   scored.sort((a, b) => b.score - a.score || (a.comp.avgPlacement ?? 5) - (b.comp.avgPlacement ?? 5));
@@ -311,16 +453,18 @@ function formatByPersona(
 }
 
 /**
- * OCR 텔레메트리 + 최신 19.2b 멀티사이트 메타 데이터를 조합해 100% 로컬(무API) 실전 훈수 생성
+ * OCR 텔레메트리 + 최신 19.2b 멀티사이트 메타 + 세트 19 커뮤니티 인텔리전스(은하계·콜라보·유물·KR챌린저·시뮬DPS)를
+ * 조합해 100% 로컬(무API) 실전 훈수 생성
  */
 export function buildLocalAdviceFromTelemetry(
   telemetry: DetectedScreenTelemetry,
   config: AppConfig,
   meta: LatestMetaSnapshot | null,
   previousTurn: PreviousTurnMemory | null,
-  sourceName: string
+  sourceName: string,
+  intel: Set19IntelPack | null = null
 ): CoachingAdvice {
-  const patchLabel = meta?.anchor.effectivePatch || '최신';
+  const patchLabel = meta?.anchor.effectivePatch || intel?.effectivePatch || '최신';
   const topMetaComp = meta?.consensusComps?.[0] || null;
   const secondMetaComp = meta?.consensusComps?.[1] || null;
 
@@ -333,7 +477,7 @@ export function buildLocalAdviceFromTelemetry(
       : '메타 탭에서 최신 패치 추천 조합을 확인해 보세요.';
 
     const actionItems = [
-      '롤토체스 인게임 화면(테두리 없는 창 모드 권장)을 띄운 뒤 단축키를 눌러주세요.',
+      '롤토체스 인게임 화면(TFTClient-Win64-Shipping.exe / 테두리 없는 창 모드 권장)을 띄운 뒤 단축키를 눌러주세요.',
       topMetaComp
         ? `${patchLabel} 추천 1티어: ${topMetaComp.name} (${topMetaComp.playstyle}, 핵심 기물: ${topMetaComp.units.slice(0, 5).join(', ')})`
         : '우측 상단 메타 탭에서 최신 패치 통계를 동기화해 두세요.',
@@ -360,12 +504,41 @@ export function buildLocalAdviceFromTelemetry(
     };
   }
 
+  // 은하계 기억 유지 (초반에 은하계를 한 번 인식하면 같은 판 동안 계속 활용)
+  const effectiveGalaxyName =
+    telemetry.detectedGalaxy ||
+    (config.rememberMatchContext ? previousTurn?.detectedGalaxy || null : null);
+  const activeGalaxy: Set19GalaxyRule | null =
+    effectiveGalaxyName && intel
+      ? intel.galaxies.find((g) => g.nameKo === effectiveGalaxyName) || null
+      : null;
+  if (activeGalaxy && !telemetry.detectedGalaxy) {
+    telemetry.detectedGalaxy = activeGalaxy.nameKo;
+  }
+
+  // 감지된 유물·상징·콜라보 객체 복원
+  const artifactGuides: Set19ArtifactGuide[] = (telemetry.detectedArtifacts || [])
+    .map((name) => intel?.artifacts.find((a) => a.nameKo === name))
+    .filter((a): a is Set19ArtifactGuide => Boolean(a));
+  const emblemStats: Set19KrItemStat[] = (telemetry.detectedEmblems || [])
+    .map((name) => intel?.krChallenger.emblems.find((e) => e.nameKo === name))
+    .filter((e): e is Set19KrItemStat => Boolean(e));
+  const collabResult: CollabNarrowResult | null = narrowCollabGroups(
+    telemetry.detectedChampions,
+    telemetry.activeTraits,
+    intel
+  );
+  if (collabResult && !telemetry.collabMatchSummary) {
+    telemetry.collabMatchSummary = collabResult.summary;
+  }
+
   // 2. 인게임 상황 요약 문자열 구성
   const summaryParts: string[] = [];
   if (telemetry.stage) summaryParts.push(`${telemetry.stage} 스테이지`);
   if (telemetry.level !== null) summaryParts.push(`레벨 ${telemetry.level}`);
   if (telemetry.gold !== null) summaryParts.push(`${telemetry.gold}골드`);
   if (telemetry.hp !== null) summaryParts.push(`체력 ${telemetry.hp}`);
+  if (activeGalaxy) summaryParts.push(`은하계: ${activeGalaxy.nameKo}`);
   if (telemetry.activeTraits.length > 0) {
     summaryParts.push(`특성: ${telemetry.activeTraits.slice(0, 3).join('·')}`);
   }
@@ -374,8 +547,10 @@ export function buildLocalAdviceFromTelemetry(
       ? summaryParts.join(' · ')
       : `롤토체스 인게임 분석 (${patchLabel} 메타 기준)`;
 
-  // 3. 19.2b 멀티사이트 조합 매칭
-  const rankedComps = config.autoInjectLatestMeta ? scoreMatchingComps(telemetry, meta) : [];
+  // 3. 19.2b 멀티사이트 + 은하계/상징/KR챌린저 가중 조합 매칭
+  const rankedComps = config.autoInjectLatestMeta
+    ? scoreMatchingComps(telemetry, meta, intel, activeGalaxy, emblemStats)
+    : [];
   const bestMatch = rankedComps[0] && rankedComps[0].score >= 2.0 ? rankedComps[0] : null;
   const activeComp = bestMatch?.comp || (config.autoInjectLatestMeta ? topMetaComp : null);
   if (activeComp) {
@@ -471,9 +646,60 @@ export function buildLocalAdviceFromTelemetry(
     }
   }
 
-  // 4-C. 최신 19.2b 멀티사이트 메타 조합 & 핵심 아이템 가이드
+  // 4-C. 세트 19 특화 인텔리전스 (오른 유물 32종 · 상징 KR 챌린저 · 콜라보 40세트 · 은하계 25종)
+  if (artifactGuides.length > 0) {
+    const art = artifactGuides[0];
+    const topHolders = art.holders.slice(0, 2);
+    const holderStr = topHolders
+      .map((h) => `${h.champion}(${h.pairItems.slice(0, 2).join('+')})`)
+      .join(', ');
+    const krStr = art.krAvgPlacement ? ` · KR챌 평균 ${art.krAvgPlacement}등` : '';
+    const artTip = `유물 [${art.nameKo}](${art.tier}티어${krStr}) → 추천 장착: ${holderStr}`;
+    actionItems.push(artTip);
+    speechSegments.push(
+      `오른 유물 ${art.nameKo}가 감지됐습니다. ${topHolders[0]?.champion || '메인 캐리'}에게 주면 효율이 가장 좋습니다.`
+    );
+    if (!headline) {
+      headline = `유물 [${art.nameKo}] 포착! ${topHolders[0]?.champion || '핵심 캐리'} 장착 추천`;
+    }
+  }
+
+  if (emblemStats.length > 0) {
+    const emb = emblemStats[0];
+    const embTip = `상징 [${emb.nameKo}](KR챌 19.2 평균 ${emb.avgPlacement}등 · 순방 ${emb.top4Rate}%) → 추천 장착: ${emb.topHolders.slice(0, 3).join(', ')}`;
+    actionItems.push(embTip);
+    speechSegments.push(
+      `${emb.nameKo}은 한국 챌린저 평균 ${emb.avgPlacement}등 고밸류 상징입니다. ${emb.topHolders[0] || '핵심 기물'} 쪽으로 방향을 잡으세요.`
+    );
+  }
+
+  if (collabResult) {
+    const remainStr =
+      collabResult.remainingChampions.length > 0
+        ? `남은 콜라보 기물: ${collabResult.remainingChampions.join(', ')}`
+        : '핵심 콜라보 풀 확보 완료';
+    const collabTip = `${collabResult.summary} — ${remainStr} (+고정 소나)`;
+    actionItems.push(collabTip);
+    if (collabResult.matchedGroupCount === 1) {
+      speechSegments.push(
+        `이번 판 콜라보 조합이 확정됐습니다! 남은 ${collabResult.remainingChampions.slice(0, 3).join(', ')} 기물을 챙기세요.`
+      );
+    }
+  }
+
+  if (activeGalaxy && activeGalaxy.koAdvice) {
+    actionItems.push(`은하계 [${activeGalaxy.nameKo}]: ${activeGalaxy.koAdvice}`);
+    if (activeGalaxy.favoredStyles.length > 0 && speechSegments.length < 3) {
+      speechSegments.push(`${activeGalaxy.nameKo} 은하계라 ${activeGalaxy.koAdvice}.`);
+    }
+  }
+
+  // 4-D. 최신 19.2b 멀티사이트 메타 조합 & 19.2b 전투 시뮬레이션 최적 3신기 가이드
   if (activeComp) {
     const shopHits = telemetry.shopChampions.filter((u) => activeComp.units.includes(u));
+    const krEliteHits = findKrHighValueShopHits(telemetry.shopChampions, intel).filter(
+      (u) => !shopHits.includes(u.nameKo.replace(/\(.*\)$/, ''))
+    );
     const carryBuild = activeComp.coreBuilds[0];
     const tankBuild = activeComp.coreBuilds[1];
 
@@ -488,12 +714,23 @@ export function buildLocalAdviceFromTelemetry(
       actionItems.push(shopTip);
       speechSegments.push(shopTip);
       urgency = 'high';
+    } else if (krEliteHits.length > 0) {
+      const elite = krEliteHits[0];
+      const eliteTip = `상점에 KR 챌린저 19.2 최상위 기물 [${elite.nameKo}](평균 ${elite.avgPlacement}등 · 순방 ${elite.top4Rate}%) 출현! 밸류 보강으로 즉시 매수 고려하세요.`;
+      actionItems.push(eliteTip);
+      speechSegments.push(`상점에 한국 챌린저 평균 ${elite.avgPlacement}등 고밸류 기물 ${elite.nameKo}가 떴습니다!`);
+      urgency = 'high';
     }
 
     if (carryBuild) {
+      const simBest = getSimBestItemsForCarry(carryBuild.champion, intel);
+      const simSuffix =
+        simBest && simBest.bestItemsTank.length === 3
+          ? ` (19.2b DPS 시뮬 최적: ${simBest.bestItemsTank.join(' / ')})`
+          : '';
       const itemTip = `${activeComp.name}(${activeComp.sourceCount}개 사이트 · 평균 ${activeComp.avgPlacement ?? '-'}등): 메인 캐리 ${carryBuild.champion}에게 [${carryBuild.items.join(' / ')}]${
         tankBuild ? `, 탱커 ${tankBuild.champion}에게 [${tankBuild.items.slice(0, 2).join(' / ')}]` : ''
-      }를 우선 만드세요.`;
+      } 우선${simSuffix}`;
       actionItems.push(itemTip);
       speechSegments.push(
         `${activeComp.name} 조합 기준, ${carryBuild.champion} 핵심템은 ${carryBuild.items.slice(0, 2).join(', ')}부터 합치세요.`
@@ -505,9 +742,9 @@ export function buildLocalAdviceFromTelemetry(
     }
   }
 
-  // 4-D. 19.2 / 19.2b 패치 노트 특이사항 반영
+  // 4-E. 19.2 / 19.2b 패치 노트 특이사항 반영
   const patchHint = findRelevantPatchNotes(telemetry, activeComp, meta);
-  if (patchHint && actionItems.length < 4) {
+  if (patchHint && actionItems.length < 5) {
     actionItems.push(patchHint);
   }
 
@@ -526,7 +763,6 @@ export function buildLocalAdviceFromTelemetry(
   }
 
   if (config.customNote && config.customNote.trim()) {
-    // 사용자 메모가 있을 경우 체크리스트 힌트로 반영
     if (/피\s*관리|연승/.test(config.customNote)) {
       actionItems.push('메모 반영: 초반 피 관리를 위해 대기석 아이템을 아끼지 말고 즉시 조합해 연승을 노리세요.');
     } else if (/리롤|3성/.test(config.customNote)) {
@@ -549,7 +785,7 @@ export function buildLocalAdviceFromTelemetry(
     stageSummary,
     headline,
     urgency,
-    actionItems: actionItems.slice(0, 4),
+    actionItems: actionItems.slice(0, 5),
     spokenScript,
     telemetry,
   };
@@ -579,16 +815,28 @@ export class LocalTftCoach {
     config: AppConfig,
     projectRoot: string,
     meta: LatestMetaSnapshot | null,
-    lookup: SetLookupDictionary | null
+    lookup: SetLookupDictionary | null,
+    extra: AnalyzeExtraOptions = {}
   ): Promise<{ advice: CoachingAdvice; turnCount: number }> {
-    const ocr = await this.ocrRunner(pngBuffer, projectRoot);
-    const telemetry = extractTelemetryFromOcr(ocr, sourceName, meta, lookup);
+    const intel = extra.intel ?? null;
+    const ocr = await this.ocrRunner(pngBuffer, projectRoot, {
+      hudCropMode: Boolean(extra.hudCropMode),
+    });
+    const telemetry = extractTelemetryFromOcr(
+      ocr,
+      sourceName,
+      meta,
+      lookup,
+      intel,
+      extra.captureTargetKind
+    );
     const advice = buildLocalAdviceFromTelemetry(
       telemetry,
       config,
       meta,
       config.rememberMatchContext ? this.previousTurn : null,
-      sourceName
+      sourceName,
+      intel
     );
 
     if (config.rememberMatchContext) {
@@ -598,6 +846,7 @@ export class LocalTftCoach {
         level: telemetry.level,
         gold: telemetry.gold,
         matchedCompName: telemetry.matchedCompName,
+        detectedGalaxy: telemetry.detectedGalaxy || this.previousTurn?.detectedGalaxy || null,
       };
     } else {
       this.turnCount = 1;

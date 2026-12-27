@@ -40,7 +40,6 @@
     statusText: document.getElementById('status-text'),
     statusDetail: document.getElementById('status-detail'),
 
-    engineChips: Array.from(document.querySelectorAll('.engine-chip')),
     geminiBridgeCard: document.getElementById('gemini-bridge-card'),
     bridgeStatusText: document.getElementById('bridge-status-text'),
     bridgeSetupGuide: document.getElementById('bridge-setup-guide'),
@@ -86,7 +85,6 @@
     subtitleActiveRow: document.getElementById('subtitle-active-row'),
     btnHideSubtitle: document.getElementById('btn-hide-subtitle'),
     captureSourceLabel: document.getElementById('capture-source-label'),
-    ocrTelemetryChips: document.getElementById('ocr-telemetry-chips'),
     captureThumbnail: document.getElementById('capture-thumbnail'),
 
     metaPatchTitle: document.getElementById('meta-patch-title'),
@@ -105,9 +103,7 @@
     btnResetHotkeys: document.getElementById('btn-reset-hotkeys'),
     hotkeyFeedback: document.getElementById('hotkey-feedback'),
 
-    cfgCoachEngine: document.getElementById('cfg-coach-engine'),
     cfgGeminiNewChat: document.getElementById('cfg-gemini-new-chat'),
-    cfgGeminiFallbackOcr: document.getElementById('cfg-gemini-fallback-ocr'),
     cfgOutputMode: document.getElementById('cfg-output-mode'),
     cfgPersona: document.getElementById('cfg-persona'),
     cfgTextPosition: document.getElementById('cfg-text-position'),
@@ -412,32 +408,6 @@
     } else {
       el.savedCaptureRow.classList.add('hidden');
     }
-
-    // 로컬 OCR 인식 텔레메트리 칩 표시
-    el.ocrTelemetryChips.innerHTML = '';
-    const tel = entry.advice.telemetry;
-    if (tel) {
-      const chips = [];
-      if (tel.captureTargetKind === 'tft_window') chips.push('🎮 TFT 창 타깃');
-      if (tel.stage) chips.push(`스테이지 ${tel.stage}`);
-      if (tel.level !== null) chips.push(`레벨 ${tel.level}`);
-      if (tel.gold !== null) chips.push(`${tel.gold}골드`);
-      if (tel.detectedGalaxy) chips.push(`🌌 은하계: ${tel.detectedGalaxy}`);
-      if (tel.activeTraits?.length) chips.push(`특성: ${tel.activeTraits.join(', ')}`);
-      if (tel.shopChampions?.length) chips.push(`상점: ${tel.shopChampions.join(', ')}`);
-      if (tel.detectedArtifacts?.length) chips.push(`🏺 유물: ${tel.detectedArtifacts.join(', ')}`);
-      if (tel.detectedEmblems?.length) chips.push(`🏅 상징: ${tel.detectedEmblems.join(', ')}`);
-      if (tel.collabMatchSummary) chips.push(`🎵 ${tel.collabMatchSummary}`);
-      if (tel.matchedCompName) chips.push(`매칭 덱: ${tel.matchedCompName}`);
-      const modeLabel = tel.ocrMode === 'hud_roi' ? 'HUD-ROI' : '전체';
-      chips.push(`${modeLabel} OCR ${tel.ocrElapsedMs}ms (${tel.ocrLineCount}줄)`);
-      chips.forEach((txt) => {
-        const s = document.createElement('span');
-        s.className = 'ocr-chip';
-        s.textContent = txt;
-        el.ocrTelemetryChips.appendChild(s);
-      });
-    }
   }
 
   function renderHistory(entries) {
@@ -622,9 +592,7 @@
 
     el.cfgAutoSaveCaptures.checked = cfg.autoSaveCaptures !== false;
     el.cfgCaptureDirLabel.textContent = state?.captureSaveDir || 'Pictures\\TFT-Captures';
-    el.cfgCoachEngine.value = cfg.coachEngine || 'gemini_app';
     el.cfgGeminiNewChat.checked = cfg.geminiNewChatOnReset !== false;
-    el.cfgGeminiFallbackOcr.checked = Boolean(cfg.geminiFallbackToLocalOcr);
     el.cfgOutputMode.value = cfg.outputMode;
     el.cfgPersona.value = cfg.persona;
     el.cfgTextPosition.value = cfg.overlayTextPosition;
@@ -698,35 +666,23 @@
         : '음성 훈수'
     }`;
 
-    el.engineChips.forEach((chip) => {
-      chip.classList.toggle('active', chip.dataset.coachEngine === (cfg.coachEngine || 'gemini_app'));
-    });
-
-    const isGeminiMode = (cfg.coachEngine || 'gemini_app') === 'gemini_app';
-    el.geminiBridgeCard.classList.toggle('hidden', !isGeminiMode);
-    if (isGeminiMode) {
-      const br = snapshot.geminiBridge;
-      if (br?.connected && br.geminiTabOpen) {
-        el.bridgeStatusText.textContent = `🟢 Gemini 앱 연결됨 (${br.browserLabel || '브라우저'})`;
-        el.bridgeStatusText.className = 'bridge-status-text ok';
-        el.bridgeSetupGuide.classList.add('hidden');
-      } else if (br?.connected) {
-        el.bridgeStatusText.textContent = `🟡 브릿지 연결됨 (${br.browserLabel || '브라우저'} · F10 시 Gemini 탭 자동 오픈)`;
-        el.bridgeStatusText.className = 'bridge-status-text warn';
-        el.bridgeSetupGuide.classList.add('hidden');
-      } else {
-        el.bridgeStatusText.textContent = '🟠 Chrome/Edge 브릿지 확장 연결 필요 (1회 설정)';
-        el.bridgeStatusText.className = 'bridge-status-text warn';
-        el.bridgeSetupGuide.classList.remove('hidden');
-      }
-      el.engineHeroBadge.textContent = '🤖 API 키 불필요 · 캡처 → Gemini 앱 자동 업로드 → 음성/자막 훈수';
-      el.emptyDesc.textContent =
-        '롤토체스 화면을 캡처해 Chrome/Edge에 로그인된 Gemini 앱에 자동 업로드하고, Gemini의 실제 화면 분석 훈수를 한국어 음성 또는 게임 위 투명 자막으로 읽어줍니다.';
+    const br = snapshot.geminiBridge;
+    if (br?.connected && br.geminiTabOpen) {
+      el.bridgeStatusText.textContent = `🟢 Gemini 앱 연결됨 (${br.browserLabel || '브라우저'})`;
+      el.bridgeStatusText.className = 'bridge-status-text ok';
+      el.bridgeSetupGuide.classList.add('hidden');
+    } else if (br?.connected) {
+      el.bridgeStatusText.textContent = `🟡 브릿지 연결됨 (${br.browserLabel || '브라우저'} · ${cfg.hotkeyCapture} 시 Gemini 탭 자동 오픈)`;
+      el.bridgeStatusText.className = 'bridge-status-text warn';
+      el.bridgeSetupGuide.classList.add('hidden');
     } else {
-      el.engineHeroBadge.textContent = '⚡ 완전 오프라인 · 로컬 7대 HUD-OCR + 19.2b 메타·세트19 인텔';
-      el.emptyDesc.textContent =
-        '브라우저 연결 없이 Windows 한국어 HUD-OCR과 19.2b 메타·은하계·콜라보·유물 데이터로 즉시 로컬 훈수를 제공합니다.';
+      el.bridgeStatusText.textContent = '🟠 Edge/Chrome 브릿지 확장 연결 필요 (1회 설정)';
+      el.bridgeStatusText.className = 'bridge-status-text warn';
+      el.bridgeSetupGuide.classList.remove('hidden');
     }
+    el.engineHeroBadge.textContent = '🤖 API 키 불필요 · 최고화질 캡처 → Gemini 앱 자동 업로드 → 음성/자막 훈수';
+    el.emptyDesc.textContent =
+      '롤토체스 화면을 원본 최고화질로 자동 저장하고 Edge/Chrome에 로그인된 Gemini 앱에 자동 업로드해 한국어 음성 또는 게임 위 투명 자막으로 읽어줍니다.';
 
     el.outputModeChips.forEach((chip) => {
       chip.classList.toggle('active', chip.dataset.outputMode === cfg.outputMode);
@@ -804,14 +760,6 @@
     el.hotkeyFeedback.classList.remove('hidden');
   });
 
-  // 분석 엔진 전환 (Gemini 웹 앱 vs 로컬 HUD-OCR)
-  el.engineChips.forEach((chip) => {
-    chip.addEventListener('click', async () => {
-      const updated = await api.updateConfig({ coachEngine: chip.dataset.coachEngine });
-      applyStateSnapshot(updated);
-    });
-  });
-
   el.btnOpenCaptures.addEventListener('click', () => void api.openCaptureFolder());
   el.btnOpenCapturesInline.addEventListener('click', () => void api.openCaptureFolder());
   el.btnOpenCapturesSettings.addEventListener('click', () => void api.openCaptureFolder());
@@ -828,10 +776,10 @@
     }
   });
   el.btnCopyChromeUrl.addEventListener('click', async () => {
-    await api.copyTextToClipboard('chrome://extensions');
+    await api.copyTextToClipboard('edge://extensions');
     el.btnCopyChromeUrl.textContent = '✓ 복사됨 (주소창에 붙여넣기)';
     setTimeout(() => {
-      el.btnCopyChromeUrl.textContent = '📋 chrome://extensions 복사';
+      el.btnCopyChromeUrl.textContent = '📋 edge://extensions 복사';
     }, 1600);
   });
 
@@ -913,9 +861,7 @@
   function collectSettingsFromForm() {
     return {
       autoSaveCaptures: el.cfgAutoSaveCaptures.checked,
-      coachEngine: el.cfgCoachEngine.value,
       geminiNewChatOnReset: el.cfgGeminiNewChat.checked,
-      geminiFallbackToLocalOcr: el.cfgGeminiFallbackOcr.checked,
       outputMode: el.cfgOutputMode.value,
       persona: el.cfgPersona.value,
       overlayTextPosition: el.cfgTextPosition.value,

@@ -8,17 +8,10 @@ import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
 
 const { ConfigStore, sanitizeConfig, normalizeAccelerator, DEFAULT_CONFIG } = require('../dist/main/configStore.js');
-const { decomposeHangul, jamoSimilarity, matchDictionaryTerms } = require('../dist/main/localOcr.js');
-const { extractTelemetryFromOcr, buildLocalAdviceFromTelemetry, LocalTftCoach } = require('../dist/main/localCoach.js');
 const { checkPostPatchFreshness, computePostPatchWindowDays, isPatchAtLeast, mergeMultiSourceComps } = require('../dist/main/metaFilter.js');
 const { encodeRgbaToPng } = require('../dist/main/trayIcon.js');
 const {
   loadSet19Intel,
-  detectGalaxyFromLines,
-  detectArtifactsFromLines,
-  detectEmblemsFromLines,
-  narrowCollabGroups,
-  computeGalaxyCompAdjustment,
   findKrHighValueShopHits,
   getSimBestItemsForCarry,
 } = require('../dist/main/set19Intel.js');
@@ -29,7 +22,7 @@ const {
   parseGeminiCoachingReply,
 } = require('../dist/main/geminiBridge.js');
 
-test('sanitizeConfig는 무API 설정·출력 모드·사용자 지정 단축키를 안전하게 검증한다', () => {
+test('sanitizeConfig는 Gemini 전용 설정·출력 모드·사용자 지정 단축키를 안전하게 검증한다', () => {
   const sanitized = sanitizeConfig({
     persona: 'invalid',
     outputMode: 'overlay_text',
@@ -63,7 +56,7 @@ test('ConfigStore는 변경된 단축키와 출력 모드를 디스크에 영구
     store1.update({
       persona: 'challenger',
       outputMode: 'both',
-      hotkeyCapture: 'Insert',
+      hotkeyCapture: 'F4',
       overlayOpacity: 0.85,
     });
 
@@ -71,138 +64,11 @@ test('ConfigStore는 변경된 단축키와 출력 모드를 디스크에 영구
     const loaded = store2.get();
     assert.equal(loaded.persona, 'challenger');
     assert.equal(loaded.outputMode, 'both');
-    assert.equal(loaded.hotkeyCapture, 'Insert');
+    assert.equal(loaded.hotkeyCapture, 'F4');
     assert.equal(loaded.overlayOpacity, 0.85);
   } finally {
     fs.rmSync(tempDir, { recursive: true, force: true });
   }
-});
-
-test('한글 자모 분해 퍼지 매칭은 Windows OCR 오인식(에니/물루/타력/이l쉬)을 정확히 복원한다', () => {
-  assert.ok(decomposeHangul('애쉬').length > 0);
-  assert.ok(jamoSimilarity('에니', '애니') >= 0.75);
-  assert.ok(jamoSimilarity('물루', '룰루') >= 0.75);
-  assert.ok(jamoSimilarity('타력', '타릭') >= 0.75);
-
-  const matched = matchDictionaryTerms(
-    ['이l쉬', '에니', '물루', '타력', '자크'],
-    ['애쉬', '애니', '룰루', '타릭', '자크', '모데카이저', '키아나']
-  );
-
-  assert.ok(matched.includes('애쉬'));
-  assert.ok(matched.includes('애니'));
-  assert.ok(matched.includes('룰루'));
-  assert.ok(matched.includes('타릭'));
-  assert.ok(matched.includes('자크'));
-});
-
-test('extractTelemetryFromOcr 및 buildLocalAdviceFromTelemetry는 19.2b 메타와 골드/이자/상점 기반으로 실전 훈수를 생성한다', () => {
-  const mockOcr = {
-    width: 1280,
-    height: 720,
-    language: 'ko',
-    fullText: '3-2 전쟁기계 4 무법자 2 레벨 6 48 애쉬 애니 룰루 타릭 자크',
-    elapsedMs: 420,
-    lines: [
-      { text: '3-2', nx: 0.46, ny: 0.02, nw: 0.05, nh: 0.03 },
-      { text: '전쟁기계 4', nx: 0.02, ny: 0.25, nw: 0.08, nh: 0.03 },
-      { text: '레벨 6', nx: 0.09, ny: 0.85, nw: 0.05, nh: 0.03 },
-      { text: '48', nx: 0.49, ny: 0.81, nw: 0.03, nh: 0.03 },
-      { text: '이l쉬 에니 물루 타력 자크', nx: 0.26, ny: 0.9, nw: 0.3, nh: 0.03 },
-    ],
-  };
-
-  const mockMeta = {
-    generatedAt: '2026-12-27T00:00:00Z',
-    anchor: {
-      setNumber: 19,
-      setName: '프리즘 투어',
-      basePatch: '19.2',
-      basePatchDate: '2026-12-15',
-      effectivePatch: '19.2b',
-      effectivePatchDate: '2026-12-18',
-      midPatchNotes: ['Annie Shield: 325/375/525 AP → 300/350/475 AP'],
-      patchHighlights: { traits: [], champions: [], itemsAndAugments: [], systemChanges: [] },
-      sourceUrl: '',
-    },
-    sources: [],
-    consensusComps: [
-      {
-        id: 'comp-1',
-        name: '전쟁기계 애쉬',
-        tier: 'S',
-        sources: ['OP.GG', 'MetaTFT', 'LoLCHESS'],
-        sourceCount: 3,
-        avgPlacement: 4.09,
-        top4Rate: 59.4,
-        winRate: 10.7,
-        sampleGames: 200000,
-        playstyle: '리롤',
-        units: ['애쉬', '애니', '룰루', '타릭', '자크'],
-        traits: ['전쟁기계'],
-        coreBuilds: [
-          { champion: '애쉬', items: ['무한의 대검', '최후의 속삭임', '죽음의 검'] },
-          { champion: '애니', items: ['가고일 돌갑옷', '크라운가드'] },
-        ],
-        augments: [],
-        postPatchVerified: true,
-      },
-    ],
-    topUnits: [],
-    topItems: [],
-    topTraits: [],
-    coachPromptContext: '',
-  };
-
-  const tel = extractTelemetryFromOcr(mockOcr, 'League of Legends (TM) Client', mockMeta, null);
-  assert.equal(tel.isLikelyTft, true);
-  assert.equal(tel.stage, '3-2');
-  assert.equal(tel.level, 6);
-  assert.equal(tel.gold, 48);
-  assert.ok(tel.activeTraits.includes('전쟁기계'));
-  assert.ok(tel.shopChampions.includes('애쉬'));
-
-  const advice = buildLocalAdviceFromTelemetry(
-    tel,
-    sanitizeConfig({ persona: 'spicy', autoInjectLatestMeta: true }),
-    mockMeta,
-    null,
-    'League of Legends (TM) Client'
-  );
-  assert.equal(advice.urgency, 'high');
-  assert.ok(advice.headline.includes('50'));
-  assert.ok(advice.actionItems.some((a) => a.includes('전쟁기계 애쉬')));
-  assert.ok(advice.actionItems.some((a) => a.includes('애니 보호막')));
-  assert.ok(advice.spokenScript.length > 20);
-});
-
-test('LocalTftCoach는 API 호출 없이 연속 턴 기억(골드 감소 감지)을 유지한다', async () => {
-  let callIdx = 0;
-  const fakeOcr = async () => {
-    callIdx++;
-    return {
-      width: 1280,
-      height: 720,
-      language: 'ko',
-      fullText: callIdx === 1 ? '3-2 레벨 6 54골드 전쟁기계' : '3-5 레벨 6 24골드 전쟁기계',
-      elapsedMs: 120,
-      lines: [
-        { text: callIdx === 1 ? '3-2' : '3-5', nx: 0.48, ny: 0.02, nw: 0.04, nh: 0.03 },
-        { text: '전쟁기계 4', nx: 0.02, ny: 0.25, nw: 0.08, nh: 0.03 },
-        { text: '레벨 6', nx: 0.09, ny: 0.85, nw: 0.05, nh: 0.03 },
-        { text: callIdx === 1 ? '54' : '24', nx: 0.49, ny: 0.81, nw: 0.03, nh: 0.03 },
-      ],
-    };
-  };
-
-  const coach = new LocalTftCoach(fakeOcr);
-  const cfg = sanitizeConfig({ rememberMatchContext: true });
-  const t1 = await coach.analyzeScreenshot(Buffer.from(''), 'TFT', cfg, '.', null, null);
-  const t2 = await coach.analyzeScreenshot(Buffer.from(''), 'TFT', cfg, '.', null, null);
-
-  assert.equal(t1.turnCount, 1);
-  assert.equal(t2.turnCount, 2);
-  assert.ok(t2.advice.spokenScript.includes('30골드'));
 });
 
 test('checkPostPatchFreshness는 최신 패치(19.2b) 이전 버전과 이전 날짜 데이터를 엄격하게 제외한다', () => {
@@ -266,8 +132,7 @@ test('encodeRgbaToPng는 유효한 PNG 바이너리 시그니처를 생성한다
   assert.equal(png[3], 71);
 });
 
-
-test('set19-intel.json은 Riot DDragon 공식 한국어로 콜라보 40세트·은하계 25종·유물 32종·KR챌린저·시뮬DPS를 로드한다', () => {
+test('set19-intel.json은 Riot DDragon 공식 한국어로 세트 19 메타·KR챌린저·시뮬DPS를 로드한다', () => {
   const root = path.resolve(path.dirname(new URL(import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1')), '..');
   const intel = loadSet19Intel(root);
   assert.ok(intel, 'set19-intel.json 로드 실패');
@@ -278,116 +143,14 @@ test('set19-intel.json은 Riot DDragon 공식 한국어로 콜라보 40세트·�
   assert.ok(Object.keys(intel.krChallenger.units).length >= 90);
   assert.ok(Object.keys(intel.simBestItems).length >= 50);
 
-  // 은하계·유물·상징·콜라보 확정 추론 검증
-  const galaxy = detectGalaxyFromLines(['4-2 레벨업 할인'], intel);
-  assert.equal(galaxy?.nameKo, '레벨업 할인');
-  assert.ok(galaxy?.favoredStyles.includes('fast-8'));
-
-  const artifacts = detectArtifactsFromLines(['거대한 히드라', '도박꾼의 칼날'], intel);
-  assert.ok(artifacts.some((a) => a.nameKo === '거대한 히드라' && a.tier === 'S'));
-
-  const emblems = detectEmblemsFromLines(['매니저 상징'], intel);
-  assert.ok(emblems.some((e) => e.nameKo === '매니저 상징' && e.avgPlacement < 3.2));
-
-  // 콜라보 #1 (타릭, 카밀, 이즈리얼, 세나, 티버, 문도 박사) 좁히기 검증
-  const collab = narrowCollabGroups(['타릭', '카밀', '이즈리얼'], ['콜라보'], intel);
-  assert.ok(collab);
-  assert.equal(collab.matchedGroupCount, 1);
-  assert.ok(collab.remainingChampions.includes('세나'));
-
-  // KR 챌린저 고밸류 기물 및 19.2b DPS 시뮬레이션 조회
   const elites = findKrHighValueShopHits(['라칸', '스미치', '가렌'], intel);
   assert.ok(elites.some((e) => e.nameKo === '라칸'));
   const jinxSim = getSimBestItemsForCarry('징크스', intel);
   assert.ok(jinxSim && jinxSim.bestItemsTank.length === 3);
-
-  // 은하계 가중치 검증
-  const adj = computeGalaxyCompAdjustment(
-    {
-      id: 'c', name: '고풍 95 밸류', tier: 'S', sources: [], sourceCount: 1,
-      avgPlacement: 4.1, top4Rate: 58, winRate: 18, sampleGames: 1000,
-      playstyle: '패스트 9', units: ['자야', '리 신'], traits: ['고풍'],
-      coreBuilds: [], augments: [], postPatchVerified: true,
-    },
-    galaxy
-  );
-  assert.ok(adj.delta >= 1.5);
-});
-
-test('HUD-ROI 태그 OCR과 세트 19 인텔리전스 통합 시 은하계·유물·상징·콜라보·KR챌린저·시뮬3신기 훈수를 생성한다', () => {
-  const root = path.resolve(path.dirname(new URL(import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1')), '..');
-  const intel = loadSet19Intel(root);
-
-  const mockRoiOcr = {
-    width: 1920,
-    height: 1080,
-    language: 'ko',
-    ocrMode: 'hud_roi',
-    fullText: '4-2 레벨업 할인 콜라보 3 Ionic Spark 5 레벨 8 54 타릭 카밀 이즈리얼 라칸 징크스 거대한 히드라 매니저 상징',
-    elapsedMs: 280,
-    lines: [
-      { text: '4-2 레벨업 할인', nx: 0.42, ny: 0.03, nw: 0.16, nh: 0.03, roi: 'topBar' },
-      { text: '콜라보 3 Ionic Spark 5', nx: 0.02, ny: 0.25, nw: 0.12, nh: 0.03, roi: 'leftTraits' },
-      { text: '레벨 8', nx: 0.08, ny: 0.85, nw: 0.05, nh: 0.03, roi: 'bottomLeft' },
-      { text: '54', nx: 0.49, ny: 0.81, nw: 0.03, nh: 0.03, roi: 'bottomGold' },
-      { text: '타릭 카밀 이즈리얼 라칸 징크스', nx: 0.22, ny: 0.91, nw: 0.52, nh: 0.03, roi: 'bottomShop' },
-      { text: '거대한 히드라 매니저 상징', nx: 0.35, ny: 0.42, nw: 0.25, nh: 0.04, roi: 'centerModal' },
-    ],
-  };
-
-  const mockMeta = {
-    generatedAt: '2026-12-27T00:00:00Z',
-    anchor: {
-      setNumber: 19, setName: '프리즘 투어', basePatch: '19.2', basePatchDate: '2026-12-15',
-      effectivePatch: '19.2b', effectivePatchDate: '2026-12-18', midPatchNotes: [],
-      patchHighlights: { traits: [], champions: [], itemsAndAugments: [], systemChanges: [] },
-      sourceUrl: '',
-    },
-    sources: [],
-    consensusComps: [
-      {
-        id: 'ionic-jinx', name: '7 Ionic Spark 징크스', tier: 'S', sources: ['MetaTFT', 'OP.GG'],
-        sourceCount: 2, avgPlacement: 4.12, top4Rate: 56.8, winRate: 14.3, sampleGames: 12000,
-        playstyle: '패스트 8', units: ['징크스', '쉬바나', '그웬', '멜', '애니'],
-        traits: ['Ionic Spark'],
-        coreBuilds: [{ champion: '징크스', items: ['구인수의 격노검', '무한의 대검', '최후의 속삭임'] }],
-        augments: [], postPatchVerified: true,
-      },
-    ],
-    topUnits: [], topItems: [], topTraits: [], coachPromptContext: '',
-  };
-
-  const tel = extractTelemetryFromOcr(
-    mockRoiOcr,
-    'Teamfight Tactics (TFTClient-Win64-Shipping.exe)',
-    mockMeta,
-    null,
-    intel,
-    'tft_window'
-  );
-  assert.equal(tel.isLikelyTft, true);
-  assert.equal(tel.ocrMode, 'hud_roi');
-  assert.equal(tel.captureTargetKind, 'tft_window');
-  assert.equal(tel.detectedGalaxy, '레벨업 할인');
-  assert.ok(tel.detectedArtifacts?.includes('거대한 히드라'));
-  assert.ok(tel.detectedEmblems?.includes('매니저 상징'));
-  assert.ok(tel.collabMatchSummary?.includes('확정'));
-
-  const advice = buildLocalAdviceFromTelemetry(
-    tel,
-    sanitizeConfig({ persona: 'challenger', autoInjectLatestMeta: true }),
-    mockMeta,
-    null,
-    'Teamfight Tactics (TFTClient-Win64-Shipping.exe)',
-    intel
-  );
-  assert.ok(advice.stageSummary.includes('은하계: 레벨업 할인'));
-  assert.ok(advice.actionItems.some((a) => a.includes('거대한 히드라')));
-  assert.ok(advice.actionItems.some((a) => a.includes('매니저 상징')));
-  assert.ok(advice.actionItems.some((a) => a.includes('콜라보 #1 확정')));
 });
 
 test('isTftGameWindowTitle는 Unreal Engine TFTClient와 공식 창 제목을 정확히 구분한다', () => {
+  assert.equal(isTftGameWindowTitle('TFT'), true);
   assert.equal(isTftGameWindowTitle('TFTClient-Win64-Shipping'), true);
   assert.equal(isTftGameWindowTitle('Teamfight Tactics'), true);
   assert.equal(isTftGameWindowTitle('전략적 팀 전투'), true);
@@ -396,9 +159,8 @@ test('isTftGameWindowTitle는 Unreal Engine TFTClient와 공식 창 제목을 �
   assert.equal(isTftGameWindowTitle('TFT AI 훈수 오버레이'), false);
 });
 
-
 test('buildGeminiCoachPrompt 및 parseGeminiCoachingReply는 태그형·자유형 Gemini 응답을 정확히 음성/자막 훈수로 변환한다', () => {
-  const cfg = sanitizeConfig({ coachEngine: 'gemini_app', persona: 'spicy', customNote: '초반 연승 위주' });
+  const cfg = sanitizeConfig({ persona: 'spicy', customNote: '초반 연승 위주' });
   const prompt1 = buildGeminiCoachPrompt(cfg, null, null, { turnCount: 0, startNewChat: true });
   assert.ok(prompt1.includes('세트 19'));
   assert.ok(prompt1.includes('[음성훈수]'));
@@ -443,8 +205,7 @@ test('GeminiWebBridge는 로컬 Long-Poll로 PNG 캡처를 브라우저 확장�
     assert.equal(statusBefore.connected, false);
 
     const base = `http://127.0.0.1:${statusBefore.port}`;
-    // 확장 프로그램의 Long-Poll 대기 시뮬레이션
-    const pollPromise = fetch(`${base}/api/bridge/poll?tabOpen=1&browser=Chrome`).then((r) => r.json());
+    const pollPromise = fetch(`${base}/api/bridge/poll?tabOpen=1&browser=Edge`).then((r) => r.json());
     await new Promise((r) => setTimeout(r, 60));
     assert.equal(bridge.getStatus().connected, true);
     assert.equal(bridge.getStatus().geminiTabOpen, true);
@@ -462,7 +223,6 @@ test('GeminiWebBridge는 로컬 Long-Poll로 PNG 캡처를 브라우저 확장�
     assert.equal(pollData.job.imageBase64, pngSample.toString('base64'));
     assert.equal(pollData.job.startNewChat, true);
 
-    // 확장이 진행률과 최종 답변을 회신하는 흐름 시뮬레이션
     await fetch(`${base}/api/bridge/progress`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -490,14 +250,13 @@ test('GeminiWebBridge는 로컬 Long-Poll로 PNG 캡처를 브라우저 확장�
     assert.equal(progressMessages.length, 1);
 
     const statusAfter = await fetch(`${base}/api/bridge/status`).then((r) => r.json());
-    assert.equal(statusAfter.bridgeVersion, '1.2.2');
+    assert.equal(statusAfter.bridgeVersion, '1.3.0');
     assert.equal(statusAfter.lastStage, 'done');
     assert.ok(Array.isArray(statusAfter.recentEvents) && statusAfter.recentEvents.length >= 2);
   } finally {
     await bridge.stop();
   }
 });
-
 
 test('saveLosslessCapturePng는 네이티브 해상도 태그가 포함된 무손실 PNG 파일을 자동 생성한다', () => {
   const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'tft-cap-save-'));

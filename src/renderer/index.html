@@ -7,7 +7,7 @@
     http-equiv="Content-Security-Policy"
     content="default-src 'self'; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self';"
   />
-  <title>TFT AI 훈수 오버레이 (무API 로컬)</title>
+  <title>TFT AI 훈수 오버레이 (Gemini 앱 연동)</title>
   <link rel="stylesheet" href="./styles.css" />
 </head>
 <body>
@@ -75,12 +75,6 @@
 
       <!-- 1. 훈수 탭 -->
       <section id="tab-coach" class="tab-panel active">
-        <!-- 분석 엔진 전환 바 (Gemini 웹 앱 직접 업로드 vs 로컬 HUD-OCR) -->
-        <div class="engine-mode-bar" title="훈수 분석 엔진 선택">
-          <button class="engine-chip active" data-coach-engine="gemini_app">🤖 Gemini 앱 업로드 (추천)</button>
-          <button class="engine-chip" data-coach-engine="local_ocr">⚡ 로컬 HUD-OCR</button>
-        </div>
-
         <!-- Gemini 앱 브릿지 실시간 연결 상태 카드 -->
         <div id="gemini-bridge-card" class="gemini-bridge-card">
           <div class="bridge-top-row">
@@ -92,12 +86,12 @@
             </div>
           </div>
           <div id="bridge-setup-guide" class="bridge-setup-guide">
-            1) Chrome/Edge 주소창에 <code>chrome://extensions</code> (Edge: <code>edge://extensions</code>) 입력 → 우측 상단 <strong>개발자 모드 ON</strong><br />
-            2) <strong>압축해제된 확장 로드</strong> → 위 <strong>[📁 확장 폴더]</strong> 선택 (최초 1회)<br />
-            3) <strong>[🌐 Gemini 열기]</strong>로 로그인해 두면 <strong>F10</strong>만으로 자동 업로드 후 음성/자막 훈수!
+            1) Edge: <code>edge://extensions</code> (Chrome: <code>chrome://extensions</code>) → <strong>개발자 모드 ON</strong><br />
+            2) <strong>압축을 푼 파일 로드</strong> → 위 <strong>[📁 확장 폴더]</strong> 선택 (최초 1회)<br />
+            3) <strong>[🌐 Gemini 열기]</strong>로 로그인해 두면 단축키만으로 자동 업로드 후 음성/자막 훈수!
             <div class="bridge-copy-row">
               <button id="btn-copy-ext-path" class="mini-link-btn" type="button">📋 확장 폴더 경로 복사</button>
-              <button id="btn-copy-chrome-url" class="mini-link-btn" type="button">📋 chrome://extensions 복사</button>
+              <button id="btn-copy-chrome-url" class="mini-link-btn" type="button">📋 edge://extensions 복사</button>
             </div>
           </div>
         </div>
@@ -169,7 +163,7 @@
                   <i></i><i></i><i></i><i></i>
                 </span>
                 <span class="speech-label">훈수 브리핑</span>
-                <span id="tts-engine-badge" class="engine-badge">무API 로컬</span>
+                <span id="tts-engine-badge" class="engine-badge">Gemini 앱 훈수</span>
               </div>
               <div class="speech-controls">
                 <button id="btn-show-as-text" class="mini-btn cyan" title="이 훈수를 게임 화면 위 오버레이 텍스트 자막으로 띄우기">
@@ -188,7 +182,7 @@
             </div>
           </div>
 
-          <!-- 캡처 미리보기 + OCR 인식 정보 -->
+          <!-- 캡처 미리보기 -->
           <details class="capture-details">
             <summary>
               <span>캡처 화면 및 저장 경로 보기</span>
@@ -198,7 +192,6 @@
               <span id="saved-capture-path" class="tiny-muted"></span>
               <button id="btn-open-captures-inline" class="mini-link-btn" type="button">📂 폴더 열기</button>
             </div>
-            <div id="ocr-telemetry-chips" class="ocr-chips"></div>
             <div class="capture-preview-wrap">
               <img id="capture-thumbnail" class="capture-thumbnail" alt="최근 캡처 화면" />
             </div>
@@ -280,15 +273,6 @@
               </div>
             </div>
             <div id="hotkey-feedback" class="hotkey-feedback hidden"></div>
-          </div>
-
-          <!-- 분석 엔진 선택 -->
-          <div class="field-group">
-            <label for="cfg-coach-engine">훈수 분석 엔진</label>
-            <select id="cfg-coach-engine" class="hex-select">
-              <option value="gemini_app">🤖 Gemini 앱 자동 업로드 (추천 · 화면 직접 시각 분석)</option>
-              <option value="local_ocr">⚡ 로컬 HUD-OCR + 19.2b 메타 (완전 오프라인)</option>
-            </select>
           </div>
 
           <!-- 음성 / 오버레이 텍스트 출력 설정 -->
@@ -390,12 +374,8 @@
               <span>새 판 시작 시 Gemini 앱에서 새 대화 자동 열기</span>
             </label>
             <label class="checkbox-item">
-              <input id="cfg-gemini-fallback-ocr" type="checkbox" />
-              <span>Gemini 브릿지 미연결 시 로컬 HUD-OCR로 자동 대체</span>
-            </label>
-            <label class="checkbox-item">
               <input id="cfg-remember-context" type="checkbox" checked />
-              <span>같은 판 턴 기억 유지 (직전 골드·스테이지 흐름 반영)</span>
+              <span>같은 판 턴 기억 유지 (열린 Gemini 대화창 이어서 질문)</span>
             </label>
             <label class="checkbox-item">
               <input id="cfg-exclude-overlay" type="checkbox" checked />

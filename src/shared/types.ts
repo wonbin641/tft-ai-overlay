@@ -1,7 +1,5 @@
 export type CoachPersona = 'challenger' | 'spicy' | 'pro';
 
-export type CoachEngineMode = 'gemini_app' | 'local_ocr';
-
 export type OutputMode = 'voice' | 'overlay_text' | 'both';
 
 export type OverlayTextPosition = 'top' | 'bottom';
@@ -27,10 +25,8 @@ export interface OverlayBounds {
 }
 
 export interface AppConfig {
-  coachEngine: CoachEngineMode;
   geminiBridgePort: number;
   geminiNewChatOnReset: boolean;
-  geminiFallbackToLocalOcr: boolean;
   persona: CoachPersona;
   outputMode: OutputMode;
   overlayTextPosition: OverlayTextPosition;
@@ -55,35 +51,12 @@ export interface AppConfig {
   bounds?: OverlayBounds;
 }
 
-export interface DetectedScreenTelemetry {
-  isLikelyTft: boolean;
-  stage: string | null;
-  level: number | null;
-  gold: number | null;
-  hp: number | null;
-  activeTraits: string[];
-  shopChampions: string[];
-  detectedChampions: string[];
-  augmentSelectionOpen: boolean;
-  detectedAugments: string[];
-  detectedGalaxy?: string | null;
-  detectedArtifacts?: string[];
-  detectedEmblems?: string[];
-  collabMatchSummary?: string | null;
-  captureTargetKind?: 'tft_window' | 'display';
-  ocrMode?: 'hud_roi' | 'full_frame';
-  matchedCompName: string | null;
-  ocrLineCount: number;
-  ocrElapsedMs: number;
-}
-
 export interface CoachingAdvice {
   stageSummary: string;
   headline: string;
   urgency: UrgencyLevel;
   actionItems: string[];
   spokenScript: string;
-  telemetry?: DetectedScreenTelemetry;
 }
 
 export interface AudioPayload {

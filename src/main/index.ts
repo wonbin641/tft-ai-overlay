@@ -25,7 +25,6 @@ import {
   OverlayStateSnapshot,
   OverlayStatusEvent,
   Set19IntelPack,
-  SetLookupDictionary,
   SubtitlePayload,
 } from '../shared/types';
 import { ConfigStore, DEFAULT_CONFIG, normalizeAccelerator } from './configStore';
@@ -34,10 +33,8 @@ import {
   buildGeminiCoachPrompt,
   parseGeminiCoachingReply,
 } from './geminiBridge';
-import { LocalTftCoach } from './localCoach';
 import {
   loadSavedMetaSnapshot,
-  loadSavedSetLookup,
   syncLatestPatchMeta,
 } from './metaCollector';
 import { captureGameScreen, saveLosslessCapturePng } from './screenCapture';
@@ -61,7 +58,6 @@ let isSubtitleVisible = false;
 
 let tray: Tray | null = null;
 let configStore: ConfigStore;
-let coach: LocalTftCoach;
 let geminiBridge: GeminiWebBridge | null = null;
 let stableExtensionDir = '';
 let defaultCaptureSaveDir = '';
@@ -69,7 +65,6 @@ let geminiTurnCount = 0;
 let pendingNewGeminiChat = false;
 let metaStorageDir = '';
 let latestMeta: LatestMetaSnapshot | null = null;
-let setLookup: SetLookupDictionary | null = null;
 let set19Intel: Set19IntelPack | null = null;
 let isSyncingMeta = false;
 let lastMetaError: string | undefined;
@@ -188,7 +183,7 @@ function getStateSnapshot(): OverlayStateSnapshot {
     compact: isCompact,
     visible: Boolean(mainWindow && !mainWindow.isDestroyed() && mainWindow.isVisible()),
     subtitleVisible: isSubtitleVisible,
-    turnCount: cfg.coachEngine === 'gemini_app' ? geminiTurnCount : coach.getTurnCount(),
+    turnCount: geminiTurnCount,
     hotkeysRegistered: { ...hotkeysRegistered },
     geminiBridge: getGeminiBridgeStatus(),
     captureSaveDir: resolveCaptureSaveDir(cfg),
@@ -443,7 +438,7 @@ function registerGlobalHotkeys(): void {
   };
 
   if (tray) {
-    tray.setToolTip(`롤토체스 무API AI 훈수 오버레이 (${cfg.hotkeyCapture}: 화면 캡처)`);
+    tray.setToolTip(`롤토체스 Gemini AI 훈수 오버레이 (${cfg.hotkeyCapture}: 화면 캡처)`);
   }
   broadcastState();
 }
@@ -552,7 +547,6 @@ function updateTrayMenu(): void {
     {
       label: '새 판 시작 (Gemini 새 채팅 · 턴 기억 초기화)',
       click: () => {
-        coach.resetMatchContext();
         geminiTurnCount = 0;
         pendingNewGeminiChat = configStore.get().geminiNewChatOnReset;
         broadcastState();
@@ -605,7 +599,6 @@ async function refreshMetaInBackground(): Promise<{
 
   try {
     latestMeta = await syncLatestPatchMeta(PROJECT_ROOT, metaStorageDir);
-    setLookup = loadSavedSetLookup(PROJECT_ROOT, metaStorageDir);
     sendToRenderer('overlay:meta-updated', latestMeta);
     return { ok: true, snapshot: latestMeta };
   } catch (err) {
@@ -622,10 +615,7 @@ async function runCoachingPipeline(): Promise<void> {
   if (isAnalyzing) {
     emitStatus({
       phase: 'analyzing',
-      message:
-        cfg.coachEngine === 'gemini_app'
-          ? '이미 Gemini 앱에서 훈수를 분석하는 중입니다...'
-          : '이미 화면을 로컬 분석하는 중입니다...',
+      message: '이미 Gemini 앱에서 훈수를 분석하는 중입니다...',
     });
     return;
   }
@@ -707,107 +697,74 @@ async function runCoachingPipeline(): Promise<void> {
     let engineLabel = '';
 
     const bridgeStatus = getGeminiBridgeStatus();
-    const useGeminiApp =
-      cfg.coachEngine === 'gemini_app' &&
-      (bridgeStatus.connected || !cfg.geminiFallbackToLocalOcr);
 
-    if (useGeminiApp) {
-      if (!bridgeStatus.connected || !geminiBridge) {
-        // 확장 미연결 시: 캡처 이미지를 클립보드에 자동 복사해 바로 Ctrl+V 붙여넣기도 가능하게 지원
-        try {
-          clipboard.writeImage(nativeImage.createFromBuffer(capture.pngBuffer));
-        } catch {
-          // ignore
-        }
-        const promptPreview = buildGeminiCoachPrompt(cfg, latestMeta, set19Intel, {
-          turnCount: geminiTurnCount,
-          startNewChat: pendingNewGeminiChat || geminiTurnCount === 0,
-        });
-        advice = {
-          stageSummary: 'Gemini 앱 브릿지 확장 연결 대기 중 (스크린샷 클립보드 복사됨)',
-          headline: 'Chrome/Edge에 Gemini 브릿지 확장을 1회만 연결하면 완전 자동 업로드됩니다',
-          urgency: 'medium',
-          actionItems: [
-            '지금 캡처된 화면은 Windows 클립보드에 자동 복사되었습니다(Gemini 탭에서 Ctrl+V로 즉시 붙여넣기 가능).',
-            '완전 자동(F10 → 자동 업로드 → 음성/자막 읽기)을 위해 상단 [📁 확장 폴더 열기] 후 chrome://extensions(또는 edge://extensions)에서 개발자 모드 → 압축해제된 확장 로드를 1회 실행하세요.',
-            '브라우저에서 https://gemini.google.com/app 에 로그인된 탭을 열어두면 상단이 🟢 연결됨으로 바뀝니다.',
-          ],
-          spokenScript:
-            '캡처 이미지를 클립보드에 복사해 두었습니다. 크롬이나 엣지에 제미나이 브릿지 확장을 한 번만 연결하면, 에프십 키만으로 자동 업로드와 음성 훈수가 바로 실행됩니다.',
-        };
-        engineLabel = `Gemini 앱 미연결 · 클립보드 복사됨 (${promptPreview.length}자 프롬프트 준비)`;
-      } else {
-        const startNewChat =
-          pendingNewGeminiChat || (!cfg.rememberMatchContext && geminiTurnCount > 0);
-        const promptText = buildGeminiCoachPrompt(cfg, latestMeta, set19Intel, {
-          turnCount: startNewChat ? 0 : geminiTurnCount,
-          startNewChat,
-        });
-
-        emitStatus({
-          phase: 'analyzing',
-          message: '📤 Gemini 앱에 캡처 화면 자동 업로드 중...',
-          detail: `${bridgeStatus.browserLabel || 'Chrome/Edge'} · ${capture.sourceName}`,
-        });
-
-        const bridgeRes = await geminiBridge.submitScreenshotJob(capture.pngBuffer, promptText, {
-          startNewChat,
-          timeoutMs: 120000,
-          onProgress: (ev) => {
-            if (seq !== activeRequestSeq) return;
-            emitStatus({
-              phase: 'analyzing',
-              message: `🤖 ${ev.message}`,
-              detail: capture.sourceName,
-            });
-          },
-        });
-
-        if (seq !== activeRequestSeq) return;
-
-        if (!bridgeRes.ok || !bridgeRes.responseText) {
-          throw new Error(
-            bridgeRes.errorMessage ||
-              'Gemini 앱에서 응답을 가져오지 못했습니다. 브라우저의 Gemini 탭 로그인 상태를 확인해 주세요.'
-          );
-        }
-
-        advice = parseGeminiCoachingReply(bridgeRes.responseText, capture.sourceName);
-        geminiTurnCount = startNewChat ? 1 : geminiTurnCount + 1;
-        pendingNewGeminiChat = false;
-        turnCount = geminiTurnCount;
-        engineLabel = `🤖 Gemini 웹 앱 (${bridgeStatus.browserLabel || '브라우저'}) + ${
-          latestMeta?.anchor.effectivePatch || '19.2b'
-        } 메타`;
+    if (!bridgeStatus.connected || !geminiBridge) {
+      // 확장 미연결 시: 캡처 이미지를 클립보드에 자동 복사해 바로 Ctrl+V 붙여넣기도 가능하게 지원
+      try {
+        clipboard.writeImage(nativeImage.createFromBuffer(capture.pngBuffer));
+      } catch {
+        // ignore
       }
+      const promptPreview = buildGeminiCoachPrompt(cfg, latestMeta, set19Intel, {
+        turnCount: geminiTurnCount,
+        startNewChat: pendingNewGeminiChat || geminiTurnCount === 0,
+      });
+      advice = {
+        stageSummary: 'Gemini 앱 브릿지 확장 연결 대기 중 (스크린샷 클립보드 복사됨)',
+        headline: 'Chrome/Edge에 Gemini 브릿지 확장을 1회만 연결하면 완전 자동 업로드됩니다',
+        urgency: 'medium',
+        actionItems: [
+          '지금 캡처된 원본 고화질 화면은 자동 저장되었고 Windows 클립보드에도 복사되었습니다(Gemini 탭에서 Ctrl+V 가능).',
+          `완전 자동(${cfg.hotkeyCapture} → 자동 업로드 → 음성/자막 읽기)을 위해 상단 [📁 확장 폴더] 후 edge://extensions(또는 chrome://extensions)에서 개발자 모드 → 압축을 푼 파일 로드를 1회 실행하세요.`,
+          '브라우저에서 https://gemini.google.com/app 에 로그인된 탭을 열어두면 상단이 🟢 연결됨으로 바뀝니다.',
+        ],
+        spokenScript:
+          '캡처 이미지를 클립보드에 복사해 두었습니다. 크롬이나 엣지에 제미나이 브릿지 확장을 한 번만 연결하면, 단축키만으로 자동 업로드와 음성 훈수가 바로 실행됩니다.',
+      };
+      engineLabel = `Gemini 앱 미연결 · 클립보드 복사됨 (${promptPreview.length}자 프롬프트 준비)`;
     } else {
-      emitStatus({
-        phase: 'analyzing',
-        message: latestMeta
-          ? `로컬 HUD-OCR + ${latestMeta.anchor.effectivePatch} 메타·세트19 인텔 분석 중...`
-          : '로컬 HUD-OCR 화면 분석 중...',
-        detail: capture.sourceName,
+      const startNewChat =
+        pendingNewGeminiChat || (!cfg.rememberMatchContext && geminiTurnCount > 0);
+      const promptText = buildGeminiCoachPrompt(cfg, latestMeta, set19Intel, {
+        turnCount: startNewChat ? 0 : geminiTurnCount,
+        startNewChat,
       });
 
-      const localRes = await coach.analyzeScreenshot(
-        capture.pngBuffer,
-        capture.sourceName,
-        cfg,
-        PROJECT_ROOT,
-        latestMeta,
-        setLookup,
-        {
-          intel: set19Intel,
-          hudCropMode: capture.hudCropRecommended,
-          captureTargetKind: capture.captureTargetKind,
-        }
-      );
-      advice = localRes.advice;
-      turnCount = localRes.turnCount;
+      emitStatus({
+        phase: 'analyzing',
+        message: '📤 Gemini 앱에 캡처 화면 자동 업로드 중...',
+        detail: `${bridgeStatus.browserLabel || 'Chrome/Edge'} · ${capture.sourceName}`,
+      });
 
-      const ocrTag = advice.telemetry?.ocrMode === 'hud_roi' ? 'HUD-OCR' : '전체-OCR';
-      const intelTag = set19Intel ? '·세트19인텔' : '';
-      engineLabel = `로컬 ${ocrTag} + ${latestMeta?.anchor.effectivePatch || '최신'} 메타${intelTag} (무API)`;
+      const bridgeRes = await geminiBridge.submitScreenshotJob(capture.pngBuffer, promptText, {
+        startNewChat,
+        timeoutMs: 120000,
+        onProgress: (ev) => {
+          if (seq !== activeRequestSeq) return;
+          emitStatus({
+            phase: 'analyzing',
+            message: `🤖 ${ev.message}`,
+            detail: capture.sourceName,
+          });
+        },
+      });
+
+      if (seq !== activeRequestSeq) return;
+
+      if (!bridgeRes.ok || !bridgeRes.responseText) {
+        throw new Error(
+          bridgeRes.errorMessage ||
+            'Gemini 앱에서 응답을 가져오지 못했습니다. 브라우저의 Gemini 탭 로그인 상태를 확인해 주세요.'
+        );
+      }
+
+      advice = parseGeminiCoachingReply(bridgeRes.responseText, capture.sourceName);
+      geminiTurnCount = startNewChat ? 1 : geminiTurnCount + 1;
+      pendingNewGeminiChat = false;
+      turnCount = geminiTurnCount;
+      engineLabel = `🤖 Gemini 웹 앱 (${bridgeStatus.browserLabel || '브라우저'}) + ${
+        latestMeta?.anchor.effectivePatch || '19.2b'
+      } 메타`;
     }
 
     if (seq !== activeRequestSeq) return;
@@ -863,10 +820,7 @@ async function runCoachingPipeline(): Promise<void> {
     const detail = err instanceof Error ? err.message : String(err);
     emitStatus({
       phase: 'error',
-      message:
-        cfg.coachEngine === 'gemini_app'
-          ? 'Gemini 앱 자동 훈수에 실패했습니다.'
-          : '로컬 화면 분석에 실패했습니다.',
+      message: 'Gemini 앱 자동 훈수에 실패했습니다.',
       detail,
     });
   } finally {
@@ -1045,7 +999,6 @@ function setupIpcHandlers(): void {
   });
 
   ipcMain.handle('overlay:reset-match', () => {
-    coach.resetMatchContext();
     geminiTurnCount = 0;
     pendingNewGeminiChat = configStore.get().geminiNewChatOnReset;
     broadcastState();
@@ -1105,7 +1058,7 @@ function setupIpcHandlers(): void {
 
 function setupTray(): void {
   tray = new Tray(createTrayIcon());
-  tray.setToolTip(`롤토체스 무API AI 훈수 오버레이 (${configStore.get().hotkeyCapture}: 화면 캡처)`);
+  tray.setToolTip(`롤토체스 Gemini AI 훈수 오버레이 (${configStore.get().hotkeyCapture}: 화면 캡처)`);
   tray.on('click', () => {
     toggleOverlayVisibility();
   });
@@ -1130,9 +1083,7 @@ if (!gotSingleInstanceLock) {
     metaStorageDir = path.join(userDataDir, 'meta');
     stableExtensionDir = ensureStableExtensionDir(userDataDir);
     defaultCaptureSaveDir = path.join(app.getPath('pictures'), 'TFT-Captures');
-    coach = new LocalTftCoach();
     latestMeta = loadSavedMetaSnapshot(PROJECT_ROOT, metaStorageDir);
-    setLookup = loadSavedSetLookup(PROJECT_ROOT, metaStorageDir);
     set19Intel = loadSet19Intel(PROJECT_ROOT, metaStorageDir);
 
     geminiBridge = new GeminiWebBridge(
@@ -1153,7 +1104,6 @@ if (!gotSingleInstanceLock) {
       const generatedTs = latestMeta?.generatedAt ? Date.parse(latestMeta.generatedAt) : 0;
       const isStale =
         !latestMeta ||
-        !setLookup ||
         Number.isNaN(generatedTs) ||
         Date.now() - generatedTs > META_AUTO_REFRESH_TTL_MS;
       if (isStale) {

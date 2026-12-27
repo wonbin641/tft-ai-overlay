@@ -487,7 +487,7 @@ export class GeminiWebBridge {
     if (req.method === 'GET' && pathname === '/api/bridge/status') {
       this.sendJson(res, 200, {
         ok: true,
-        bridgeVersion: '1.2.2',
+        bridgeVersion: '1.3.0',
         status: this.getStatus(),
         pendingJobs: this.pendingJobs.size,
         lastStage: this.lastStage,

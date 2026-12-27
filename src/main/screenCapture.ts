@@ -14,7 +14,6 @@ export interface ScreenCaptureResult {
   width: number;
   height: number;
   captureTargetKind: 'tft_window' | 'display';
-  hudCropRecommended: boolean;
   processName?: string;
   savedFilePath?: string;
 }
@@ -164,8 +163,6 @@ function buildResult(
     finalSize.width > 640 ? image.resize({ width: 640, quality: 'best' }) : image;
   const thumbnailDataUrl = `data:image/png;base64,${previewImage.toPNG().toString('base64')}`;
 
-  const hudCropRecommended = finalSize.width >= 960 && finalSize.height >= 540;
-
   return {
     pngBuffer,
     thumbnailDataUrl,
@@ -173,7 +170,6 @@ function buildResult(
     width: finalSize.width,
     height: finalSize.height,
     captureTargetKind,
-    hudCropRecommended,
     processName,
   };
 }

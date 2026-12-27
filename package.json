@@ -1,6 +1,6 @@
 {
   "name": "tft-ai-overlay",
-  "version": "1.2.2",
+  "version": "1.3.0",
   "description": "롤토체스(TFT) 캡처 → Gemini 웹 앱 자동 업로드 · 음성/오버레이 자막 훈수 PC 오버레이",
   "main": "dist/main/index.js",
   "scripts": {
@@ -29,7 +29,6 @@
       "dist/**/*",
       "src/renderer/**/*",
       "gemini-bridge-extension/**/*",
-      "scripts/win-ocr.ps1",
       "data/meta/**/*",
       "data/patch-notes/index.json",
       "data/patch-notes/patches/2026/2026-12-15_teamfight-tactics-patch-19-2.md",
@@ -64,7 +63,7 @@
     "tft",
     "teamfight-tactics",
     "overlay",
-    "local-ocr",
+    "gemini",
     "ai-coach",
     "electron"
   ],

@@ -3,6 +3,10 @@ import * as path from 'node:path';
 import { AppConfig } from '../shared/types';
 
 export const DEFAULT_CONFIG: AppConfig = {
+  coachEngine: 'gemini_app',
+  geminiBridgePort: 47821,
+  geminiNewChatOnReset: true,
+  geminiFallbackToLocalOcr: false,
   persona: 'spicy',
   outputMode: 'voice',
   overlayTextPosition: 'top',
@@ -43,6 +47,7 @@ export function normalizeAccelerator(raw: unknown, fallback: string): string {
 export function sanitizeConfig(raw: Partial<AppConfig> | null | undefined): AppConfig {
   const input = raw ?? {};
 
+  const validEngines = new Set(['gemini_app', 'local_ocr']);
   const validPersonas = new Set(['challenger', 'spicy', 'pro']);
   const validOutputModes = new Set(['voice', 'overlay_text', 'both']);
   const validPositions = new Set(['top', 'bottom']);
@@ -50,6 +55,21 @@ export function sanitizeConfig(raw: Partial<AppConfig> | null | undefined): AppC
   const validCaptureModes = new Set(['auto', 'primary', 'cursor']);
 
   const config: AppConfig = {
+    coachEngine:
+      typeof input.coachEngine === 'string' && validEngines.has(input.coachEngine)
+        ? (input.coachEngine as AppConfig['coachEngine'])
+        : DEFAULT_CONFIG.coachEngine,
+    geminiBridgePort: Math.round(
+      clamp(Number(input.geminiBridgePort), 1024, 65535, DEFAULT_CONFIG.geminiBridgePort)
+    ),
+    geminiNewChatOnReset:
+      typeof input.geminiNewChatOnReset === 'boolean'
+        ? input.geminiNewChatOnReset
+        : DEFAULT_CONFIG.geminiNewChatOnReset,
+    geminiFallbackToLocalOcr:
+      typeof input.geminiFallbackToLocalOcr === 'boolean'
+        ? input.geminiFallbackToLocalOcr
+        : DEFAULT_CONFIG.geminiFallbackToLocalOcr,
     persona:
       typeof input.persona === 'string' && validPersonas.has(input.persona)
         ? (input.persona as AppConfig['persona'])

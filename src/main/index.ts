@@ -1,17 +1,23 @@
+import * as fs from 'node:fs';
 import * as path from 'node:path';
 import * as crypto from 'node:crypto';
 import {
   app,
   BrowserWindow,
+  clipboard,
   globalShortcut,
   ipcMain,
   Menu,
+  nativeImage,
   screen,
+  shell,
   Tray,
 } from 'electron';
 import {
   AppConfig,
+  CoachingAdvice,
   CoachingEntry,
+  GeminiBridgeStatus,
   HotkeyActionKey,
   HotkeyUpdateResult,
   LatestMetaSnapshot,
@@ -23,6 +29,11 @@ import {
   SubtitlePayload,
 } from '../shared/types';
 import { ConfigStore, DEFAULT_CONFIG, normalizeAccelerator } from './configStore';
+import {
+  GeminiWebBridge,
+  buildGeminiCoachPrompt,
+  parseGeminiCoachingReply,
+} from './geminiBridge';
 import { LocalTftCoach } from './localCoach';
 import {
   loadSavedMetaSnapshot,
@@ -51,6 +62,10 @@ let isSubtitleVisible = false;
 let tray: Tray | null = null;
 let configStore: ConfigStore;
 let coach: LocalTftCoach;
+let geminiBridge: GeminiWebBridge | null = null;
+let stableExtensionDir = '';
+let geminiTurnCount = 0;
+let pendingNewGeminiChat = false;
 let metaStorageDir = '';
 let latestMeta: LatestMetaSnapshot | null = null;
 let setLookup: SetLookupDictionary | null = null;
@@ -124,16 +139,52 @@ function getEffectiveOpacity(): number {
     : cfg.overlayOpacity;
 }
 
-function getStateSnapshot(): OverlayStateSnapshot {
+function ensureStableExtensionDir(userDataDir: string): string {
+  const srcDir = path.join(PROJECT_ROOT, 'gemini-bridge-extension');
+  const destDir = path.join(userDataDir, 'gemini-bridge-extension');
+  try {
+    if (fs.existsSync(srcDir)) {
+      fs.mkdirSync(destDir, { recursive: true });
+      for (const entry of fs.readdirSync(srcDir, { withFileTypes: true })) {
+        if (entry.isFile()) {
+          fs.copyFileSync(path.join(srcDir, entry.name), path.join(destDir, entry.name));
+        }
+      }
+      return destDir;
+    }
+  } catch {
+    // 복사 실패 시 원본 경로 반환
+  }
+  return fs.existsSync(srcDir) ? srcDir : destDir;
+}
+
+function getGeminiBridgeStatus(): GeminiBridgeStatus {
+  if (geminiBridge) {
+    return geminiBridge.getStatus();
+  }
   return {
-    config: configStore.get(),
+    running: false,
+    port: configStore?.get().geminiBridgePort ?? DEFAULT_CONFIG.geminiBridgePort,
+    connected: false,
+    geminiTabOpen: false,
+    browserLabel: '',
+    lastSeenAt: null,
+    extensionDir: stableExtensionDir,
+  };
+}
+
+function getStateSnapshot(): OverlayStateSnapshot {
+  const cfg = configStore.get();
+  return {
+    config: cfg,
     effectiveOpacity: getEffectiveOpacity(),
     clickThrough: isClickThrough,
     compact: isCompact,
     visible: Boolean(mainWindow && !mainWindow.isDestroyed() && mainWindow.isVisible()),
     subtitleVisible: isSubtitleVisible,
-    turnCount: coach.getTurnCount(),
+    turnCount: cfg.coachEngine === 'gemini_app' ? geminiTurnCount : coach.getTurnCount(),
     hotkeysRegistered: { ...hotkeysRegistered },
+    geminiBridge: getGeminiBridgeStatus(),
     history: [...history],
     metaSummary: buildMetaSummary(),
   };
@@ -492,10 +543,18 @@ function updateTrayMenu(): void {
       click: () => setClickThroughMode(!isClickThrough),
     },
     {
-      label: '새 판 시작 (턴 기억 초기화)',
+      label: '새 판 시작 (Gemini 새 채팅 · 턴 기억 초기화)',
       click: () => {
         coach.resetMatchContext();
+        geminiTurnCount = 0;
+        pendingNewGeminiChat = configStore.get().geminiNewChatOnReset;
         broadcastState();
+      },
+    },
+    {
+      label: '🌐 브라우저에서 Gemini 웹 앱 열기',
+      click: () => {
+        void shell.openExternal('https://gemini.google.com/app');
       },
     },
     {
@@ -608,36 +667,119 @@ async function runCoachingPipeline(): Promise<void> {
 
     if (seq !== activeRequestSeq) return;
 
-    emitStatus({
-      phase: 'analyzing',
-      message: latestMeta
-        ? `로컬 HUD-OCR + ${latestMeta.anchor.effectivePatch} 메타·세트19 인텔 분석 중...`
-        : '로컬 HUD-OCR 화면 분석 중...',
-      detail: capture.sourceName,
-    });
+    let advice: CoachingAdvice;
+    let turnCount = 1;
+    let engineLabel = '';
 
-    const { advice, turnCount } = await coach.analyzeScreenshot(
-      capture.pngBuffer,
-      capture.sourceName,
-      cfg,
-      PROJECT_ROOT,
-      latestMeta,
-      setLookup,
-      {
-        intel: set19Intel,
-        hudCropMode: capture.hudCropRecommended,
-        captureTargetKind: capture.captureTargetKind,
+    const bridgeStatus = getGeminiBridgeStatus();
+    const useGeminiApp =
+      cfg.coachEngine === 'gemini_app' &&
+      (bridgeStatus.connected || !cfg.geminiFallbackToLocalOcr);
+
+    if (useGeminiApp) {
+      if (!bridgeStatus.connected || !geminiBridge) {
+        // 확장 미연결 시: 캡처 이미지를 클립보드에 자동 복사해 바로 Ctrl+V 붙여넣기도 가능하게 지원
+        try {
+          clipboard.writeImage(nativeImage.createFromBuffer(capture.pngBuffer));
+        } catch {
+          // ignore
+        }
+        const promptPreview = buildGeminiCoachPrompt(cfg, latestMeta, set19Intel, {
+          turnCount: geminiTurnCount,
+          startNewChat: pendingNewGeminiChat || geminiTurnCount === 0,
+        });
+        advice = {
+          stageSummary: 'Gemini 앱 브릿지 확장 연결 대기 중 (스크린샷 클립보드 복사됨)',
+          headline: 'Chrome/Edge에 Gemini 브릿지 확장을 1회만 연결하면 완전 자동 업로드됩니다',
+          urgency: 'medium',
+          actionItems: [
+            '지금 캡처된 화면은 Windows 클립보드에 자동 복사되었습니다(Gemini 탭에서 Ctrl+V로 즉시 붙여넣기 가능).',
+            '완전 자동(F10 → 자동 업로드 → 음성/자막 읽기)을 위해 상단 [📁 확장 폴더 열기] 후 chrome://extensions(또는 edge://extensions)에서 개발자 모드 → 압축해제된 확장 로드를 1회 실행하세요.',
+            '브라우저에서 https://gemini.google.com/app 에 로그인된 탭을 열어두면 상단이 🟢 연결됨으로 바뀝니다.',
+          ],
+          spokenScript:
+            '캡처 이미지를 클립보드에 복사해 두었습니다. 크롬이나 엣지에 제미나이 브릿지 확장을 한 번만 연결하면, 에프십 키만으로 자동 업로드와 음성 훈수가 바로 실행됩니다.',
+        };
+        engineLabel = `Gemini 앱 미연결 · 클립보드 복사됨 (${promptPreview.length}자 프롬프트 준비)`;
+      } else {
+        const startNewChat =
+          pendingNewGeminiChat || (!cfg.rememberMatchContext && geminiTurnCount > 0);
+        const promptText = buildGeminiCoachPrompt(cfg, latestMeta, set19Intel, {
+          turnCount: startNewChat ? 0 : geminiTurnCount,
+          startNewChat,
+        });
+
+        emitStatus({
+          phase: 'analyzing',
+          message: '📤 Gemini 앱에 캡처 화면 자동 업로드 중...',
+          detail: `${bridgeStatus.browserLabel || 'Chrome/Edge'} · ${capture.sourceName}`,
+        });
+
+        const bridgeRes = await geminiBridge.submitScreenshotJob(capture.pngBuffer, promptText, {
+          startNewChat,
+          timeoutMs: 90000,
+          onProgress: (ev) => {
+            if (seq !== activeRequestSeq) return;
+            emitStatus({
+              phase: 'analyzing',
+              message: `🤖 ${ev.message}`,
+              detail: capture.sourceName,
+            });
+          },
+        });
+
+        if (seq !== activeRequestSeq) return;
+
+        if (!bridgeRes.ok || !bridgeRes.responseText) {
+          throw new Error(
+            bridgeRes.errorMessage ||
+              'Gemini 앱에서 응답을 가져오지 못했습니다. 브라우저의 Gemini 탭 로그인 상태를 확인해 주세요.'
+          );
+        }
+
+        advice = parseGeminiCoachingReply(bridgeRes.responseText, capture.sourceName);
+        geminiTurnCount = startNewChat ? 1 : geminiTurnCount + 1;
+        pendingNewGeminiChat = false;
+        turnCount = geminiTurnCount;
+        engineLabel = `🤖 Gemini 웹 앱 (${bridgeStatus.browserLabel || '브라우저'}) + ${
+          latestMeta?.anchor.effectivePatch || '19.2b'
+        } 메타`;
       }
-    );
+    } else {
+      emitStatus({
+        phase: 'analyzing',
+        message: latestMeta
+          ? `로컬 HUD-OCR + ${latestMeta.anchor.effectivePatch} 메타·세트19 인텔 분석 중...`
+          : '로컬 HUD-OCR 화면 분석 중...',
+        detail: capture.sourceName,
+      });
+
+      const localRes = await coach.analyzeScreenshot(
+        capture.pngBuffer,
+        capture.sourceName,
+        cfg,
+        PROJECT_ROOT,
+        latestMeta,
+        setLookup,
+        {
+          intel: set19Intel,
+          hudCropMode: capture.hudCropRecommended,
+          captureTargetKind: capture.captureTargetKind,
+        }
+      );
+      advice = localRes.advice;
+      turnCount = localRes.turnCount;
+
+      const ocrTag = advice.telemetry?.ocrMode === 'hud_roi' ? 'HUD-OCR' : '전체-OCR';
+      const intelTag = set19Intel ? '·세트19인텔' : '';
+      engineLabel = `로컬 ${ocrTag} + ${latestMeta?.anchor.effectivePatch || '최신'} 메타${intelTag} (무API)`;
+    }
 
     if (seq !== activeRequestSeq) return;
 
     const audio: CoachingEntry['audio'] = {
       engine: cfg.outputMode === 'overlay_text' ? 'none' : 'system',
     };
-
-    const ocrTag = advice.telemetry?.ocrMode === 'hud_roi' ? 'HUD-OCR' : '전체-OCR';
-    const intelTag = set19Intel ? '·세트19인텔' : '';
 
     const entry: CoachingEntry = {
       id: crypto.randomUUID(),
@@ -653,7 +795,7 @@ async function runCoachingPipeline(): Promise<void> {
       outputModeUsed: cfg.outputMode,
       elapsedMs: Date.now() - startedAt,
       turnCount,
-      engineLabel: `로컬 ${ocrTag} + ${latestMeta?.anchor.effectivePatch || '최신'} 메타${intelTag} (무API)`,
+      engineLabel,
     };
 
     history = [entry, ...history].slice(0, MAX_HISTORY);
@@ -863,8 +1005,27 @@ function setupIpcHandlers(): void {
 
   ipcMain.handle('overlay:reset-match', () => {
     coach.resetMatchContext();
+    geminiTurnCount = 0;
+    pendingNewGeminiChat = configStore.get().geminiNewChatOnReset;
     broadcastState();
     return getStateSnapshot();
+  });
+
+  ipcMain.handle('overlay:open-gemini-web', async () => {
+    await shell.openExternal('https://gemini.google.com/app');
+  });
+
+  ipcMain.handle('overlay:open-extension-folder', async () => {
+    if (stableExtensionDir && fs.existsSync(stableExtensionDir)) {
+      await shell.openPath(stableExtensionDir);
+    }
+    return stableExtensionDir;
+  });
+
+  ipcMain.handle('overlay:copy-text', (_event, text: string) => {
+    if (typeof text === 'string' && text) {
+      clipboard.writeText(text);
+    }
   });
 
   ipcMain.handle('overlay:toggle-click-through', () => {
@@ -903,7 +1064,8 @@ function setupTray(): void {
   updateTrayMenu();
 }
 
-const gotSingleInstanceLock = app.requestSingleInstanceLock();
+const isSmokeTest = process.env.TFT_OVERLAY_SMOKE_TEST === '1';
+const gotSingleInstanceLock = isSmokeTest ? true : app.requestSingleInstanceLock();
 if (!gotSingleInstanceLock) {
   app.quit();
 } else {
@@ -914,14 +1076,22 @@ if (!gotSingleInstanceLock) {
     }
   });
 
-  app.whenReady().then(() => {
+  app.whenReady().then(async () => {
     const userDataDir = app.getPath('userData');
     configStore = new ConfigStore(userDataDir);
     metaStorageDir = path.join(userDataDir, 'meta');
+    stableExtensionDir = ensureStableExtensionDir(userDataDir);
     coach = new LocalTftCoach();
     latestMeta = loadSavedMetaSnapshot(PROJECT_ROOT, metaStorageDir);
     setLookup = loadSavedSetLookup(PROJECT_ROOT, metaStorageDir);
     set19Intel = loadSet19Intel(PROJECT_ROOT, metaStorageDir);
+
+    geminiBridge = new GeminiWebBridge(
+      isSmokeTest ? 0 : configStore.get().geminiBridgePort,
+      stableExtensionDir,
+      () => broadcastState()
+    );
+    await geminiBridge.start();
 
     setupIpcHandlers();
     createOverlayWindow();
@@ -957,6 +1127,7 @@ if (!gotSingleInstanceLock) {
               smoke: 'TFT_OVERLAY_SMOKE_OK',
               rendererErrors,
               apiFree: true,
+              geminiBridgeRunning: geminiBridge?.getStatus().running ?? false,
               hotkeysRegistered,
             })
           );
@@ -971,6 +1142,7 @@ if (!gotSingleInstanceLock) {
 
   app.on('will-quit', () => {
     globalShortcut.unregisterAll();
+    void geminiBridge?.stop();
     tray?.destroy();
     if (subtitleWindow && !subtitleWindow.isDestroyed()) {
       subtitleWindow.destroy();

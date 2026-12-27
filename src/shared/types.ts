@@ -1,5 +1,7 @@
 export type CoachPersona = 'challenger' | 'spicy' | 'pro';
 
+export type CoachEngineMode = 'gemini_app' | 'local_ocr';
+
 export type OutputMode = 'voice' | 'overlay_text' | 'both';
 
 export type OverlayTextPosition = 'top' | 'bottom';
@@ -25,6 +27,10 @@ export interface OverlayBounds {
 }
 
 export interface AppConfig {
+  coachEngine: CoachEngineMode;
+  geminiBridgePort: number;
+  geminiNewChatOnReset: boolean;
+  geminiFallbackToLocalOcr: boolean;
   persona: CoachPersona;
   outputMode: OutputMode;
   overlayTextPosition: OverlayTextPosition;
@@ -297,6 +303,17 @@ export interface HotkeyUpdateResult {
   snapshot: OverlayStateSnapshot;
 }
 
+export interface GeminiBridgeStatus {
+  running: boolean;
+  port: number;
+  connected: boolean;
+  geminiTabOpen: boolean;
+  browserLabel: string;
+  lastSeenAt: string | null;
+  extensionDir: string;
+  error?: string;
+}
+
 export interface OverlayStateSnapshot {
   config: AppConfig;
   effectiveOpacity: number;
@@ -312,6 +329,7 @@ export interface OverlayStateSnapshot {
     visibility: boolean;
     stopSpeech: boolean;
   };
+  geminiBridge: GeminiBridgeStatus;
   history: CoachingEntry[];
   metaSummary: {
     loaded: boolean;

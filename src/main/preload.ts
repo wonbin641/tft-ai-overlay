@@ -27,6 +27,9 @@ export interface TftOverlayApi {
   quitApp: () => Promise<void>;
   getMetaSnapshot: () => Promise<LatestMetaSnapshot | null>;
   syncLatestMeta: () => Promise<{ ok: boolean; snapshot: LatestMetaSnapshot | null; error?: string }>;
+  openGeminiWebApp: () => Promise<void>;
+  openExtensionFolder: () => Promise<string>;
+  copyTextToClipboard: (text: string) => Promise<void>;
   onStatus: (cb: (event: OverlayStatusEvent) => void) => () => void;
   onCoachingResult: (cb: (entry: CoachingEntry) => void) => () => void;
   onStateChanged: (cb: (snapshot: OverlayStateSnapshot) => void) => () => void;
@@ -52,6 +55,9 @@ const api: TftOverlayApi = {
   quitApp: () => ipcRenderer.invoke('overlay:quit'),
   getMetaSnapshot: () => ipcRenderer.invoke('overlay:get-meta'),
   syncLatestMeta: () => ipcRenderer.invoke('overlay:sync-meta'),
+  openGeminiWebApp: () => ipcRenderer.invoke('overlay:open-gemini-web'),
+  openExtensionFolder: () => ipcRenderer.invoke('overlay:open-extension-folder'),
+  copyTextToClipboard: (text) => ipcRenderer.invoke('overlay:copy-text', text),
   onStatus: (cb) => {
     const listener = (_e: Electron.IpcRendererEvent, event: OverlayStatusEvent) => cb(event);
     ipcRenderer.on('overlay:status', listener);

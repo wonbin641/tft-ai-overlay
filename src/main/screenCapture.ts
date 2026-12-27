@@ -30,6 +30,7 @@ export const TFT_PROCESS_NAMES = [
 ];
 
 const TFT_WINDOW_PATTERNS: RegExp[] = [
+  /^tft$/i,
   /tftclient-win64-shipping/i,
   /\btftclient\b/i,
   /teamfight tactics/i,

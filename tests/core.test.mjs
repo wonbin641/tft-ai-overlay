@@ -23,6 +23,11 @@ const {
   getSimBestItemsForCarry,
 } = require('../dist/main/set19Intel.js');
 const { isTftGameWindowTitle } = require('../dist/main/screenCapture.js');
+const {
+  GeminiWebBridge,
+  buildGeminiCoachPrompt,
+  parseGeminiCoachingReply,
+} = require('../dist/main/geminiBridge.js');
 
 test('sanitizeConfig는 무API 설정·출력 모드·사용자 지정 단축키를 안전하게 검증한다', () => {
   const sanitized = sanitizeConfig({
@@ -389,4 +394,101 @@ test('isTftGameWindowTitle는 Unreal Engine TFTClient와 공식 창 제목을 �
   assert.equal(isTftGameWindowTitle('League of Legends (TM) Client'), true);
   assert.equal(isTftGameWindowTitle('Riot Client'), false);
   assert.equal(isTftGameWindowTitle('TFT AI 훈수 오버레이'), false);
+});
+
+
+test('buildGeminiCoachPrompt 및 parseGeminiCoachingReply는 태그형·자유형 Gemini 응답을 정확히 음성/자막 훈수로 변환한다', () => {
+  const cfg = sanitizeConfig({ coachEngine: 'gemini_app', persona: 'spicy', customNote: '초반 연승 위주' });
+  const prompt1 = buildGeminiCoachPrompt(cfg, null, null, { turnCount: 0, startNewChat: true });
+  assert.ok(prompt1.includes('세트 19'));
+  assert.ok(prompt1.includes('[음성훈수]'));
+  assert.ok(prompt1.includes('초반 연승 위주'));
+
+  const prompt2 = buildGeminiCoachPrompt(cfg, null, null, { turnCount: 1, startNewChat: false });
+  assert.ok(prompt2.includes('2턴'));
+
+  const structured = parseGeminiCoachingReply(
+    [
+      '[상황] 3-2 · 6레벨 · 48골드 · 전쟁기계 애쉬 각',
+      '[긴급도] 높음',
+      '[한줄결론] 지금 대기석 1코 기물 팔아 50골드 이자부터 맞추세요',
+      '[행동1] 대기석 가렌 팔아 50이자 완성',
+      '[행동2] 상점 애쉬와 타릭만 구매',
+      '[행동3] B.F. 대검과 연습용 장갑으로 무한의 대검 바로 제작',
+      '[음성훈수] 지금 사십팔 골드라 딱 이 골드만 채우면 오십 이자입니다! 대기석 가렌 팔고 애쉬한테 무한의 대검 바로 넣어주세요!',
+    ].join('\n'),
+    'Teamfight Tactics'
+  );
+  assert.equal(structured.urgency, 'high');
+  assert.ok(structured.headline.includes('50골드'));
+  assert.equal(structured.actionItems.length, 3);
+  assert.ok(structured.spokenScript.includes('무한의 대검'));
+
+  const freeform = parseGeminiCoachingReply(
+    '**지금 체력이 22라 당장 리롤 쳐야 합니다!**\n- 8레벨에서 징크스 2성부터 찾으세요.\n- 구인수와 최후의 속삭임을 우선 합치세요.',
+    'Teamfight Tactics'
+  );
+  assert.equal(freeform.urgency, 'high');
+  assert.ok(!freeform.spokenScript.includes('**'));
+  assert.ok(freeform.actionItems.length >= 2);
+});
+
+test('GeminiWebBridge는 로컬 Long-Poll로 PNG 캡처를 브라우저 확장에 전달하고 진행률·Gemini 답변을 수신한다', async () => {
+  const bridge = new GeminiWebBridge(0, 'C:\\ext-mock');
+  await bridge.start();
+  try {
+    const statusBefore = bridge.getStatus();
+    assert.equal(statusBefore.running, true);
+    assert.ok(statusBefore.port > 0);
+    assert.equal(statusBefore.connected, false);
+
+    const base = `http://127.0.0.1:${statusBefore.port}`;
+    // 확장 프로그램의 Long-Poll 대기 시뮬레이션
+    const pollPromise = fetch(`${base}/api/bridge/poll?tabOpen=1&browser=Chrome`).then((r) => r.json());
+    await new Promise((r) => setTimeout(r, 60));
+    assert.equal(bridge.getStatus().connected, true);
+    assert.equal(bridge.getStatus().geminiTabOpen, true);
+
+    const progressMessages = [];
+    const pngSample = encodeRgbaToPng(4, 4, new Uint8Array(4 * 4 * 4).fill(200));
+    const jobPromise = bridge.submitScreenshotJob(pngSample, '테스트 프롬프트', {
+      startNewChat: true,
+      timeoutMs: 5000,
+      onProgress: (ev) => progressMessages.push(ev.message),
+    });
+
+    const pollData = await pollPromise;
+    assert.ok(pollData.job?.jobId);
+    assert.equal(pollData.job.imageBase64, pngSample.toString('base64'));
+    assert.equal(pollData.job.startNewChat, true);
+
+    // 확장이 진행률과 최종 답변을 회신하는 흐름 시뮬레이션
+    await fetch(`${base}/api/bridge/progress`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        jobId: pollData.job.jobId,
+        stage: 'generating',
+        message: 'Gemini가 화면을 보고 훈수 작성 중... (45자)',
+      }),
+    });
+
+    await fetch(`${base}/api/bridge/result`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        jobId: pollData.job.jobId,
+        ok: true,
+        responseText: '[한줄결론] 지금 8레벨 업 후 징크스 찾으세요\n[음성훈수] 지금 바로 팔레벨 올리고 징크스 이성부터 찾으세요!',
+        elapsedMs: 1200,
+      }),
+    });
+
+    const res = await jobPromise;
+    assert.equal(res.ok, true);
+    assert.ok(res.responseText.includes('징크스'));
+    assert.equal(progressMessages.length, 1);
+  } finally {
+    await bridge.stop();
+  }
 });

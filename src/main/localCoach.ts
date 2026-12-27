@@ -276,7 +276,7 @@ export function extractTelemetryFromOcr(
 
   const isGameWindowTitle =
     captureTargetKind === 'tft_window' ||
-    /tftclient|league of legends|teamfight tactics|전략적 팀 전투|롤토체스/i.test(sourceName);
+    /^tft\b|tftclient|league of legends|teamfight tactics|전략적 팀 전투|롤토체스/i.test(sourceName);
   const tftSignals =
     (stage ? 2 : 0) +
     (level !== null ? 2 : 0) +

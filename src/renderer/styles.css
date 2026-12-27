@@ -1474,3 +1474,94 @@ input[type='range'] {
   border-radius: 8px;
   border: 1px solid var(--border-gold);
 }
+
+
+/* ===== v1.2.0 Gemini 앱 자동 업로드 브릿지 UI ===== */
+.engine-mode-bar {
+  display: grid;
+  grid-template-columns: 1.25fr 1fr;
+  gap: 6px;
+  margin-bottom: 7px;
+}
+
+.engine-chip {
+  padding: 6px 8px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-subtle);
+  background: rgba(16, 26, 46, 0.78);
+  color: var(--text-muted);
+  font-size: 11.5px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.engine-chip:hover {
+  border-color: rgba(10, 200, 185, 0.55);
+  color: var(--text-main);
+}
+
+.engine-chip.active {
+  background: linear-gradient(135deg, rgba(10, 200, 185, 0.22), rgba(200, 170, 110, 0.18));
+  border-color: rgba(10, 200, 185, 0.75);
+  color: #ffffff;
+  box-shadow: 0 0 12px rgba(10, 200, 185, 0.18);
+}
+
+.gemini-bridge-card {
+  padding: 8px 10px;
+  margin-bottom: 8px;
+  border-radius: var(--radius-md);
+  background: rgba(14, 24, 44, 0.88);
+  border: 1px solid rgba(200, 170, 110, 0.32);
+}
+
+.bridge-top-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.bridge-status-text {
+  font-size: 11.5px;
+  font-weight: 700;
+}
+
+.bridge-status-text.ok {
+  color: var(--ok);
+}
+
+.bridge-status-text.warn {
+  color: var(--warn);
+}
+
+.bridge-btn-group {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.bridge-setup-guide {
+  margin-top: 7px;
+  padding-top: 7px;
+  border-top: 1px solid rgba(148, 174, 214, 0.16);
+  font-size: 11px;
+  line-height: 1.5;
+  color: var(--text-muted);
+}
+
+.bridge-setup-guide code {
+  background: rgba(255, 255, 255, 0.08);
+  padding: 1px 4px;
+  border-radius: 4px;
+  color: var(--gold-bright);
+  font-family: Consolas, monospace;
+}
+
+.bridge-copy-row {
+  display: flex;
+  gap: 10px;
+  margin-top: 5px;
+}

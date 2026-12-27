@@ -75,6 +75,32 @@
 
       <!-- 1. 훈수 탭 -->
       <section id="tab-coach" class="tab-panel active">
+        <!-- 분석 엔진 전환 바 (Gemini 웹 앱 직접 업로드 vs 로컬 HUD-OCR) -->
+        <div class="engine-mode-bar" title="훈수 분석 엔진 선택">
+          <button class="engine-chip active" data-coach-engine="gemini_app">🤖 Gemini 앱 업로드 (추천)</button>
+          <button class="engine-chip" data-coach-engine="local_ocr">⚡ 로컬 HUD-OCR</button>
+        </div>
+
+        <!-- Gemini 앱 브릿지 실시간 연결 상태 카드 -->
+        <div id="gemini-bridge-card" class="gemini-bridge-card">
+          <div class="bridge-top-row">
+            <span id="bridge-status-text" class="bridge-status-text warn">🟠 브릿지 확장 연결 대기 중</span>
+            <div class="bridge-btn-group">
+              <button id="btn-open-gemini" class="mini-btn cyan" type="button" title="브라우저에서 Gemini 웹 앱 열기">🌐 Gemini 열기</button>
+              <button id="btn-open-ext-folder" class="mini-btn gold" type="button" title="Chrome/Edge에 로드할 확장 폴더 열기">📁 확장 폴더</button>
+            </div>
+          </div>
+          <div id="bridge-setup-guide" class="bridge-setup-guide">
+            1) Chrome/Edge 주소창에 <code>chrome://extensions</code> (Edge: <code>edge://extensions</code>) 입력 → 우측 상단 <strong>개발자 모드 ON</strong><br />
+            2) <strong>압축해제된 확장 로드</strong> → 위 <strong>[📁 확장 폴더]</strong> 선택 (최초 1회)<br />
+            3) <strong>[🌐 Gemini 열기]</strong>로 로그인해 두면 <strong>F10</strong>만으로 자동 업로드 후 음성/자막 훈수!
+            <div class="bridge-copy-row">
+              <button id="btn-copy-ext-path" class="mini-link-btn" type="button">📋 확장 폴더 경로 복사</button>
+              <button id="btn-copy-chrome-url" class="mini-link-btn" type="button">📋 chrome://extensions 복사</button>
+            </div>
+          </div>
+        </div>
+
         <!-- 음성 ↔ 오버레이 텍스트 출력 모드 3단 전환 바 -->
         <div class="output-mode-bar" title="훈수 전달 방식 선택">
           <button class="mode-chip active" data-output-mode="voice">🔊 음성 훈수</button>
@@ -91,11 +117,11 @@
 
         <!-- 대기 상태 안내 -->
         <div id="empty-state" class="empty-state">
-          <div class="local-badge">✨ API 키 불필요 · 100% 무료 로컬 OCR + 최신 메타</div>
+          <div id="engine-hero-badge" class="local-badge">🤖 API 키 불필요 · 캡처 → Gemini 앱 자동 업로드 → 음성/자막 훈수</div>
           <button id="hero-keycap" class="keycap-hero clickable-keycap" title="클릭하여 단축키 변경">F10</button>
           <div id="empty-title" class="empty-title">인게임에서 F10을 눌러 훈수를 받으세요</div>
-          <p class="empty-desc">
-            외부 API 없이 Windows 한국어 OCR과 최신 패치 통계 메타로 보드·골드·특성·상점을 즉시 분석해 음성 또는 게임 위 오버레이 텍스트로 알려줍니다.
+          <p id="empty-desc" class="empty-desc">
+            롤토체스 화면을 캡처해 Chrome/Edge에 로그인된 Gemini 앱에 자동 업로드하고, Gemini의 실제 화면 분석 훈수를 한국어 음성 또는 게임 위 투명 자막으로 읽어줍니다.
           </p>
 
           <button id="btn-hero-capture" class="hex-btn gold full-width">
@@ -251,6 +277,15 @@
             <div id="hotkey-feedback" class="hotkey-feedback hidden"></div>
           </div>
 
+          <!-- 분석 엔진 선택 -->
+          <div class="field-group">
+            <label for="cfg-coach-engine">훈수 분석 엔진</label>
+            <select id="cfg-coach-engine" class="hex-select">
+              <option value="gemini_app">🤖 Gemini 앱 자동 업로드 (추천 · 화면 직접 시각 분석)</option>
+              <option value="local_ocr">⚡ 로컬 HUD-OCR + 19.2b 메타 (완전 오프라인)</option>
+            </select>
+          </div>
+
           <!-- 음성 / 오버레이 텍스트 출력 설정 -->
           <div class="field-row-2">
             <div class="field-group">
@@ -337,6 +372,14 @@
           </div>
 
           <div class="checkbox-list">
+            <label class="checkbox-item">
+              <input id="cfg-gemini-new-chat" type="checkbox" checked />
+              <span>새 판 시작 시 Gemini 앱에서 새 대화 자동 열기</span>
+            </label>
+            <label class="checkbox-item">
+              <input id="cfg-gemini-fallback-ocr" type="checkbox" />
+              <span>Gemini 브릿지 미연결 시 로컬 HUD-OCR로 자동 대체</span>
+            </label>
             <label class="checkbox-item">
               <input id="cfg-remember-context" type="checkbox" checked />
               <span>같은 판 턴 기억 유지 (직전 골드·스테이지 흐름 반영)</span>

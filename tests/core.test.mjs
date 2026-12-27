@@ -22,7 +22,7 @@ const {
   findKrHighValueShopHits,
   getSimBestItemsForCarry,
 } = require('../dist/main/set19Intel.js');
-const { isTftGameWindowTitle } = require('../dist/main/screenCapture.js');
+const { isTftGameWindowTitle, saveLosslessCapturePng } = require('../dist/main/screenCapture.js');
 const {
   GeminiWebBridge,
   buildGeminiCoachPrompt,
@@ -490,5 +490,21 @@ test('GeminiWebBridge는 로컬 Long-Poll로 PNG 캡처를 브라우저 확장�
     assert.equal(progressMessages.length, 1);
   } finally {
     await bridge.stop();
+  }
+});
+
+
+test('saveLosslessCapturePng는 네이티브 해상도 태그가 포함된 무손실 PNG 파일을 자동 생성한다', () => {
+  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'tft-cap-save-'));
+  try {
+    const samplePng = encodeRgbaToPng(4, 4, new Uint8Array(4 * 4 * 4).fill(180));
+    const fixedDate = new Date(2026, 11, 28, 0, 35, 12);
+    const saved = saveLosslessCapturePng(samplePng, 2560, 1440, tmpDir, fixedDate);
+    assert.ok(fs.existsSync(saved));
+    assert.ok(path.basename(saved) === 'tft-20261228-003512-2560x1440.png');
+    const diskBuf = fs.readFileSync(saved);
+    assert.deepEqual(diskBuf, samplePng);
+  } finally {
+    fs.rmSync(tmpDir, { recursive: true, force: true });
   }
 });

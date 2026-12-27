@@ -40,7 +40,7 @@ import {
   loadSavedSetLookup,
   syncLatestPatchMeta,
 } from './metaCollector';
-import { captureGameScreen } from './screenCapture';
+import { captureGameScreen, saveLosslessCapturePng } from './screenCapture';
 import { loadSet19Intel } from './set19Intel';
 import { createTrayIcon } from './trayIcon';
 
@@ -64,6 +64,7 @@ let configStore: ConfigStore;
 let coach: LocalTftCoach;
 let geminiBridge: GeminiWebBridge | null = null;
 let stableExtensionDir = '';
+let defaultCaptureSaveDir = '';
 let geminiTurnCount = 0;
 let pendingNewGeminiChat = false;
 let metaStorageDir = '';
@@ -173,6 +174,11 @@ function getGeminiBridgeStatus(): GeminiBridgeStatus {
   };
 }
 
+function resolveCaptureSaveDir(cfg: AppConfig): string {
+  const custom = (cfg.captureSaveDir || '').trim();
+  return custom || defaultCaptureSaveDir;
+}
+
 function getStateSnapshot(): OverlayStateSnapshot {
   const cfg = configStore.get();
   return {
@@ -185,6 +191,7 @@ function getStateSnapshot(): OverlayStateSnapshot {
     turnCount: cfg.coachEngine === 'gemini_app' ? geminiTurnCount : coach.getTurnCount(),
     hotkeysRegistered: { ...hotkeysRegistered },
     geminiBridge: getGeminiBridgeStatus(),
+    captureSaveDir: resolveCaptureSaveDir(cfg),
     history: [...history],
     metaSummary: buildMetaSummary(),
   };
@@ -558,6 +565,14 @@ function updateTrayMenu(): void {
       },
     },
     {
+      label: '📂 자동저장된 캡처 폴더 열기',
+      click: () => {
+        const dir = resolveCaptureSaveDir(configStore.get());
+        fs.mkdirSync(dir, { recursive: true });
+        void shell.openPath(dir);
+      },
+    },
+    {
       label: `최신 패치 메타 동기화 (${latestMeta?.anchor.effectivePatch || '동기화'})`,
       click: () => {
         void refreshMetaInBackground();
@@ -653,6 +668,23 @@ async function runCoachingPipeline(): Promise<void> {
     }
 
     const capture = await captureGameScreen(cfg.captureMode);
+
+    // 최고화질 무손실 원본 PNG 자동 저장 (Pictures\TFT-Captures\tft-YYYYMMDD-HHMMSS-WxH.png)
+    let savedCapturePath: string | undefined;
+    if (cfg.autoSaveCaptures) {
+      try {
+        const targetDir = resolveCaptureSaveDir(cfg);
+        savedCapturePath = saveLosslessCapturePng(
+          capture.pngBuffer,
+          capture.width,
+          capture.height,
+          targetDir
+        );
+        capture.savedFilePath = savedCapturePath;
+      } catch {
+        // 디스크 저장 실패 시에도 훈수 파이프라인은 중단하지 않음
+      }
+    }
 
     if (hidMainForCapture && mainWindow && !mainWindow.isDestroyed()) {
       mainWindow.showInactive();
@@ -788,7 +820,10 @@ async function runCoachingPipeline(): Promise<void> {
         minute: '2-digit',
         second: '2-digit',
       }),
-      captureSourceName: capture.sourceName,
+      captureSourceName: `${capture.sourceName} · ${capture.width}×${capture.height} PNG`,
+      captureWidth: capture.width,
+      captureHeight: capture.height,
+      savedCapturePath,
       thumbnailDataUrl: capture.thumbnailDataUrl,
       advice,
       audio,
@@ -1022,6 +1057,13 @@ function setupIpcHandlers(): void {
     return stableExtensionDir;
   });
 
+  ipcMain.handle('overlay:open-capture-folder', async () => {
+    const dir = resolveCaptureSaveDir(configStore.get());
+    fs.mkdirSync(dir, { recursive: true });
+    await shell.openPath(dir);
+    return dir;
+  });
+
   ipcMain.handle('overlay:copy-text', (_event, text: string) => {
     if (typeof text === 'string' && text) {
       clipboard.writeText(text);
@@ -1081,6 +1123,7 @@ if (!gotSingleInstanceLock) {
     configStore = new ConfigStore(userDataDir);
     metaStorageDir = path.join(userDataDir, 'meta');
     stableExtensionDir = ensureStableExtensionDir(userDataDir);
+    defaultCaptureSaveDir = path.join(app.getPath('pictures'), 'TFT-Captures');
     coach = new LocalTftCoach();
     latestMeta = loadSavedMetaSnapshot(PROJECT_ROOT, metaStorageDir);
     setLookup = loadSavedSetLookup(PROJECT_ROOT, metaStorageDir);

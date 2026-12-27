@@ -86,6 +86,7 @@
           <div class="bridge-top-row">
             <span id="bridge-status-text" class="bridge-status-text warn">🟠 브릿지 확장 연결 대기 중</span>
             <div class="bridge-btn-group">
+              <button id="btn-open-captures" class="mini-btn" type="button" title="자동저장된 최고화질 PNG 캡처 폴더 열기">📂 캡처 폴더</button>
               <button id="btn-open-gemini" class="mini-btn cyan" type="button" title="브라우저에서 Gemini 웹 앱 열기">🌐 Gemini 열기</button>
               <button id="btn-open-ext-folder" class="mini-btn gold" type="button" title="Chrome/Edge에 로드할 확장 폴더 열기">📁 확장 폴더</button>
             </div>
@@ -190,9 +191,13 @@
           <!-- 캡처 미리보기 + OCR 인식 정보 -->
           <details class="capture-details">
             <summary>
-              <span>캡처 화면 및 로컬 OCR 인식 보기</span>
+              <span>캡처 화면 및 저장 경로 보기</span>
               <span id="capture-source-label" class="source-label"></span>
             </summary>
+            <div id="saved-capture-row" class="subtitle-active-row hidden">
+              <span id="saved-capture-path" class="tiny-muted"></span>
+              <button id="btn-open-captures-inline" class="mini-link-btn" type="button">📂 폴더 열기</button>
+            </div>
             <div id="ocr-telemetry-chips" class="ocr-chips"></div>
             <div class="capture-preview-wrap">
               <img id="capture-thumbnail" class="capture-thumbnail" alt="최근 캡처 화면" />
@@ -372,6 +377,14 @@
           </div>
 
           <div class="checkbox-list">
+            <label class="checkbox-item">
+              <input id="cfg-auto-save-captures" type="checkbox" checked />
+              <span>캡처할 때마다 원본 최고화질(무손실 PNG) 자동 저장</span>
+            </label>
+            <div class="preview-action-row" style="margin: 2px 0 4px 22px;">
+              <span id="cfg-capture-dir-label" class="tiny-muted">Pictures\TFT-Captures</span>
+              <button id="btn-open-captures-settings" class="mini-btn" type="button">📂 저장 폴더 열기</button>
+            </div>
             <label class="checkbox-item">
               <input id="cfg-gemini-new-chat" type="checkbox" checked />
               <span>새 판 시작 시 Gemini 앱에서 새 대화 자동 열기</span>

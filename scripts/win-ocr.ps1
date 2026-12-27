@@ -100,16 +100,18 @@ try {
   $fullTextParts = @()
   $effectiveMode = 'full_frame'
 
-  # 16:9 / 와이드 게임 화면에서 핵심 7대 TFT HUD 영역만 고속 크롭+확대 OCR
+  # 16:9 / 와이드 게임 화면에서 핵심 7대 TFT HUD 영역만 고속 크롭+적응형 확대 OCR
   if ($HudCropMode -and $width -ge 960 -and $height -ge 540) {
+    # QHD(2560x1440) / 4K 이상 고해상도는 이미 선명하므로 불필요한 과확대를 줄여 고속 유지
+    $hiDpi = ($width -ge 2400)
     $rois = @(
-      @{ name = 'topBar';       x = 0.20; y = 0.00; w = 0.60; h = 0.14; scale = 1.4 },
-      @{ name = 'leftTraits';   x = 0.00; y = 0.10; w = 0.24; h = 0.68; scale = 1.35 },
-      @{ name = 'bottomLeft';   x = 0.00; y = 0.72; w = 0.20; h = 0.28; scale = 1.4 },
-      @{ name = 'bottomGold';   x = 0.36; y = 0.74; w = 0.28; h = 0.16; scale = 1.75 },
-      @{ name = 'bottomShop';   x = 0.19; y = 0.82; w = 0.67; h = 0.18; scale = 1.45 },
+      @{ name = 'topBar';       x = 0.20; y = 0.00; w = 0.60; h = 0.14; scale = $(if ($hiDpi) { 1.0 } else { 1.4 }) },
+      @{ name = 'leftTraits';   x = 0.00; y = 0.10; w = 0.24; h = 0.68; scale = $(if ($hiDpi) { 1.0 } else { 1.35 }) },
+      @{ name = 'bottomLeft';   x = 0.00; y = 0.72; w = 0.20; h = 0.28; scale = $(if ($hiDpi) { 1.0 } else { 1.4 }) },
+      @{ name = 'bottomGold';   x = 0.36; y = 0.74; w = 0.28; h = 0.16; scale = $(if ($hiDpi) { 1.25 } else { 1.75 }) },
+      @{ name = 'bottomShop';   x = 0.19; y = 0.82; w = 0.67; h = 0.18; scale = $(if ($hiDpi) { 1.0 } else { 1.45 }) },
       @{ name = 'centerModal';  x = 0.14; y = 0.14; w = 0.72; h = 0.64; scale = 1.0 },
-      @{ name = 'rightPlayers'; x = 0.80; y = 0.10; w = 0.20; h = 0.78; scale = 1.3 }
+      @{ name = 'rightPlayers'; x = 0.80; y = 0.10; w = 0.20; h = 0.78; scale = $(if ($hiDpi) { 1.0 } else { 1.3 }) }
     )
 
     foreach ($roi in $rois) {

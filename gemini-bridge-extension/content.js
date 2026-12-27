@@ -191,8 +191,8 @@
       }
     }
 
-    // 업로드 프로그레스 완료 대기 (최대 5초)
-    for (let i = 0; i < 25; i++) {
+    // 대용량 최고화질 무손실 PNG 업로드 프로그레스 완료 대기 (최대 12초)
+    for (let i = 0; i < 60; i++) {
       if (!hasUploadSpinner() && countAttachmentPreviews() > beforeCount) break;
       await sleep(200);
     }

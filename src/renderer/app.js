@@ -44,6 +44,13 @@
     geminiBridgeCard: document.getElementById('gemini-bridge-card'),
     bridgeStatusText: document.getElementById('bridge-status-text'),
     bridgeSetupGuide: document.getElementById('bridge-setup-guide'),
+    btnOpenCaptures: document.getElementById('btn-open-captures'),
+    btnOpenCapturesInline: document.getElementById('btn-open-captures-inline'),
+    btnOpenCapturesSettings: document.getElementById('btn-open-captures-settings'),
+    savedCaptureRow: document.getElementById('saved-capture-row'),
+    savedCapturePath: document.getElementById('saved-capture-path'),
+    cfgAutoSaveCaptures: document.getElementById('cfg-auto-save-captures'),
+    cfgCaptureDirLabel: document.getElementById('cfg-capture-dir-label'),
     btnOpenGemini: document.getElementById('btn-open-gemini'),
     btnOpenExtFolder: document.getElementById('btn-open-ext-folder'),
     btnCopyExtPath: document.getElementById('btn-copy-ext-path'),
@@ -399,6 +406,13 @@
     el.captureSourceLabel.textContent = entry.captureSourceName;
     el.captureThumbnail.src = entry.thumbnailDataUrl;
 
+    if (entry.savedCapturePath) {
+      el.savedCapturePath.textContent = `💾 저장됨: ${entry.savedCapturePath}`;
+      el.savedCaptureRow.classList.remove('hidden');
+    } else {
+      el.savedCaptureRow.classList.add('hidden');
+    }
+
     // 로컬 OCR 인식 텔레메트리 칩 표시
     el.ocrTelemetryChips.innerHTML = '';
     const tel = entry.advice.telemetry;
@@ -606,6 +620,8 @@
       btn.textContent = cfg[action] || '-';
     });
 
+    el.cfgAutoSaveCaptures.checked = cfg.autoSaveCaptures !== false;
+    el.cfgCaptureDirLabel.textContent = state?.captureSaveDir || 'Pictures\\TFT-Captures';
     el.cfgCoachEngine.value = cfg.coachEngine || 'gemini_app';
     el.cfgGeminiNewChat.checked = cfg.geminiNewChatOnReset !== false;
     el.cfgGeminiFallbackOcr.checked = Boolean(cfg.geminiFallbackToLocalOcr);
@@ -796,6 +812,9 @@
     });
   });
 
+  el.btnOpenCaptures.addEventListener('click', () => void api.openCaptureFolder());
+  el.btnOpenCapturesInline.addEventListener('click', () => void api.openCaptureFolder());
+  el.btnOpenCapturesSettings.addEventListener('click', () => void api.openCaptureFolder());
   el.btnOpenGemini.addEventListener('click', () => void api.openGeminiWebApp());
   el.btnOpenExtFolder.addEventListener('click', () => void api.openExtensionFolder());
   el.btnCopyExtPath.addEventListener('click', async () => {
@@ -893,6 +912,7 @@
 
   function collectSettingsFromForm() {
     return {
+      autoSaveCaptures: el.cfgAutoSaveCaptures.checked,
       coachEngine: el.cfgCoachEngine.value,
       geminiNewChatOnReset: el.cfgGeminiNewChat.checked,
       geminiFallbackToLocalOcr: el.cfgGeminiFallbackOcr.checked,

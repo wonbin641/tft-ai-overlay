@@ -1,3 +1,5 @@
+import * as fs from 'node:fs';
+import * as path from 'node:path';
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
 import { desktopCapturer, screen, NativeImage } from 'electron';
@@ -14,6 +16,7 @@ export interface ScreenCaptureResult {
   captureTargetKind: 'tft_window' | 'display';
   hudCropRecommended: boolean;
   processName?: string;
+  savedFilePath?: string;
 }
 
 export interface DetectedTftProcessWindow {
@@ -113,6 +116,33 @@ export async function detectRunningTftProcessWindow(): Promise<DetectedTftProces
   return null;
 }
 
+/**
+ * 캡처된 무손실 최고화질 PNG 버퍼를 지정 폴더에 자동 저장
+ */
+export function saveLosslessCapturePng(
+  pngBuffer: Buffer,
+  width: number,
+  height: number,
+  saveDir: string,
+  now: Date = new Date()
+): string {
+  fs.mkdirSync(saveDir, { recursive: true });
+  const pad2 = (n: number) => String(n).padStart(2, '0');
+  const stamp = [
+    now.getFullYear(),
+    pad2(now.getMonth() + 1),
+    pad2(now.getDate()),
+    '-',
+    pad2(now.getHours()),
+    pad2(now.getMinutes()),
+    pad2(now.getSeconds()),
+  ].join('');
+  const fileName = `tft-${stamp}-${width}x${height}.png`;
+  const fullPath = path.join(saveDir, fileName);
+  fs.writeFileSync(fullPath, pngBuffer);
+  return fullPath;
+}
+
 function isUsableImage(img: NativeImage): boolean {
   if (!img || img.isEmpty()) return false;
   const size = img.getSize();
@@ -125,21 +155,15 @@ function buildResult(
   captureTargetKind: 'tft_window' | 'display',
   processName?: string
 ): ScreenCaptureResult {
-  const originalSize = image.getSize();
-  let ocrTarget = image;
+  // ★ 다운스케일 절대 없음: 원본 네이티브 해상도 그대로 100% 무손실 PNG 인코딩
+  const finalSize = image.getSize();
+  const pngBuffer = image.toPNG();
 
-  // 1440p/4K에서도 Windows OCR 및 HUD 크롭 속도와 선명도를 동시에 확보하기 위해 1920px 상한 스케일
-  if (originalSize.width > 1920) {
-    ocrTarget = image.resize({ width: 1920, quality: 'best' });
-  }
+  // UI 카드 미리보기용 썸네일만 고품질 리사이즈 (저장·Gemini 업로드에는 원본 pngBuffer 사용)
+  const previewImage =
+    finalSize.width > 640 ? image.resize({ width: 640, quality: 'best' }) : image;
+  const thumbnailDataUrl = `data:image/png;base64,${previewImage.toPNG().toString('base64')}`;
 
-  const finalSize = ocrTarget.getSize();
-  const pngBuffer = ocrTarget.toPNG();
-
-  const previewImage = ocrTarget.resize({ width: 420, quality: 'good' });
-  const thumbnailDataUrl = `data:image/jpeg;base64,${previewImage.toJPEG(78).toString('base64')}`;
-
-  // 16:9급 해상도(>= 960x540)라면 TFT 7대 HUD 영역 고속 크롭 OCR 권장
   const hudCropRecommended = finalSize.width >= 960 && finalSize.height >= 540;
 
   return {
@@ -154,28 +178,48 @@ function buildResult(
   };
 }
 
+/**
+ * 연결된 모든 모니터의 물리적 네이티브 해상도(DPI 스케일 포함) 중 최댓값 계산
+ * (QHD 2560x1440 / 4K 3840x2160 / 울트라와이드 등에서도 축소 없이 1:1 픽셀 원본 캡처 보장)
+ */
+function resolveMaxNativeThumbnailSize(targetDisplay: Electron.Display): {
+  width: number;
+  height: number;
+} {
+  const displays = screen.getAllDisplays();
+  let maxW = Math.round(targetDisplay.size.width * targetDisplay.scaleFactor);
+  let maxH = Math.round(targetDisplay.size.height * targetDisplay.scaleFactor);
+
+  for (const d of displays) {
+    const pw = Math.round(d.size.width * d.scaleFactor);
+    const ph = Math.round(d.size.height * d.scaleFactor);
+    if (pw > maxW) maxW = pw;
+    if (ph > maxH) maxH = ph;
+  }
+
+  return {
+    width: Math.max(1920, maxW),
+    height: Math.max(1080, maxH),
+  };
+}
+
 export async function captureGameScreen(mode: CaptureMode): Promise<ScreenCaptureResult> {
   const primaryDisplay = screen.getPrimaryDisplay();
   const cursorPoint = screen.getCursorScreenPoint();
   const cursorDisplay = screen.getDisplayNearestPoint(cursorPoint);
   const targetDisplay = mode === 'cursor' ? cursorDisplay : primaryDisplay;
 
-  const captureWidth = Math.min(
-    1920,
-    Math.max(1280, Math.round(targetDisplay.size.width * targetDisplay.scaleFactor))
-  );
-  const captureHeight = Math.min(
-    1080,
-    Math.max(720, Math.round(targetDisplay.size.height * targetDisplay.scaleFactor))
-  );
+  const targetNativeW = Math.max(1920, Math.round(targetDisplay.size.width * targetDisplay.scaleFactor));
+  const targetNativeH = Math.max(1080, Math.round(targetDisplay.size.height * targetDisplay.scaleFactor));
+  const maxNative = resolveMaxNativeThumbnailSize(targetDisplay);
 
-  // 1) auto 모드: Unreal Engine TFT 클라이언트(TFTClient-Win64-Shipping.exe) 창만 우선 타깃 캡처
+  // 1) auto 모드: Unreal Engine TFT 클라이언트(TFTClient-Win64-Shipping.exe) 창을 네이티브 최고화질로 우선 캡처
   if (mode === 'auto') {
     const runningTft = await detectRunningTftProcessWindow();
 
     const windowSources = await desktopCapturer.getSources({
       types: ['window'],
-      thumbnailSize: { width: captureWidth, height: captureHeight },
+      thumbnailSize: maxNative,
       fetchWindowIcons: false,
     });
 
@@ -216,10 +260,10 @@ export async function captureGameScreen(mode: CaptureMode): Promise<ScreenCaptur
     }
   }
 
-  // 2) 전체 화면 폴백 (테두리 없는 창 모드 / 주 모니터 / 커서 모니터)
+  // 2) 전체 화면 폴백 (테두리 없는 창 모드 / 주 모니터 / 커서 모니터 — 네이티브 물리 해상도 100% 유지)
   const screenSources = await desktopCapturer.getSources({
     types: ['screen'],
-    thumbnailSize: { width: captureWidth, height: captureHeight },
+    thumbnailSize: { width: targetNativeW, height: targetNativeH },
     fetchWindowIcons: false,
   });
 

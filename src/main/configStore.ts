@@ -16,6 +16,8 @@ export const DEFAULT_CONFIG: AppConfig = {
   ttsSpeed: 1.1,
   overlayOpacity: 0.92,
   captureMode: 'auto',
+  autoSaveCaptures: true,
+  captureSaveDir: '',
   rememberMatchContext: true,
   excludeOverlayFromCapture: false,
   autoInjectLatestMeta: true,
@@ -99,6 +101,12 @@ export function sanitizeConfig(raw: Partial<AppConfig> | null | undefined): AppC
       typeof input.captureMode === 'string' && validCaptureModes.has(input.captureMode)
         ? (input.captureMode as AppConfig['captureMode'])
         : DEFAULT_CONFIG.captureMode,
+    autoSaveCaptures:
+      typeof input.autoSaveCaptures === 'boolean'
+        ? input.autoSaveCaptures
+        : DEFAULT_CONFIG.autoSaveCaptures,
+    captureSaveDir:
+      typeof input.captureSaveDir === 'string' ? input.captureSaveDir.trim().slice(0, 300) : '',
     rememberMatchContext:
       typeof input.rememberMatchContext === 'boolean'
         ? input.rememberMatchContext

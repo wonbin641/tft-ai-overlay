@@ -40,6 +40,8 @@ export interface AppConfig {
   ttsSpeed: number; // 0.75 ~ 1.5
   overlayOpacity: number; // 0.35 ~ 1.0
   captureMode: CaptureMode;
+  autoSaveCaptures: boolean;
+  captureSaveDir: string;
   rememberMatchContext: boolean;
   excludeOverlayFromCapture: boolean;
   autoInjectLatestMeta: boolean;
@@ -92,6 +94,9 @@ export interface CoachingEntry {
   id: string;
   timestamp: string;
   captureSourceName: string;
+  captureWidth?: number;
+  captureHeight?: number;
+  savedCapturePath?: string;
   thumbnailDataUrl: string;
   advice: CoachingAdvice;
   audio: AudioPayload;
@@ -330,6 +335,7 @@ export interface OverlayStateSnapshot {
     stopSpeech: boolean;
   };
   geminiBridge: GeminiBridgeStatus;
+  captureSaveDir: string;
   history: CoachingEntry[];
   metaSummary: {
     loaded: boolean;

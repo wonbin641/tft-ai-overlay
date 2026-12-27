@@ -618,15 +618,18 @@ async function refreshMetaInBackground(): Promise<{
 }
 
 async function runCoachingPipeline(): Promise<void> {
+  const cfg = configStore.get();
   if (isAnalyzing) {
     emitStatus({
       phase: 'analyzing',
-      message: '이미 화면을 로컬 분석하는 중입니다...',
+      message:
+        cfg.coachEngine === 'gemini_app'
+          ? '이미 Gemini 앱에서 훈수를 분석하는 중입니다...'
+          : '이미 화면을 로컬 분석하는 중입니다...',
     });
     return;
   }
 
-  const cfg = configStore.get();
   const seq = ++activeRequestSeq;
   isAnalyzing = true;
   const startedAt = Date.now();
@@ -749,7 +752,7 @@ async function runCoachingPipeline(): Promise<void> {
 
         const bridgeRes = await geminiBridge.submitScreenshotJob(capture.pngBuffer, promptText, {
           startNewChat,
-          timeoutMs: 90000,
+          timeoutMs: 120000,
           onProgress: (ev) => {
             if (seq !== activeRequestSeq) return;
             emitStatus({
@@ -860,7 +863,10 @@ async function runCoachingPipeline(): Promise<void> {
     const detail = err instanceof Error ? err.message : String(err);
     emitStatus({
       phase: 'error',
-      message: '로컬 화면 분석에 실패했습니다.',
+      message:
+        cfg.coachEngine === 'gemini_app'
+          ? 'Gemini 앱 자동 훈수에 실패했습니다.'
+          : '로컬 화면 분석에 실패했습니다.',
       detail,
     });
   } finally {

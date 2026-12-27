@@ -4,7 +4,9 @@ const WATCHDOG_ALARM = 'tft-gemini-bridge-watchdog';
 
 let pollLoopRunning = false;
 let activeJobId = null;
+let activeJobTimer = null;
 let lastOverlayConnected = false;
+const completedJobs = new Set();
 
 function detectBrowserName() {
   const ua = navigator.userAgent || '';
@@ -42,9 +44,37 @@ async function postBridge(path, payload) {
   }
 }
 
-function waitForTabComplete(tabId, timeoutMs = 15000) {
+function finishActiveJob(jobId) {
+  if (activeJobId === jobId) {
+    activeJobId = null;
+    if (activeJobTimer) {
+      clearTimeout(activeJobTimer);
+      activeJobTimer = null;
+    }
+    setBadge(lastOverlayConnected ? 'ON' : 'OFF', lastOverlayConnected ? '#22c55e' : '#64748b');
+  }
+}
+
+async function sendFinalResultOnce(jobId, payload) {
+  if (!jobId || completedJobs.has(jobId)) return;
+  completedJobs.add(jobId);
+  if (completedJobs.size > 40) {
+    const first = completedJobs.values().next().value;
+    completedJobs.delete(first);
+  }
+  finishActiveJob(jobId);
+  await postBridge('/api/bridge/result', { jobId, ...payload });
+}
+
+/**
+ * 탭 로딩/새로고침 완료 대기
+ * - expectReload=true일 때는 기존 status='complete'에 조기 종료되지 않도록 'loading' 전환을 기다림
+ */
+function waitForTabComplete(tabId, timeoutMs = 15000, expectReload = false) {
   return new Promise((resolve) => {
     let settled = false;
+    let sawLoading = !expectReload;
+
     const done = () => {
       if (settled) return;
       settled = true;
@@ -52,19 +82,29 @@ function waitForTabComplete(tabId, timeoutMs = 15000) {
       clearTimeout(timer);
       resolve();
     };
+
     const onUpdated = (id, info) => {
-      if (id === tabId && info.status === 'complete') {
-        setTimeout(done, 700);
+      if (id !== tabId) return;
+      if (info.status === 'loading') {
+        sawLoading = true;
+      } else if (info.status === 'complete' && sawLoading) {
+        setTimeout(done, 500);
       }
     };
+
     const timer = setTimeout(done, timeoutMs);
     chrome.tabs.onUpdated.addListener(onUpdated);
 
-    chrome.tabs.get(tabId).then((tab) => {
-      if (tab && tab.status === 'complete') {
-        setTimeout(done, 500);
-      }
-    }).catch(() => done());
+    if (!expectReload) {
+      chrome.tabs
+        .get(tabId)
+        .then((tab) => {
+          if (tab && tab.status === 'complete') {
+            setTimeout(done, 350);
+          }
+        })
+        .catch(() => done());
+    }
   });
 }
 
@@ -77,33 +117,68 @@ async function pingContentScript(tabId) {
   }
 }
 
+async function waitForContentScriptReady(tabId, maxMs = 10000) {
+  const deadline = Date.now() + maxMs;
+  while (Date.now() < deadline) {
+    if (await pingContentScript(tabId)) return true;
+    await new Promise((r) => setTimeout(r, 350));
+  }
+  return false;
+}
+
 async function ensureGeminiTab(startNewChat) {
   const tabs = await findGeminiTabs();
   let targetTab = tabs.find((t) => t.url && t.url.includes('/app')) || tabs[0] || null;
 
   if (!targetTab) {
-    // 게임 포커스를 빼앗지 않도록 백그라운드 탭으로 오픈
-    targetTab = await chrome.tabs.create({ url: GEMINI_APP_URL, active: false });
-    await waitForTabComplete(targetTab.id, 15000);
-  } else if (startNewChat) {
-    await chrome.tabs.update(targetTab.id, { url: GEMINI_APP_URL });
-    await waitForTabComplete(targetTab.id, 15000);
+    // 게임 창 포커스를 빼앗지 않도록 새 탭 생성 (창 focus 호출 안 함)
+    targetTab = await chrome.tabs.create({ url: GEMINI_APP_URL, active: true });
+    await waitForTabComplete(targetTab.id, 15000, true);
+  } else {
+    // Edge 절전 탭(Sleeping Tabs) 및 백그라운드 쓰로틀링 방지를 위해
+    // 브라우저 창 포커스는 건드리지 않고 탭만 활성화 상태로 전환
+    try {
+      if (!targetTab.active) {
+        await chrome.tabs.update(targetTab.id, { active: true });
+      }
+    } catch {
+      // ignore
+    }
+
+    if (startNewChat) {
+      await chrome.tabs.update(targetTab.id, { url: GEMINI_APP_URL, active: true });
+      await waitForTabComplete(targetTab.id, 15000, true);
+    } else if (targetTab.discarded) {
+      await chrome.tabs.reload(targetTab.id);
+      await waitForTabComplete(targetTab.id, 15000, true);
+    }
   }
 
-  // 기존에 이미 열려있던 탭이라 content.js가 아직 주입되지 않았을 경우 1회 새로고침
   let alive = await pingContentScript(targetTab.id);
   if (!alive) {
     await chrome.tabs.reload(targetTab.id);
-    await waitForTabComplete(targetTab.id, 15000);
-    alive = await pingContentScript(targetTab.id);
+    await waitForTabComplete(targetTab.id, 15000, true);
+    alive = await waitForContentScriptReady(targetTab.id, 8000);
   }
 
   return { tab: targetTab, alive };
 }
 
 async function handleJob(job) {
+  if (!job || !job.jobId || completedJobs.has(job.jobId)) return;
+
   activeJobId = job.jobId;
   setBadge('...', '#0ac8b9');
+
+  if (activeJobTimer) clearTimeout(activeJobTimer);
+  activeJobTimer = setTimeout(() => {
+    void sendFinalResultOnce(job.jobId, {
+      ok: false,
+      errorCode: 'EXTENSION_WATCHDOG_TIMEOUT',
+      errorMessage:
+        'Gemini 탭에서 105초 동안 응답 신호가 오지 않았습니다. Edge의 Gemini 탭을 새로고침(F5)하거나 로그인 상태를 확인해 주세요.',
+    });
+  }, 105000);
 
   await postBridge('/api/bridge/progress', {
     jobId: job.jobId,
@@ -114,45 +189,34 @@ async function handleJob(job) {
   try {
     const { tab, alive } = await ensureGeminiTab(Boolean(job.startNewChat));
     if (!tab || !alive) {
-      await postBridge('/api/bridge/result', {
-        jobId: job.jobId,
+      await sendFinalResultOnce(job.jobId, {
         ok: false,
         errorCode: 'TAB_NOT_READY',
-        errorMessage: 'Gemini 웹 앱 탭에 연결하지 못했습니다. https://gemini.google.com/app 을 열고 로그인 상태를 확인해 주세요.',
+        errorMessage:
+          'Gemini 웹 앱 탭에 연결하지 못했습니다. https://gemini.google.com/app 을 열고 새로고침(F5) 후 다시 시도해 주세요.',
       });
       return;
     }
 
-    const res = await chrome.tabs.sendMessage(tab.id, {
-      type: 'TFT_UPLOAD_AND_ASK',
+    // 비동기 ACK 방식(TFT_START_JOB)으로 전송해 sendMessage 장기 대기 타임아웃 원천 차단
+    const ack = await chrome.tabs.sendMessage(tab.id, {
+      type: 'TFT_START_JOB',
       job,
     });
 
-    if (res && res.ok) {
-      await postBridge('/api/bridge/result', {
-        jobId: job.jobId,
-        ok: true,
-        responseText: res.responseText || '',
-        elapsedMs: res.elapsedMs || 0,
-      });
-    } else {
-      await postBridge('/api/bridge/result', {
-        jobId: job.jobId,
+    if (!ack || !ack.accepted) {
+      await sendFinalResultOnce(job.jobId, {
         ok: false,
-        errorCode: res?.errorCode || 'GEMINI_ERROR',
-        errorMessage: res?.errorMessage || 'Gemini 앱에서 답변을 가져오지 못했습니다.',
+        errorCode: 'START_REJECTED',
+        errorMessage: 'Gemini 탭에서 작업 시작 확인을 받지 못했습니다. 탭을 새로고침(F5)해 주세요.',
       });
     }
   } catch (err) {
-    await postBridge('/api/bridge/result', {
-      jobId: job.jobId,
+    await sendFinalResultOnce(job.jobId, {
       ok: false,
       errorCode: 'BRIDGE_EXCEPTION',
       errorMessage: err instanceof Error ? err.message : String(err),
     });
-  } finally {
-    activeJobId = null;
-    setBadge(lastOverlayConnected ? 'ON' : 'OFF', lastOverlayConnected ? '#22c55e' : '#64748b');
   }
 }
 
@@ -202,7 +266,7 @@ async function pollLoop() {
   }
 }
 
-// content.js에서 보내는 진행률 및 Keepalive 수신
+// content.js에서 보내는 진행률·최종 결과 및 팝업 요청 수신
 chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
   if (msg && msg.type === 'TFT_PROGRESS' && msg.jobId) {
     void postBridge('/api/bridge/progress', {
@@ -211,6 +275,18 @@ chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
       message: msg.message || 'Gemini가 답변 생성 중...',
       chars: msg.chars,
       preview: msg.preview,
+    });
+    sendResponse({ ok: true });
+    return false;
+  }
+
+  if (msg && msg.type === 'TFT_JOB_RESULT' && msg.jobId) {
+    void sendFinalResultOnce(msg.jobId, {
+      ok: Boolean(msg.ok),
+      responseText: msg.responseText || '',
+      errorCode: msg.errorCode,
+      errorMessage: msg.errorMessage,
+      elapsedMs: msg.elapsedMs || 0,
     });
     sendResponse({ ok: true });
     return false;

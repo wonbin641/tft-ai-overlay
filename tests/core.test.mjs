@@ -488,6 +488,11 @@ test('GeminiWebBridge는 로컬 Long-Poll로 PNG 캡처를 브라우저 확장�
     assert.equal(res.ok, true);
     assert.ok(res.responseText.includes('징크스'));
     assert.equal(progressMessages.length, 1);
+
+    const statusAfter = await fetch(`${base}/api/bridge/status`).then((r) => r.json());
+    assert.equal(statusAfter.bridgeVersion, '1.2.2');
+    assert.equal(statusAfter.lastStage, 'done');
+    assert.ok(Array.isArray(statusAfter.recentEvents) && statusAfter.recentEvents.length >= 2);
   } finally {
     await bridge.stop();
   }

@@ -244,6 +244,23 @@ export class GeminiWebBridge {
 
   private waitingPolls: WaitingPoll[] = [];
   private pendingJobs = new Map<string, PendingJob>();
+  private lastStage = '';
+  private lastMessage = '';
+  private recentEvents: Array<{ at: string; jobId: string; stage: string; message: string }> = [];
+
+  private recordEvent(jobId: string, stage: string, message: string): void {
+    this.lastStage = stage;
+    this.lastMessage = message;
+    this.recentEvents.push({
+      at: new Date().toISOString(),
+      jobId: jobId.slice(0, 8),
+      stage,
+      message: message.slice(0, 160),
+    });
+    if (this.recentEvents.length > 25) {
+      this.recentEvents.shift();
+    }
+  }
 
   constructor(
     port: number,
@@ -356,7 +373,7 @@ export class GeminiWebBridge {
     }
 
     const jobId = crypto.randomUUID();
-    const timeoutMs = options.timeoutMs ?? 90000;
+    const timeoutMs = options.timeoutMs ?? 120000;
     const payload: GeminiBridgeJobPayload = {
       jobId,
       imageBase64: pngBuffer.toString('base64'),
@@ -366,13 +383,20 @@ export class GeminiWebBridge {
       startNewChat: Boolean(options.startNewChat),
       createdAt: Date.now(),
     };
+    this.recordEvent(jobId, 'queued', `캡처 전송 대기 (${Math.round(pngBuffer.length / 1024)}KB PNG)`);
 
     return await new Promise<GeminiBridgeResultPayload>((resolve, reject) => {
       const timer = setTimeout(() => {
         this.pendingJobs.delete(jobId);
+        const stageHint = this.lastMessage
+          ? ` [마지막 단계: ${this.lastStage || 'unknown'} - ${this.lastMessage}]`
+          : '';
+        this.recordEvent(jobId, 'timeout', `서버 타임아웃 (${Math.round(timeoutMs / 1000)}초)`);
         reject(
           new Error(
-            'Gemini 앱 응답 시간이 초과되었습니다(90초). 브라우저의 Gemini 탭에서 로그인 또는 전송 상태를 확인해 주세요.'
+            `Gemini 앱 응답 시간이 초과되었습니다(${Math.round(
+              timeoutMs / 1000
+            )}초).${stageHint} Edge의 Gemini 탭을 새로고침(F5)하거나 확장 프로그램을 새로고침(↻)해 주세요.`
           )
         );
       }, timeoutMs);
@@ -463,9 +487,12 @@ export class GeminiWebBridge {
     if (req.method === 'GET' && pathname === '/api/bridge/status') {
       this.sendJson(res, 200, {
         ok: true,
-        bridgeVersion: '1.2.0',
+        bridgeVersion: '1.2.2',
         status: this.getStatus(),
         pendingJobs: this.pendingJobs.size,
+        lastStage: this.lastStage,
+        lastMessage: this.lastMessage,
+        recentEvents: this.recentEvents,
       });
       return;
     }
@@ -513,12 +540,15 @@ export class GeminiWebBridge {
         const body = await this.readJsonBody(req);
         this.lastSeenTs = Date.now();
         const jobId = String(body.jobId || '');
+        const stage = String(body.stage || 'generating');
+        const message = String(body.message || 'Gemini가 화면을 분석하는 중...');
+        this.recordEvent(jobId, stage, message);
         const pending = this.pendingJobs.get(jobId);
         if (pending?.onProgress) {
           pending.onProgress({
             jobId,
-            stage: String(body.stage || 'generating'),
-            message: String(body.message || 'Gemini가 화면을 분석하는 중...'),
+            stage,
+            message,
             chars: typeof body.chars === 'number' ? body.chars : undefined,
             preview: typeof body.preview === 'string' ? body.preview : undefined,
           });
@@ -535,6 +565,14 @@ export class GeminiWebBridge {
         const body = await this.readJsonBody(req);
         this.lastSeenTs = Date.now();
         const jobId = String(body.jobId || '');
+        const ok = Boolean(body.ok);
+        this.recordEvent(
+          jobId,
+          ok ? 'done' : String(body.errorCode || 'error'),
+          ok
+            ? `응답 수신 완료 (${typeof body.responseText === 'string' ? body.responseText.length : 0}자)`
+            : String(body.errorMessage || '실패')
+        );
         const pending = this.pendingJobs.get(jobId);
         if (pending) {
           clearTimeout(pending.timer);

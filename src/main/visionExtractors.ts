@@ -203,6 +203,64 @@ export async function probeAliskaServer(
 }
 
 /**
+ * 🐻‍❄️ 모델 알리스카(로컬 3B~8B VLM) 전용 프롬프트:
+ * 소형 로컬 VLM이 구체적 예시(징크스/타릭 등)를 그대로 베껴 쓰는 환각을 방지하기 위해
+ * 실제 챔피언명 예시 없이 자리표시자 형식만 제시
+ */
+export function buildAliskaSnapshotTxtPrompt(
+  meta: LatestMetaSnapshot | null,
+  intel: Set19IntelPack | null
+): string {
+  const patch = meta?.anchor.effectivePatch || intel?.effectivePatch || '19.2b';
+  return [
+    `롤토체스(TFT) 세트 19 (패치 ${patch}) 인게임 스크린샷을 보고 실제로 보이는 정보만 한국어로 한 줄 요약해라.`,
+    '반드시 [상태텍스트] 로 시작하고, 순서대로 스테이지, 레벨, 골드, 체력, 필드·대기석 기물, 보유 아이템, 화면에 뜬 증강체나 상점 기물 이름을 적어라.',
+    '화면에 없는 내용은 추측하지 말고, 같은 단어나 숫자를 반복하지 마라. 마크다운과 해설 금지.',
+  ].join('\n');
+}
+
+/**
+ * 로컬 VLM(알리스카) 추론 속도·VRAM 최적화용 이미지 경량화
+ * - 디스크 저장 원본(2560x1440 무손실 PNG)은 그대로 유지하고,
+ *   로컬 VLM 추론 입력만 최대 가로 1280px 고품질 JPEG로 축소해 비전 토큰을 1/3로 절감
+ */
+function prepareAliskaInferenceImage(pngBuffer: Buffer): { base64: string; mime: string } {
+  try {
+    // Electron 런타임에서는 nativeImage로 외부 프로세스 없이 ~15ms 만에 고품질 리사이즈
+    // eslint-disable-next-line @typescript-eslint/no-var-requires
+    const electronMod = require('electron') as {
+      nativeImage?: {
+        createFromBuffer: (buf: Buffer) => {
+          isEmpty: () => boolean;
+          getSize: () => { width: number; height: number };
+          resize: (opts: { width: number; quality?: 'good' | 'better' | 'best' }) => {
+            toJPEG: (quality: number) => Buffer;
+          };
+          toJPEG: (quality: number) => Buffer;
+        };
+      };
+    };
+    const ni = electronMod?.nativeImage;
+    if (ni) {
+      const img = ni.createFromBuffer(pngBuffer);
+      if (!img.isEmpty()) {
+        const size = img.getSize();
+        const targetBuf =
+          size.width > 1280
+            ? img.resize({ width: 1280, quality: 'good' }).toJPEG(88)
+            : img.toJPEG(90);
+        if (targetBuf.length > 0) {
+          return { base64: targetBuf.toString('base64'), mime: 'image/jpeg' };
+        }
+      }
+    }
+  } catch {
+    // Node 단위 테스트 등 Electron 외부 환경에서는 원본 PNG 폴백
+  }
+  return { base64: pngBuffer.toString('base64'), mime: 'image/png' };
+}
+
+/**
  * 2) 🐻‍❄️ 모델 알리스카: PC 로컬 비전 LLM(Ollama / llama-server / LM Studio)으로 완전 오프라인 화면 → .txt 추출
  */
 export async function extractWithAliska(
@@ -219,23 +277,26 @@ export async function extractWithAliska(
   if (!status.connected) {
     throw new Error(
       `모델 알리스카(로컬 VLM 서버 ${base})에 연결할 수 없습니다.\n` +
-        `1) PowerShell에서 winget install Ollama.Ollama 설치 후 ollama pull qwen2.5vl:7b 실행\n` +
+        `1) PowerShell에서 winget install Ollama.Ollama 설치 후 ollama pull qwen2.5vl:3b (또는 qwen2.5vl:7b) 실행\n` +
         `2) 또는 LM Studio / llama-server에서 비전 모델을 켜고 설정의 알리스카 주소를 맞춰주세요.`
     );
   }
 
   const modelName = status.selectedModel || cfg.aliskaModel || 'qwen2.5vl:7b';
-  const prompt = buildSnapshotTxtPrompt(meta, intel);
-  const imageBase64 = pngBuffer.toString('base64');
+  const prompt = buildAliskaSnapshotTxtPrompt(meta, intel);
+  const prepared = prepareAliskaInferenceImage(pngBuffer);
+  const imageBase64 = prepared.base64;
 
-  onProgress?.(`🐻‍❄️ 알리스카(${modelName})가 로컬 GPU로 화면 판독 중...`);
+  onProgress?.(`🐻‍❄️ 알리스카(${modelName})가 RTX GPU로 720p 경량 판독 중...`);
 
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), 90000);
+  const timer = setTimeout(() => controller.abort(), 120000);
   let rawReply = '';
 
   try {
     // Ollama /api/chat 우선 시도
+    // 중요: num_ctx=2048을 명시하지 않으면 qwen2.5vl이 기본 128K 컨텍스트(13.5GB)를 할당해
+    // RTX 4060 8GB에서 CPU 스필 + 500 타임아웃이 발생하므로 반드시 num_ctx=2048 & keep_alive='30m' 지정
     const ollamaRes = await fetch(`${base}/api/chat`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -243,7 +304,13 @@ export async function extractWithAliska(
       body: JSON.stringify({
         model: modelName,
         stream: false,
-        options: { temperature: 0.1, num_predict: 220 },
+        keep_alive: '30m',
+        options: {
+          num_ctx: 2048,
+          temperature: 0.2,
+          repeat_penalty: 1.18,
+          num_predict: 120,
+        },
         messages: [
           {
             role: 'user',
@@ -261,6 +328,14 @@ export async function extractWithAliska(
       };
       rawReply = data.message?.content || data.response || '';
     } else {
+      const ollamaErrText = await ollamaRes.text().catch(() => '');
+      // Ollama 서버 자체 오류(500 등)인데 /v1/chat/completions까지 재시도하면 동일 오류만 반복되므로 404/405일 때만 OpenAI 폴백
+      if (ollamaRes.status !== 404 && ollamaRes.status !== 405) {
+        throw new Error(
+          `Ollama(${modelName}) HTTP ${ollamaRes.status}: ${ollamaErrText.slice(0, 200) || '로컬 GPU 메모리 부족 또는 모델 로드 오류'}`
+        );
+      }
+
       // OpenAI 호환 /v1/chat/completions 폴백 (LM Studio, llama-server 등)
       const oaiRes = await fetch(`${base}/v1/chat/completions`, {
         method: 'POST',
@@ -269,7 +344,7 @@ export async function extractWithAliska(
         body: JSON.stringify({
           model: modelName,
           temperature: 0.1,
-          max_tokens: 220,
+          max_tokens: 180,
           messages: [
             {
               role: 'user',
@@ -277,7 +352,7 @@ export async function extractWithAliska(
                 { type: 'text', text: prompt },
                 {
                   type: 'image_url',
-                  image_url: { url: `data:image/png;base64,${imageBase64}` },
+                  image_url: { url: `data:${prepared.mime};base64,${imageBase64}` },
                 },
               ],
             },

@@ -343,7 +343,8 @@ test('모델 오르카·알리스카·쓰레기(.txt 변환기)와 프로그램 
     fs.rmSync(tmpDir, { recursive: true, force: true });
   }
 
-  // 4) 모델 알리스카 (Mock Ollama Vision API) 통합 테스트
+  // 4) 모델 알리스카 (Mock Ollama Vision API — num_ctx=2048 및 keep_alive 검증 포함) 통합 테스트
+  let receivedOllamaBody = null;
   const mockOllama = http.createServer((req, res) => {
     res.setHeader('Content-Type', 'application/json');
     if (req.url === '/api/tags') {
@@ -351,7 +352,12 @@ test('모델 오르카·알리스카·쓰레기(.txt 변환기)와 프로그램 
       return;
     }
     if (req.url === '/api/chat') {
-      res.end(JSON.stringify({ message: { content: '[상태텍스트] 4-2 8렙 32골드 피 44 내 보드는 징크스 2성' } }));
+      const chunks = [];
+      req.on('data', (c) => chunks.push(c));
+      req.on('end', () => {
+        receivedOllamaBody = JSON.parse(Buffer.concat(chunks).toString('utf-8'));
+        res.end(JSON.stringify({ message: { content: '[상태텍스트] 4-2 8렙 32골드 피 44 내 보드는 징크스 2성' } }));
+      });
       return;
     }
     res.writeHead(404);
@@ -403,6 +409,8 @@ test('모델 오르카·알리스카·쓰레기(.txt 변환기)와 프로그램 
     const ext = await extractWithAliska(samplePng, aliskaCfg, null, null);
     assert.equal(ext.model, 'aliska');
     assert.ok(ext.stateText.includes('4-2 8렙 32골드'));
+    assert.equal(receivedOllamaBody?.options?.num_ctx, 2048);
+    assert.equal(receivedOllamaBody?.keep_alive, '30m');
 
     const progBRes = await sendTxtToProgramB(`http://127.0.0.1:${progBPort}`, {
       text: ext.stateText,

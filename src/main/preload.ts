@@ -27,10 +27,11 @@ export interface TftOverlayApi {
   quitApp: () => Promise<void>;
   getMetaSnapshot: () => Promise<LatestMetaSnapshot | null>;
   syncLatestMeta: () => Promise<{ ok: boolean; snapshot: LatestMetaSnapshot | null; error?: string }>;
-  openGeminiWebApp: () => Promise<void>;
-  openExtensionFolder: () => Promise<string>;
   openCaptureFolder: () => Promise<string>;
   refreshExternalStatus: () => Promise<OverlayStateSnapshot>;
+  refreshAntigravityStatus: () => Promise<OverlayStateSnapshot>;
+  installAgyCli: () => Promise<{ ok: boolean; message: string; snapshot: OverlayStateSnapshot }>;
+  setAgyModel: (modelId: string) => Promise<OverlayStateSnapshot>;
   launchProgramB: () => Promise<{ ok: boolean; message: string }>;
   copyTextToClipboard: (text: string) => Promise<void>;
   onStatus: (cb: (event: OverlayStatusEvent) => void) => () => void;
@@ -58,10 +59,11 @@ const api: TftOverlayApi = {
   quitApp: () => ipcRenderer.invoke('overlay:quit'),
   getMetaSnapshot: () => ipcRenderer.invoke('overlay:get-meta'),
   syncLatestMeta: () => ipcRenderer.invoke('overlay:sync-meta'),
-  openGeminiWebApp: () => ipcRenderer.invoke('overlay:open-gemini-web'),
-  openExtensionFolder: () => ipcRenderer.invoke('overlay:open-extension-folder'),
   openCaptureFolder: () => ipcRenderer.invoke('overlay:open-capture-folder'),
   refreshExternalStatus: () => ipcRenderer.invoke('overlay:refresh-external-status'),
+  refreshAntigravityStatus: () => ipcRenderer.invoke('overlay:refresh-antigravity'),
+  installAgyCli: () => ipcRenderer.invoke('overlay:install-agy'),
+  setAgyModel: (modelId) => ipcRenderer.invoke('overlay:set-agy-model', modelId),
   launchProgramB: () => ipcRenderer.invoke('overlay:launch-program-b'),
   copyTextToClipboard: (text) => ipcRenderer.invoke('overlay:copy-text', text),
   onStatus: (cb) => {

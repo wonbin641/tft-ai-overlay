@@ -11,7 +11,7 @@ import {
   SetLookupDictionary,
   VisionPipelineModel,
 } from '../shared/types';
-import { GeminiWebBridge } from './geminiBridge';
+import { AntigravityCliBridge } from './antigravityClient';
 
 const execFileAsync = promisify(execFile);
 
@@ -25,10 +25,10 @@ export interface VisionExtractResult {
 }
 
 export const VISION_MODEL_LABELS: Record<VisionPipelineModel, string> = {
-  orca: '🐋 모델 오르카 (Gemini→.txt)',
+  orca: '🐋 모델 오르카 (Antigravity→.txt)',
   aliska: '🐻‍❄️ 모델 알리스카 (로컬 VLM→.txt)',
   trash: '🗑️ 모델 쓰레기 (로컬 OCR→.txt)',
-  gemini_direct: '🤖 Gemini 직통 훈수',
+  gemini_direct: '🤖 Antigravity 직통 훈수',
 };
 
 /**
@@ -89,28 +89,30 @@ export function parseExtractedStateTxt(rawReply: string): string {
 }
 
 /**
- * 1) 🐋 모델 오르카: Gemini 웹 앱 브릿지를 통해 최고 정확도 화면 → .txt 추출
+ * 1) 🐋 모델 오르카: Antigravity 공식 CLI(agy) 상시 세션으로 최고 정확도 화면 → .txt 추출
  */
 export async function extractWithOrca(
   pngBuffer: Buffer,
-  bridge: GeminiWebBridge,
+  bridge: AntigravityCliBridge,
   meta: LatestMetaSnapshot | null,
   intel: Set19IntelPack | null,
   onProgress?: (message: string) => void,
-  options: { startNewChat?: boolean } = {}
+  options: { startNewChat?: boolean; savedImagePath?: string; model?: string } = {}
 ): Promise<VisionExtractResult> {
   const startedAt = Date.now();
   const prompt = buildSnapshotTxtPrompt(meta, intel);
 
-  const res = await bridge.submitScreenshotJob(pngBuffer, prompt, {
+  const res = await bridge.submitScreenshot(pngBuffer, prompt, {
+    savedImagePath: options.savedImagePath,
+    model: options.model,
     startNewChat: Boolean(options.startNewChat),
-    timeoutMs: 110000,
+    timeoutMs: 90000,
     onProgress: (ev) => onProgress?.(`🐋 오르카: ${ev.message}`),
   });
 
   if (!res.ok || !res.responseText) {
     throw new Error(
-      res.errorMessage || '모델 오르카(Gemini 브릿지)가 화면 텍스트를 추출하지 못했습니다.'
+      res.errorMessage || '모델 오르카(Antigravity CLI)가 화면 텍스트를 추출하지 못했습니다.'
     );
   }
 
@@ -121,11 +123,11 @@ export async function extractWithOrca(
 
   return {
     model: 'orca',
-    modelLabel: '모델 오르카',
+    modelLabel: `모델 오르카 (${res.modelUsed})`,
     stateText,
     rawReply: res.responseText,
     elapsedMs: Date.now() - startedAt,
-    detail: 'Gemini 웹 앱 브릿지 추출',
+    detail: `Antigravity CLI (${res.modelUsed}) 추출`,
   };
 }
 

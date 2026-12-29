@@ -1,6 +1,6 @@
 {
   "name": "tft-ai-overlay",
-  "version": "2.0.1",
+  "version": "2.1.0",
   "description": "롤토체스(TFT) 4종 독립 AI 훈수 오버레이 (프로그램 오르카 · 알리스카 · 쓰레기 · 직통)",
   "main": "dist/main/index.js",
   "scripts": {
@@ -29,7 +29,6 @@
       "package.json",
       "dist/**/*",
       "src/renderer/**/*",
-      "gemini-bridge-extension/**/*",
       "scripts/hud-ocr.ps1",
       "data/meta/**/*",
       "data/patch-notes/index.json",

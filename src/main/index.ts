@@ -15,10 +15,10 @@ import {
 } from 'electron';
 import {
   AliskaStatus,
+  AntigravityBridgeStatus,
   AppConfig,
   CoachingAdvice,
   CoachingEntry,
-  GeminiBridgeStatus,
   HotkeyActionKey,
   HotkeyUpdateResult,
   LatestMetaSnapshot,
@@ -30,10 +30,15 @@ import {
   SetLookupDictionary,
   SubtitlePayload,
 } from '../shared/types';
+import {
+  AGY_MODEL_PRESETS,
+  AntigravityCliBridge,
+  getAgyModelLabel,
+  installAgyCli,
+} from './antigravityClient';
 import { ConfigStore, DEFAULT_CONFIG, normalizeAccelerator } from './configStore';
 import { loadActiveFlavor, migrateLegacyConfigIfNeeded } from './flavorLoader';
 import {
-  GeminiWebBridge,
   buildGeminiCoachPrompt,
   parseGeminiCoachingReply,
 } from './geminiBridge';
@@ -77,8 +82,7 @@ let isSubtitleVisible = false;
 
 let tray: Tray | null = null;
 let configStore: ConfigStore;
-let geminiBridge: GeminiWebBridge | null = null;
-let stableExtensionDir = '';
+let antigravityBridge: AntigravityCliBridge | null = null;
 let defaultCaptureSaveDir = '';
 let geminiTurnCount = 0;
 let pendingNewGeminiChat = false;
@@ -168,38 +172,20 @@ function getEffectiveOpacity(): number {
     : cfg.overlayOpacity;
 }
 
-function ensureStableExtensionDir(appDataRoot: string): string {
-  const srcDir = path.join(PROJECT_ROOT, 'gemini-bridge-extension');
-  // 오르카 / 직통 모두 기존 Edge에 등록된 공통 영구 경로를 그대로 공유해 재설치 불필요
-  const destDir = path.join(appDataRoot, 'tft-ai-overlay', 'gemini-bridge-extension');
-  try {
-    if (fs.existsSync(srcDir)) {
-      fs.mkdirSync(destDir, { recursive: true });
-      for (const entry of fs.readdirSync(srcDir, { withFileTypes: true })) {
-        if (entry.isFile()) {
-          fs.copyFileSync(path.join(srcDir, entry.name), path.join(destDir, entry.name));
-        }
-      }
-      return destDir;
-    }
-  } catch {
-    // 복사 실패 시 원본 경로 반환
-  }
-  return fs.existsSync(srcDir) ? srcDir : destDir;
-}
-
-function getGeminiBridgeStatus(): GeminiBridgeStatus {
-  if (geminiBridge) {
-    return geminiBridge.getStatus();
+function getAntigravityStatus(): AntigravityBridgeStatus {
+  if (antigravityBridge) {
+    return antigravityBridge.getStatus();
   }
   return {
-    running: false,
-    port: configStore?.get().geminiBridgePort ?? DEFAULT_CONFIG.geminiBridgePort,
-    connected: false,
-    geminiTabOpen: false,
-    browserLabel: '',
-    lastSeenAt: null,
-    extensionDir: stableExtensionDir,
+    installed: false,
+    loggedIn: false,
+    sessionReady: false,
+    warmingUp: false,
+    accountEmail: '',
+    cliVersion: '',
+    executablePath: '',
+    selectedModel: configStore?.get().agyModel ?? DEFAULT_CONFIG.agyModel,
+    availableModels: AGY_MODEL_PRESETS,
   };
 }
 
@@ -223,7 +209,7 @@ function getAppVersion(): string {
   } catch {
     // ignore
   }
-  return '2.0.1';
+  return '2.1.0';
 }
 
 function getStateSnapshot(): OverlayStateSnapshot {
@@ -239,7 +225,7 @@ function getStateSnapshot(): OverlayStateSnapshot {
     subtitleVisible: isSubtitleVisible,
     turnCount: geminiTurnCount,
     hotkeysRegistered: { ...hotkeysRegistered },
-    geminiBridge: getGeminiBridgeStatus(),
+    antigravityStatus: getAntigravityStatus(),
     programBStatus: { ...programBStatus },
     aliskaStatus: { ...aliskaStatus },
     captureSaveDir: resolveCaptureSaveDir(cfg),
@@ -606,19 +592,26 @@ function updateTrayMenu(): void {
       click: () => setClickThroughMode(!isClickThrough),
     },
     {
-      label: '새 판 시작 (Gemini 새 채팅 · 턴 기억 초기화)',
+      label: '새 판 시작 (Antigravity 새 세션 · 턴 기억 초기화)',
       click: () => {
         geminiTurnCount = 0;
         pendingNewGeminiChat = configStore.get().geminiNewChatOnReset;
+        if (ACTIVE_FLAVOR.usesAntigravityCli && antigravityBridge) {
+          void antigravityBridge.resetSession(configStore.get().agyModel);
+        }
         broadcastState();
       },
     },
-    {
-      label: '🌐 브라우저에서 Gemini 웹 앱 열기',
-      click: () => {
-        void shell.openExternal('https://gemini.google.com/app');
-      },
-    },
+    ...(ACTIVE_FLAVOR.usesAntigravityCli
+      ? [
+          {
+            label: '🚀 Antigravity CLI 세션 재연결',
+            click: () => {
+              void antigravityBridge?.warmUp(configStore.get().agyModel);
+            },
+          },
+        ]
+      : []),
     {
       label: '📂 자동저장된 캡처 폴더 열기',
       click: () => {
@@ -774,7 +767,7 @@ async function runCoachingPipeline(): Promise<void> {
     let extractedTxt: string | undefined;
     let savedTxtPath: string | undefined;
 
-    const bridgeStatus = getGeminiBridgeStatus();
+    const agyStatus = getAntigravityStatus();
 
     // === 경로 A: 3종 모델(오르카 / 알리스카 / 쓰레기) → .txt 변환·저장 → 프로그램 ㄴ 자동 입력 → 훈수 ===
     if (cfg.visionModel !== 'gemini_direct') {
@@ -783,28 +776,27 @@ async function runCoachingPipeline(): Promise<void> {
       let modelLabel = VISION_MODEL_LABELS[cfg.visionModel];
 
       if (cfg.visionModel === 'orca') {
-        if (!bridgeStatus.running && bridgeStatus.error) {
-          throw new Error(bridgeStatus.error);
+        if (!antigravityBridge) {
+          throw new Error('Antigravity CLI 클라이언트가 초기화되지 않았습니다.');
         }
-        if (!bridgeStatus.connected || !geminiBridge) {
-          try {
-            clipboard.writeImage(nativeImage.createFromBuffer(capture.pngBuffer));
-          } catch {
-            // ignore
+        if (!agyStatus.installed) {
+          const refreshed = await antigravityBridge.refreshStatus(cfg.agyPath, cfg.agyModel);
+          if (!refreshed.installed) {
+            throw new Error(
+              refreshed.error ||
+                'Antigravity CLI(agy)가 설치되어 있지 않습니다. 상단 [⚡ agy 설치] 버튼을 눌러 1회 설치해 주세요.'
+            );
           }
-          throw new Error(
-            '모델 오르카를 사용하려면 Edge/Chrome의 Gemini 브릿지 확장이 연결되어 있어야 합니다. (상단 [📁 확장 폴더] → edge://extensions 1회 등록 또는 ↻ 새로고침)'
-          );
         }
         emitStatus({
           phase: 'analyzing',
-          message: '🐋 모델 오르카: Gemini에서 화면 상태를 .txt로 추출 중...',
+          message: `🐋 모델 오르카: Antigravity(${cfg.agyModel})로 화면 상태를 .txt로 추출 중...`,
           detail: capture.sourceName,
         });
         const startNewChat = pendingNewGeminiChat;
         const ext = await extractWithOrca(
           capture.pngBuffer,
-          geminiBridge,
+          antigravityBridge,
           latestMeta,
           set19Intel,
           (msg) => {
@@ -812,7 +804,11 @@ async function runCoachingPipeline(): Promise<void> {
               emitStatus({ phase: 'analyzing', message: msg, detail: capture.sourceName });
             }
           },
-          { startNewChat }
+          {
+            startNewChat,
+            savedImagePath: savedCapturePath,
+            model: cfg.agyModel,
+          }
         );
         pendingNewGeminiChat = false;
         stateText = ext.stateText;
@@ -933,77 +929,69 @@ async function runCoachingPipeline(): Promise<void> {
         engineLabel = `${modelLabel} → .txt 저장 완료 (프로그램 ㄴ 대기)`;
       }
     } else {
-      // === 경로 B: 기존 Gemini 웹 앱 직접 훈수 모드 ===
-      if (!bridgeStatus.running && bridgeStatus.error) {
-        throw new Error(bridgeStatus.error);
+      // === 경로 B: Antigravity CLI 직접 훈수 모드 (프로그램 직통) ===
+      if (!antigravityBridge) {
+        throw new Error('Antigravity CLI 클라이언트가 초기화되지 않았습니다.');
       }
-      if (!bridgeStatus.connected || !geminiBridge) {
-        try {
-          clipboard.writeImage(nativeImage.createFromBuffer(capture.pngBuffer));
-        } catch {
-          // ignore
-        }
-        const promptPreview = buildGeminiCoachPrompt(cfg, latestMeta, set19Intel, {
-          turnCount: geminiTurnCount,
-          startNewChat: pendingNewGeminiChat || geminiTurnCount === 0,
-        });
-        advice = {
-          stageSummary: 'Gemini 앱 브릿지 확장 연결 대기 중 (스크린샷 클립보드 복사됨)',
-          headline: 'Chrome/Edge에 Gemini 브릿지 확장을 1회만 연결하면 완전 자동 업로드됩니다',
-          urgency: 'medium',
-          actionItems: [
-            '지금 캡처된 원본 고화질 화면은 자동 저장되었고 Windows 클립보드에도 복사되었습니다(Gemini 탭에서 Ctrl+V 가능).',
-            `완전 자동(${cfg.hotkeyCapture} → 자동 업로드 → 음성/자막 읽기)을 위해 상단 [📁 확장 폴더] 후 edge://extensions(또는 chrome://extensions)에서 개발자 모드 → 압축을 푼 파일 로드를 1회 실행하세요.`,
-            '브라우저에서 https://gemini.google.com/app 에 로그인된 탭을 열어두면 상단이 🟢 연결됨으로 바뀝니다.',
-          ],
-          spokenScript:
-            '캡처 이미지를 클립보드에 복사해 두었습니다. 크롬이나 엣지에 제미나이 브릿지 확장을 한 번만 연결하면, 단축키만으로 자동 업로드와 음성 훈수가 바로 실행됩니다.',
-        };
-        engineLabel = `Gemini 앱 미연결 · 클립보드 복사됨 (${promptPreview.length}자 프롬프트 준비)`;
-      } else {
-        const startNewChat =
-          pendingNewGeminiChat || (!cfg.rememberMatchContext && geminiTurnCount > 0);
-        const promptText = buildGeminiCoachPrompt(cfg, latestMeta, set19Intel, {
-          turnCount: startNewChat ? 0 : geminiTurnCount,
-          startNewChat,
-        });
-
-        emitStatus({
-          phase: 'analyzing',
-          message: '📤 Gemini 앱에 캡처 화면 자동 업로드 중...',
-          detail: `${bridgeStatus.browserLabel || 'Chrome/Edge'} · ${capture.sourceName}`,
-        });
-
-        const bridgeRes = await geminiBridge.submitScreenshotJob(capture.pngBuffer, promptText, {
-          startNewChat,
-          timeoutMs: 120000,
-          onProgress: (ev) => {
-            if (seq !== activeRequestSeq) return;
-            emitStatus({
-              phase: 'analyzing',
-              message: `🤖 ${ev.message}`,
-              detail: capture.sourceName,
-            });
-          },
-        });
-
-        if (seq !== activeRequestSeq) return;
-
-        if (!bridgeRes.ok || !bridgeRes.responseText) {
+      if (!agyStatus.installed) {
+        const refreshed = await antigravityBridge.refreshStatus(cfg.agyPath, cfg.agyModel);
+        if (!refreshed.installed) {
+          try {
+            clipboard.writeImage(nativeImage.createFromBuffer(capture.pngBuffer));
+          } catch {
+            // ignore
+          }
           throw new Error(
-            bridgeRes.errorMessage ||
-              'Gemini 앱에서 응답을 가져오지 못했습니다. 브라우저의 Gemini 탭 로그인 상태를 확인해 주세요.'
+            refreshed.error ||
+              'Antigravity CLI(agy)가 설치되어 있지 않습니다. 상단 [⚡ agy 설치] 버튼을 눌러 1회 설치해 주세요.'
           );
         }
-
-        advice = parseGeminiCoachingReply(bridgeRes.responseText, capture.sourceName);
-        geminiTurnCount = startNewChat ? 1 : geminiTurnCount + 1;
-        pendingNewGeminiChat = false;
-        turnCount = geminiTurnCount;
-        engineLabel = `🤖 Gemini 직통 (${bridgeStatus.browserLabel || '브라우저'}) + ${
-          latestMeta?.anchor.effectivePatch || '19.2b'
-        } 메타`;
       }
+
+      const startNewChat =
+        pendingNewGeminiChat || (!cfg.rememberMatchContext && geminiTurnCount > 0);
+      const promptText = buildGeminiCoachPrompt(cfg, latestMeta, set19Intel, {
+        turnCount: startNewChat ? 0 : geminiTurnCount,
+        startNewChat,
+      });
+
+      emitStatus({
+        phase: 'analyzing',
+        message: `🤖 Antigravity(${cfg.agyModel})에 QHD 캡처 전송 중...`,
+        detail: capture.sourceName,
+      });
+
+      const agyRes = await antigravityBridge.submitScreenshot(capture.pngBuffer, promptText, {
+        savedImagePath: savedCapturePath,
+        model: cfg.agyModel,
+        startNewChat,
+        timeoutMs: 110000,
+        onProgress: (ev) => {
+          if (seq !== activeRequestSeq) return;
+          emitStatus({
+            phase: 'analyzing',
+            message: `🤖 ${ev.message}`,
+            detail: capture.sourceName,
+          });
+        },
+      });
+
+      if (seq !== activeRequestSeq) return;
+
+      if (!agyRes.ok || !agyRes.responseText) {
+        throw new Error(
+          agyRes.errorMessage ||
+            'Antigravity CLI에서 응답을 가져오지 못했습니다. 상단 [↻ 재연결]을 누르거나 로그인 상태를 확인해 주세요.'
+        );
+      }
+
+      advice = parseGeminiCoachingReply(agyRes.responseText, capture.sourceName);
+      geminiTurnCount = startNewChat ? 1 : geminiTurnCount + 1;
+      pendingNewGeminiChat = false;
+      turnCount = geminiTurnCount;
+      engineLabel = `🤖 Antigravity 직통 (${getAgyModelLabel(agyRes.modelUsed).replace(/^[^\s]+\s*/, '')}) + ${
+        latestMeta?.anchor.effectivePatch || '19.2b'
+      } 메타`;
     }
 
     if (seq !== activeRequestSeq) return;
@@ -1175,6 +1163,14 @@ function setupIpcHandlers(): void {
       prev.hotkeyToggleVisibility !== updated.hotkeyToggleVisibility ||
       prev.hotkeyStopSpeech !== updated.hotkeyStopSpeech;
 
+    if (ACTIVE_FLAVOR.usesAntigravityCli && antigravityBridge) {
+      if (prev.agyModel !== updated.agyModel || prev.agyPath !== updated.agyPath) {
+        void antigravityBridge.refreshStatus(updated.agyPath, updated.agyModel).then(() => {
+          void antigravityBridge?.resetSession(updated.agyModel);
+        });
+      }
+    }
+
     if (hotkeysChanged) {
       registerGlobalHotkeys();
     } else {
@@ -1244,19 +1240,43 @@ function setupIpcHandlers(): void {
   ipcMain.handle('overlay:reset-match', () => {
     geminiTurnCount = 0;
     pendingNewGeminiChat = configStore.get().geminiNewChatOnReset;
+    if (ACTIVE_FLAVOR.usesAntigravityCli && antigravityBridge) {
+      void antigravityBridge.resetSession(configStore.get().agyModel);
+    }
     broadcastState();
     return getStateSnapshot();
   });
 
-  ipcMain.handle('overlay:open-gemini-web', async () => {
-    await shell.openExternal('https://gemini.google.com/app');
+  ipcMain.handle('overlay:refresh-antigravity', async () => {
+    if (ACTIVE_FLAVOR.usesAntigravityCli && antigravityBridge) {
+      const cfg = configStore.get();
+      await antigravityBridge.resetSession();
+      await antigravityBridge.warmUp(cfg.agyModel);
+    }
+    return getStateSnapshot();
   });
 
-  ipcMain.handle('overlay:open-extension-folder', async () => {
-    if (stableExtensionDir && fs.existsSync(stableExtensionDir)) {
-      await shell.openPath(stableExtensionDir);
+  ipcMain.handle('overlay:install-agy', async () => {
+    const res = await installAgyCli();
+    if (res.ok && ACTIVE_FLAVOR.usesAntigravityCli && antigravityBridge) {
+      await antigravityBridge.warmUp(configStore.get().agyModel);
     }
-    return stableExtensionDir;
+    broadcastState();
+    return { ...res, snapshot: getStateSnapshot() };
+  });
+
+  ipcMain.handle('overlay:set-agy-model', async (_event, modelId: string) => {
+    if (typeof modelId === 'string' && modelId.trim()) {
+      const updated = configStore.update({
+        agyModel: modelId.trim(),
+        visionModel: ACTIVE_FLAVOR.id,
+      });
+      if (ACTIVE_FLAVOR.usesAntigravityCli && antigravityBridge) {
+        void antigravityBridge.resetSession(updated.agyModel);
+      }
+      broadcastState();
+    }
+    return getStateSnapshot();
   });
 
   ipcMain.handle('overlay:open-capture-folder', async () => {
@@ -1356,22 +1376,23 @@ if (!gotSingleInstanceLock) {
       configStore.update({ visionModel: ACTIVE_FLAVOR.id });
     }
     metaStorageDir = path.join(userDataDir, 'meta');
-    stableExtensionDir = ACTIVE_FLAVOR.usesGeminiBridge
-      ? ensureStableExtensionDir(appDataRoot)
-      : '';
     defaultCaptureSaveDir = path.join(app.getPath('pictures'), 'TFT-Captures');
     latestMeta = loadSavedMetaSnapshot(PROJECT_ROOT, metaStorageDir);
     setLookup = loadSavedSetLookup(PROJECT_ROOT, metaStorageDir);
     set19Intel = loadSet19Intel(PROJECT_ROOT, metaStorageDir);
 
-    if (ACTIVE_FLAVOR.usesGeminiBridge) {
-      geminiBridge = new GeminiWebBridge(
-        isSmokeTest ? 0 : configStore.get().geminiBridgePort,
-        stableExtensionDir,
-        () => broadcastState(),
-        getAppVersion()
-      );
-      await geminiBridge.start();
+    if (ACTIVE_FLAVOR.usesAntigravityCli) {
+      const initCfg = configStore.get();
+      antigravityBridge = new AntigravityCliBridge({
+        storageDir: userDataDir,
+        captureDirProvider: () => resolveCaptureSaveDir(configStore.get()),
+        defaultModel: initCfg.agyModel,
+        customPath: initCfg.agyPath,
+        onStatusChange: () => broadcastState(),
+      });
+      if (!isSmokeTest) {
+        void antigravityBridge.warmUp(initCfg.agyModel);
+      }
     }
 
     setupIpcHandlers();
@@ -1416,7 +1437,8 @@ if (!gotSingleInstanceLock) {
               appVersion: getAppVersion(),
               rendererErrors,
               apiFree: true,
-              geminiBridgeRunning: geminiBridge?.getStatus().running ?? false,
+              usesAntigravityCli: ACTIVE_FLAVOR.usesAntigravityCli,
+              antigravityInstalled: getAntigravityStatus().installed,
               hotkeysRegistered,
             })
           );
@@ -1435,7 +1457,7 @@ if (!gotSingleInstanceLock) {
       externalPollTimer = null;
     }
     globalShortcut.unregisterAll();
-    void geminiBridge?.stop();
+    void antigravityBridge?.stop();
     tray?.destroy();
     if (subtitleWindow && !subtitleWindow.isDestroyed()) {
       subtitleWindow.destroy();

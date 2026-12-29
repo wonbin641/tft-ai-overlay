@@ -30,11 +30,12 @@ export interface OverlayBounds {
 
 export interface AppConfig {
   visionModel: VisionPipelineModel;
+  agyModel: string;
+  agyPath: string;
   programBUrl: string;
   aliskaEndpoint: string;
   aliskaModel: string;
   autoSaveTxt: boolean;
-  geminiBridgePort: number;
   geminiNewChatOnReset: boolean;
   persona: CoachPersona;
   outputMode: OutputMode;
@@ -293,16 +294,16 @@ export interface HotkeyUpdateResult {
   snapshot: OverlayStateSnapshot;
 }
 
-export interface GeminiBridgeStatus {
-  running: boolean;
-  port: number;
-  connected: boolean;
-  geminiTabOpen: boolean;
-  browserLabel: string;
-  extensionVersion?: string;
-  extensionOutdated?: boolean;
-  lastSeenAt: string | null;
-  extensionDir: string;
+export interface AntigravityBridgeStatus {
+  installed: boolean;
+  loggedIn: boolean;
+  sessionReady: boolean;
+  warmingUp: boolean;
+  accountEmail: string;
+  cliVersion: string;
+  executablePath: string;
+  selectedModel: string;
+  availableModels: Array<{ id: string; label: string }>;
   error?: string;
 }
 
@@ -339,7 +340,7 @@ export interface OverlayStateSnapshot {
     visibility: boolean;
     stopSpeech: boolean;
   };
-  geminiBridge: GeminiBridgeStatus;
+  antigravityStatus: AntigravityBridgeStatus;
   programBStatus: ProgramBBridgeStatus;
   aliskaStatus: AliskaStatus;
   captureSaveDir: string;

@@ -10,7 +10,7 @@ export interface FlavorProfile {
   emoji: string;
   userDataDirName: string;
   artifactPrefix: string;
-  usesGeminiBridge: boolean;
+  usesAntigravityCli: boolean;
   usesProgramB: boolean;
   usesAliskaVlm: boolean;
   usesHudOcr: boolean;
@@ -29,13 +29,13 @@ export const FLAVOR_PROFILES: Record<VisionPipelineModel, FlavorProfile> = {
     emoji: '🐋',
     userDataDirName: 'tft-program-orca',
     artifactPrefix: 'TFT-Program-Orca',
-    usesGeminiBridge: true,
+    usesAntigravityCli: true,
     usesProgramB: true,
     usesAliskaVlm: false,
     usesHudOcr: false,
-    taglineKo: '🐋 프로그램 오르카 · QHD 캡처 → Gemini .txt 추출 → 프로그램 ㄴ 정밀 훈수',
+    taglineKo: '🐋 프로그램 오르카 · QHD 캡처 → Antigravity .txt 추출 → 프로그램 ㄴ 정밀 훈수',
     emptyDescKo:
-      '인게임 화면을 원본 최고화질 PNG로 저장하고 Gemini 웹 앱으로 정밀 .txt를 추출한 뒤, 프로그램 ㄴ 전술 엔진이 계산한 훈수를 음성/자막으로 출력합니다.',
+      '브라우저·확장 없이 Antigravity 공식 CLI(agy)에 직접 연결해 원본 QHD 화면을 정밀 .txt로 추출하고, 프로그램 ㄴ 전술 엔진이 계산한 훈수를 음성/자막으로 출력합니다.',
   },
   aliska: {
     id: 'aliska',
@@ -47,7 +47,7 @@ export const FLAVOR_PROFILES: Record<VisionPipelineModel, FlavorProfile> = {
     emoji: '🐻‍❄️',
     userDataDirName: 'tft-program-aliska',
     artifactPrefix: 'TFT-Program-Aliska',
-    usesGeminiBridge: false,
+    usesAntigravityCli: false,
     usesProgramB: true,
     usesAliskaVlm: true,
     usesHudOcr: false,
@@ -65,7 +65,7 @@ export const FLAVOR_PROFILES: Record<VisionPipelineModel, FlavorProfile> = {
     emoji: '🗑️',
     userDataDirName: 'tft-program-trash',
     artifactPrefix: 'TFT-Program-Trash',
-    usesGeminiBridge: false,
+    usesAntigravityCli: false,
     usesProgramB: true,
     usesAliskaVlm: false,
     usesHudOcr: true,
@@ -83,13 +83,13 @@ export const FLAVOR_PROFILES: Record<VisionPipelineModel, FlavorProfile> = {
     emoji: '🤖',
     userDataDirName: 'tft-program-direct',
     artifactPrefix: 'TFT-Program-Direct',
-    usesGeminiBridge: true,
+    usesAntigravityCli: true,
     usesProgramB: false,
     usesAliskaVlm: false,
     usesHudOcr: false,
-    taglineKo: '🤖 프로그램 직통 · QHD 캡처 → Gemini 웹 앱 직접 훈수 → 음성/자막',
+    taglineKo: '🤖 프로그램 직통 · QHD 캡처 → Antigravity 직접 훈수 → 음성/자막',
     emptyDescKo:
-      '프로그램 ㄴ 없이 Edge/Chrome에 로그인된 Gemini 웹 앱에 원본 최고화질 캡처를 직접 업로드하고, Gemini의 훈수를 음성/자막으로 즉시 읽어줍니다.',
+      '브라우저·확장·프로그램 ㄴ 없이 Antigravity 공식 CLI(agy)가 원본 QHD 화면을 직접 판독해 한국어 음성 또는 게임 위 투명 자막으로 즉시 훈수합니다.',
   },
 };
 

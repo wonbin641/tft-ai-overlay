@@ -7,7 +7,7 @@
     http-equiv="Content-Security-Policy"
     content="default-src 'self'; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self';"
   />
-  <title>TFT AI 훈수 오버레이 (Gemini 앱 연동)</title>
+  <title>TFT AI 훈수 오버레이 (Antigravity 직접 연동)</title>
   <link rel="stylesheet" href="./styles.css" />
 </head>
 <body>
@@ -112,24 +112,33 @@
           </div>
         </div>
 
-        <!-- Gemini 앱 브릿지 실시간 연결 상태 카드 (오르카 / 직통 모드에서 표시) -->
-        <div id="gemini-bridge-card" class="gemini-bridge-card">
+        <!-- Antigravity CLI 직접 연결 상태 카드 (오르카 / 직통 모드에서 표시) -->
+        <div id="antigravity-bridge-card" class="gemini-bridge-card">
           <div class="bridge-top-row">
-            <span id="bridge-status-text" class="bridge-status-text warn">🟠 브릿지 확장 연결 대기 중</span>
+            <span id="agy-status-text" class="bridge-status-text warn">🟠 Antigravity CLI 연결 확인 중...</span>
             <div class="bridge-btn-group">
               <button id="btn-open-captures" class="mini-btn" type="button" title="자동저장된 최고화질 PNG 캡처 폴더 열기">📂 캡처 폴더</button>
-              <button id="btn-open-gemini" class="mini-btn cyan" type="button" title="브라우저에서 Gemini 웹 앱 열기">🌐 Gemini 열기</button>
-              <button id="btn-open-ext-folder" class="mini-btn gold" type="button" title="Chrome/Edge에 로드할 확장 폴더 열기">📁 확장 폴더</button>
+              <button id="btn-refresh-agy" class="mini-btn cyan" type="button" title="Antigravity 상시 세션 재연결">↻ 재연결</button>
+              <button id="btn-install-agy" class="mini-btn gold hidden" type="button" title="공식 Antigravity CLI(agy) 자동 설치">⚡ agy 설치</button>
             </div>
           </div>
-          <div id="bridge-setup-guide" class="bridge-setup-guide">
-            1) Edge: <code>edge://extensions</code> (Chrome: <code>chrome://extensions</code>) → <strong>개발자 모드 ON</strong><br />
-            2) <strong>압축을 푼 파일 로드</strong> → 위 <strong>[📁 확장 폴더]</strong> 선택 (최초 1회)<br />
-            3) <strong>[🌐 Gemini 열기]</strong>로 로그인해 두면 단축키만으로 자동 업로드 후 음성/자막 훈수!
-            <div class="bridge-copy-row">
-              <button id="btn-copy-ext-path" class="mini-link-btn" type="button">📋 확장 폴더 경로 복사</button>
-              <button id="btn-copy-chrome-url" class="mini-link-btn" type="button">📋 edge://extensions 복사</button>
-            </div>
+          <div id="agy-model-row" class="bridge-top-row" style="margin-top:6px; gap:6px;">
+            <span class="tiny-muted" style="white-space:nowrap;">모델</span>
+            <select id="agy-quick-model" class="hex-select" style="padding:3px 6px; font-size:11px; flex:1;">
+              <option value="gemini-helium-low">⚡ Gemini Helium (Low · 초고속 추천)</option>
+              <option value="gemini-helium-medium">⚖️ Gemini Helium (Medium · 균형)</option>
+              <option value="gemini-helium-high">🎯 Gemini Helium (High · 고정밀)</option>
+              <option value="gemini-4-hydrogen-low">💨 Gemini Hydrogen (Low · 빠름/무료)</option>
+              <option value="gemini-4-hydrogen-high">🔎 Gemini Hydrogen (High)</option>
+              <option value="gemini-4-carbon-medium">🧠 Gemini Carbon (Medium)</option>
+              <option value="gemini-4-neon-medium">🔥 Gemini Neon (Medium)</option>
+              <option value="gemini-4-neon-high">💎 Gemini Neon (High · 심층)</option>
+              <option value="gemini-4-neon-xhigh">👑 Gemini Neon (XHigh · 최강)</option>
+            </select>
+          </div>
+          <div id="agy-setup-guide" class="bridge-setup-guide hidden">
+            브라우저·확장 없이 Antigravity 공식 CLI(<code>agy</code>)로 직접 연결됩니다. (기존 Antigravity 로그인 계정 자동 공유 · API 키 불필요)<br />
+            <span id="agy-error-msg"></span>
           </div>
         </div>
 
@@ -321,6 +330,27 @@
           </div>
 
           <!-- 프로그램별 연동 설정 (플레이버에 필요한 항목만 표시) -->
+          <div id="settings-antigravity-group" class="field-row-2">
+            <div class="field-group">
+              <label for="cfg-agy-model">Antigravity 모델</label>
+              <select id="cfg-agy-model" class="hex-select">
+                <option value="gemini-helium-low">⚡ Gemini Helium (Low · 초고속 추천)</option>
+                <option value="gemini-helium-medium">⚖️ Gemini Helium (Medium · 균형)</option>
+                <option value="gemini-helium-high">🎯 Gemini Helium (High · 고정밀)</option>
+                <option value="gemini-4-hydrogen-low">💨 Gemini Hydrogen (Low · 빠름/무료)</option>
+                <option value="gemini-4-hydrogen-high">🔎 Gemini Hydrogen (High)</option>
+                <option value="gemini-4-carbon-medium">🧠 Gemini Carbon (Medium)</option>
+                <option value="gemini-4-neon-medium">🔥 Gemini Neon (Medium)</option>
+                <option value="gemini-4-neon-high">💎 Gemini Neon (High · 심층)</option>
+                <option value="gemini-4-neon-xhigh">👑 Gemini Neon (XHigh · 최강)</option>
+              </select>
+            </div>
+            <div class="field-group">
+              <label for="cfg-agy-path">agy.exe 경로 (비우면 자동 탐지)</label>
+              <input id="cfg-agy-path" class="hex-input" type="text" placeholder="자동 탐지 (%LOCALAPPDATA%\agy\bin\agy.exe)" />
+            </div>
+          </div>
+
           <div id="settings-programb-group" class="field-group">
             <label for="cfg-programb-url">프로그램 ㄴ 로컬 주소</label>
             <input id="cfg-programb-url" class="hex-input" type="text" value="http://127.0.0.1:51790" />
@@ -437,11 +467,11 @@
             </div>
             <label id="cfg-gemini-new-chat-row" class="checkbox-item">
               <input id="cfg-gemini-new-chat" type="checkbox" checked />
-              <span>새 판 시작 시 Gemini 앱에서 새 대화 자동 열기</span>
+              <span>새 판 시작 시 Antigravity 새 대화 세션으로 초기화</span>
             </label>
             <label class="checkbox-item">
               <input id="cfg-remember-context" type="checkbox" checked />
-              <span>같은 판 턴 기억 유지 (열린 Gemini 대화창 이어서 질문)</span>
+              <span>같은 판 턴 기억 유지 (열린 Antigravity 상시 세션 이어서 분석)</span>
             </label>
             <label class="checkbox-item">
               <input id="cfg-exclude-overlay" type="checkbox" checked />

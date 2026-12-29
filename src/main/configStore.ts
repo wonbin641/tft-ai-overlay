@@ -4,11 +4,12 @@ import { AppConfig } from '../shared/types';
 
 export const DEFAULT_CONFIG: AppConfig = {
   visionModel: 'orca',
+  agyModel: 'gemini-helium-low',
+  agyPath: '',
   programBUrl: 'http://127.0.0.1:51790',
   aliskaEndpoint: 'http://127.0.0.1:11434',
   aliskaModel: 'qwen2.5vl:7b',
   autoSaveTxt: true,
-  geminiBridgePort: 47821,
   geminiNewChatOnReset: true,
   persona: 'spicy',
   outputMode: 'voice',
@@ -64,6 +65,12 @@ export function sanitizeConfig(raw: Partial<AppConfig> | null | undefined): AppC
       typeof input.visionModel === 'string' && validVisionModels.has(input.visionModel)
         ? (input.visionModel as AppConfig['visionModel'])
         : DEFAULT_CONFIG.visionModel,
+    agyModel:
+      typeof input.agyModel === 'string' && input.agyModel.trim()
+        ? input.agyModel.trim().slice(0, 80)
+        : DEFAULT_CONFIG.agyModel,
+    agyPath:
+      typeof input.agyPath === 'string' ? input.agyPath.trim().slice(0, 300) : '',
     programBUrl:
       typeof input.programBUrl === 'string' && input.programBUrl.trim()
         ? input.programBUrl.trim().slice(0, 200)
@@ -78,9 +85,6 @@ export function sanitizeConfig(raw: Partial<AppConfig> | null | undefined): AppC
         : DEFAULT_CONFIG.aliskaModel,
     autoSaveTxt:
       typeof input.autoSaveTxt === 'boolean' ? input.autoSaveTxt : DEFAULT_CONFIG.autoSaveTxt,
-    geminiBridgePort: Math.round(
-      clamp(Number(input.geminiBridgePort), 1024, 65535, DEFAULT_CONFIG.geminiBridgePort)
-    ),
     geminiNewChatOnReset:
       typeof input.geminiNewChatOnReset === 'boolean'
         ? input.geminiNewChatOnReset

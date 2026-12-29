@@ -13,7 +13,7 @@ const FLAVORS = [
     appId: 'com.tft.program.orca',
     productName: 'TFT Program Orca',
     artifactPrefix: 'TFT-Program-Orca',
-    usesGeminiBridge: true,
+    usesAntigravityCli: true,
     usesHudOcr: false,
   },
   {
@@ -22,7 +22,7 @@ const FLAVORS = [
     appId: 'com.tft.program.aliska',
     productName: 'TFT Program Aliska',
     artifactPrefix: 'TFT-Program-Aliska',
-    usesGeminiBridge: false,
+    usesAntigravityCli: false,
     usesHudOcr: false,
   },
   {
@@ -31,7 +31,7 @@ const FLAVORS = [
     appId: 'com.tft.program.trash',
     productName: 'TFT Program Trash',
     artifactPrefix: 'TFT-Program-Trash',
-    usesGeminiBridge: false,
+    usesAntigravityCli: false,
     usesHudOcr: true,
   },
   {
@@ -40,7 +40,7 @@ const FLAVORS = [
     appId: 'com.tft.program.direct',
     productName: 'TFT Program Direct',
     artifactPrefix: 'TFT-Program-Direct',
-    usesGeminiBridge: true,
+    usesAntigravityCli: true,
     usesHudOcr: false,
   },
 ];
@@ -83,7 +83,6 @@ try {
       'data/patch-notes/patches/2026/2026-12-15_teamfight-tactics-patch-19-2.md',
       '!node_modules/**/*',
     ];
-    if (fl.usesGeminiBridge) files.push('gemini-bridge-extension/**/*');
     if (fl.usesHudOcr) files.push('scripts/hud-ocr.ps1');
 
     const subOutDir = path.join(releaseRoot, `_build_${fl.slug}`);
@@ -136,7 +135,7 @@ try {
         throw new Error(`[${fl.productName}] 스모크 테스트 실패:\n${outAll.slice(0, 600)}`);
       }
       const parsed = JSON.parse(smokeLine.trim());
-      if (parsed.flavor !== fl.id || parsed.rendererErrors !== 0 || parsed.geminiBridgeRunning !== fl.usesGeminiBridge) {
+      if (parsed.flavor !== fl.id || parsed.rendererErrors !== 0 || parsed.usesAntigravityCli !== fl.usesAntigravityCli) {
         throw new Error(`[${fl.productName}] 스모크 검증 불일치: ${smokeLine}`);
       }
       console.log(`✓ [${fl.productName}] 스모크 통과:`, smokeLine.trim());

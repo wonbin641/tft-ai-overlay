@@ -55,10 +55,14 @@
     btnOpenCapturesAliska: document.getElementById('btn-open-captures-aliska'),
     trashStatusCard: document.getElementById('trash-status-card'),
     btnOpenCapturesTrash: document.getElementById('btn-open-captures-trash'),
-    geminiBridgeCard: document.getElementById('gemini-bridge-card'),
-    bridgeStatusText: document.getElementById('bridge-status-text'),
-    bridgeSetupGuide: document.getElementById('bridge-setup-guide'),
+    antigravityBridgeCard: document.getElementById('antigravity-bridge-card'),
+    agyStatusText: document.getElementById('agy-status-text'),
+    agySetupGuide: document.getElementById('agy-setup-guide'),
+    agyErrorMsg: document.getElementById('agy-error-msg'),
+    agyQuickModel: document.getElementById('agy-quick-model'),
     btnOpenCaptures: document.getElementById('btn-open-captures'),
+    btnRefreshAgy: document.getElementById('btn-refresh-agy'),
+    btnInstallAgy: document.getElementById('btn-install-agy'),
     btnOpenCapturesInline: document.getElementById('btn-open-captures-inline'),
     btnOpenCapturesSettings: document.getElementById('btn-open-captures-settings'),
     savedCaptureRow: document.getElementById('saved-capture-row'),
@@ -67,20 +71,19 @@
     extractedTxtContent: document.getElementById('extracted-txt-content'),
     savedTxtPath: document.getElementById('saved-txt-path'),
     btnCopyExtractedTxt: document.getElementById('btn-copy-extracted-txt'),
+    settingsAntigravityGroup: document.getElementById('settings-antigravity-group'),
     settingsProgramBGroup: document.getElementById('settings-programb-group'),
     settingsAliskaGroup: document.getElementById('settings-aliska-group'),
     cfgAutoSaveTxtRow: document.getElementById('cfg-auto-save-txt-row'),
     cfgGeminiNewChatRow: document.getElementById('cfg-gemini-new-chat-row'),
+    cfgAgyModel: document.getElementById('cfg-agy-model'),
+    cfgAgyPath: document.getElementById('cfg-agy-path'),
     cfgProgramBUrl: document.getElementById('cfg-programb-url'),
     cfgAliskaEndpoint: document.getElementById('cfg-aliska-endpoint'),
     cfgAliskaModel: document.getElementById('cfg-aliska-model'),
     cfgAutoSaveTxt: document.getElementById('cfg-auto-save-txt'),
     cfgAutoSaveCaptures: document.getElementById('cfg-auto-save-captures'),
     cfgCaptureDirLabel: document.getElementById('cfg-capture-dir-label'),
-    btnOpenGemini: document.getElementById('btn-open-gemini'),
-    btnOpenExtFolder: document.getElementById('btn-open-ext-folder'),
-    btnCopyExtPath: document.getElementById('btn-copy-ext-path'),
-    btnCopyChromeUrl: document.getElementById('btn-copy-chrome-url'),
     engineHeroBadge: document.getElementById('engine-hero-badge'),
     emptyDesc: document.getElementById('empty-desc'),
 
@@ -680,6 +683,8 @@
       btn.textContent = cfg[action] || '-';
     });
 
+    el.cfgAgyModel.value = cfg.agyModel || 'gemini-helium-low';
+    el.cfgAgyPath.value = cfg.agyPath || '';
     el.cfgProgramBUrl.value = cfg.programBUrl || 'http://127.0.0.1:51790';
     el.cfgAliskaEndpoint.value = cfg.aliskaEndpoint || 'http://127.0.0.1:11434';
     el.cfgAliskaModel.value = cfg.aliskaModel || 'qwen2.5vl:7b';
@@ -720,10 +725,13 @@
     if (flavor) {
       if (el.brandEmblem) el.brandEmblem.textContent = flavor.emoji || '◆';
       if (el.brandTitle) el.brandTitle.textContent = flavor.displayNameKo || 'TFT 훈수';
+      if (el.settingsAntigravityGroup) {
+        el.settingsAntigravityGroup.classList.toggle('hidden', !flavor.usesAntigravityCli);
+      }
       if (el.settingsProgramBGroup) el.settingsProgramBGroup.classList.toggle('hidden', !flavor.usesProgramB);
       if (el.settingsAliskaGroup) el.settingsAliskaGroup.classList.toggle('hidden', !flavor.usesAliskaVlm);
       if (el.cfgAutoSaveTxtRow) el.cfgAutoSaveTxtRow.classList.toggle('hidden', !flavor.usesProgramB);
-      if (el.cfgGeminiNewChatRow) el.cfgGeminiNewChatRow.classList.toggle('hidden', !flavor.usesGeminiBridge);
+      if (el.cfgGeminiNewChatRow) el.cfgGeminiNewChatRow.classList.toggle('hidden', !flavor.usesAntigravityCli);
     }
 
     if (snapshot.appVersion) {
@@ -785,7 +793,7 @@
 
     const vm = flavor?.id || cfg.visionModel || 'orca';
     const usesProgramB = flavor ? flavor.usesProgramB : vm !== 'gemini_direct';
-    const usesGemini = flavor ? flavor.usesGeminiBridge : vm === 'orca' || vm === 'gemini_direct';
+    const usesAgy = flavor ? flavor.usesAntigravityCli : vm === 'orca' || vm === 'gemini_direct';
     const usesAliska = flavor ? flavor.usesAliskaVlm : vm === 'aliska';
     const usesTrash = flavor ? flavor.usesHudOcr : vm === 'trash';
 
@@ -801,7 +809,7 @@
       el.btnLaunchProgramB.classList.remove('hidden');
     }
 
-    el.geminiBridgeCard.classList.toggle('hidden', !usesGemini);
+    el.antigravityBridgeCard.classList.toggle('hidden', !usesAgy);
     el.aliskaStatusCard.classList.toggle('hidden', !usesAliska);
     el.trashStatusCard.classList.toggle('hidden', !usesTrash);
 
@@ -816,28 +824,33 @@
       el.aliskaSetupGuide.classList.remove('hidden');
     }
 
-    const br = snapshot.geminiBridge;
-    if (br && !br.running && br.error) {
-      el.bridgeStatusText.textContent = `🔴 ${br.error}`;
-      el.bridgeStatusText.className = 'bridge-status-text warn';
-      el.bridgeSetupGuide.classList.add('hidden');
-    } else if (br?.connected && br.extensionOutdated) {
-      const oldTag = br.extensionVersion ? `v${br.extensionVersion}` : '구버전';
-      el.bridgeStatusText.textContent = `🟡 브릿지 연결됨 (${oldTag} 확장 → edge://extensions 에서 ↻ 새로고침 필요)`;
-      el.bridgeStatusText.className = 'bridge-status-text warn';
-      el.bridgeSetupGuide.classList.add('hidden');
-    } else if (br?.connected && br.geminiTabOpen) {
-      el.bridgeStatusText.textContent = `🟢 Gemini 앱 연결됨 (${br.browserLabel || '브라우저'} · v${br.extensionVersion || snapshot.appVersion})`;
-      el.bridgeStatusText.className = 'bridge-status-text ok';
-      el.bridgeSetupGuide.classList.add('hidden');
-    } else if (br?.connected) {
-      el.bridgeStatusText.textContent = `🟡 브릿지 연결됨 (${br.browserLabel || '브라우저'} · ${cfg.hotkeyCapture} 시 Gemini 탭 자동 오픈)`;
-      el.bridgeStatusText.className = 'bridge-status-text warn';
-      el.bridgeSetupGuide.classList.add('hidden');
+    const agy = snapshot.antigravityStatus;
+    if (el.agyQuickModel && cfg.agyModel) {
+      el.agyQuickModel.value = cfg.agyModel;
+    }
+    if (agy?.installed && agy.loggedIn) {
+      const acct = agy.accountEmail || 'Google OAuth';
+      const stateTag = agy.sessionReady
+        ? '상시 세션 대기'
+        : agy.warmingUp
+        ? '워밍업 중...'
+        : '준비됨';
+      el.agyStatusText.textContent = `🟢 Antigravity 직접 연결됨 (${acct} · ${stateTag})`;
+      el.agyStatusText.className = 'bridge-status-text ok';
+      el.agySetupGuide.classList.add('hidden');
+      el.btnInstallAgy.classList.add('hidden');
+    } else if (agy?.installed && !agy.loggedIn) {
+      el.agyStatusText.textContent = '🟠 Antigravity 로그인 필요 (Antigravity 앱 또는 agy login)';
+      el.agyStatusText.className = 'bridge-status-text warn';
+      el.agyErrorMsg.textContent = agy.error || 'Antigravity 앱에 로그인하면 계정이 자동 공유됩니다.';
+      el.agySetupGuide.classList.remove('hidden');
+      el.btnInstallAgy.classList.add('hidden');
     } else {
-      el.bridgeStatusText.textContent = '🟠 Edge/Chrome 브릿지 확장 연결 필요 (1회 설정)';
-      el.bridgeStatusText.className = 'bridge-status-text warn';
-      el.bridgeSetupGuide.classList.remove('hidden');
+      el.agyStatusText.textContent = '🟠 Antigravity CLI(agy) 설치 필요 (1회 원클릭)';
+      el.agyStatusText.className = 'bridge-status-text warn';
+      el.agyErrorMsg.textContent = agy?.error || '위 [⚡ agy 설치] 버튼을 누르면 자동 설치됩니다.';
+      el.agySetupGuide.classList.remove('hidden');
+      el.btnInstallAgy.classList.remove('hidden');
     }
 
     if (flavor) {
@@ -952,24 +965,36 @@
   el.btnOpenCapturesTrash.addEventListener('click', () => void api.openCaptureFolder());
   el.btnOpenCapturesInline.addEventListener('click', () => void api.openCaptureFolder());
   el.btnOpenCapturesSettings.addEventListener('click', () => void api.openCaptureFolder());
-  el.btnOpenGemini.addEventListener('click', () => void api.openGeminiWebApp());
-  el.btnOpenExtFolder.addEventListener('click', () => void api.openExtensionFolder());
-  el.btnCopyExtPath.addEventListener('click', async () => {
-    const dir = state?.geminiBridge?.extensionDir;
-    if (dir) {
-      await api.copyTextToClipboard(dir);
-      el.btnCopyExtPath.textContent = '✓ 경로 복사됨';
-      setTimeout(() => {
-        el.btnCopyExtPath.textContent = '📋 확장 폴더 경로 복사';
-      }, 1600);
+
+  el.btnRefreshAgy.addEventListener('click', async () => {
+    el.btnRefreshAgy.disabled = true;
+    el.btnRefreshAgy.textContent = '연결 중...';
+    try {
+      const refreshed = await api.refreshAntigravityStatus();
+      applyStateSnapshot(refreshed);
+    } finally {
+      el.btnRefreshAgy.disabled = false;
+      el.btnRefreshAgy.textContent = '↻ 재연결';
     }
   });
-  el.btnCopyChromeUrl.addEventListener('click', async () => {
-    await api.copyTextToClipboard('edge://extensions');
-    el.btnCopyChromeUrl.textContent = '✓ 복사됨 (주소창에 붙여넣기)';
-    setTimeout(() => {
-      el.btnCopyChromeUrl.textContent = '📋 edge://extensions 복사';
-    }, 1600);
+
+  el.btnInstallAgy.addEventListener('click', async () => {
+    el.btnInstallAgy.disabled = true;
+    el.btnInstallAgy.textContent = '설치 중...';
+    showStatusBanner('analyzing', '공식 Antigravity CLI(agy) 자동 설치 중...');
+    try {
+      const res = await api.installAgyCli();
+      applyStateSnapshot(res.snapshot);
+      showStatusBanner(res.ok ? 'idle' : 'error', res.message);
+    } finally {
+      el.btnInstallAgy.disabled = false;
+      el.btnInstallAgy.textContent = '⚡ agy 설치';
+    }
+  });
+
+  el.agyQuickModel.addEventListener('change', async () => {
+    const updated = await api.setAgyModel(el.agyQuickModel.value);
+    applyStateSnapshot(updated);
   });
 
   // 출력 모드 전환 (음성 ↔ 오버레이 텍스트 ↔ 동시)
@@ -1049,6 +1074,8 @@
 
   function collectSettingsFromForm() {
     return {
+      agyModel: el.cfgAgyModel.value,
+      agyPath: el.cfgAgyPath.value.trim(),
       programBUrl: el.cfgProgramBUrl.value.trim(),
       aliskaEndpoint: el.cfgAliskaEndpoint.value.trim(),
       aliskaModel: el.cfgAliskaModel.value.trim(),

@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as fs from 'node:fs';
+import * as http from 'node:http';
 import * as os from 'node:os';
 import * as path from 'node:path';
 import { createRequire } from 'node:module';
@@ -21,6 +22,16 @@ const {
   buildGeminiCoachPrompt,
   parseGeminiCoachingReply,
 } = require('../dist/main/geminiBridge.js');
+const {
+  buildSnapshotTxtPrompt,
+  parseExtractedStateTxt,
+  buildTrashStateTxtFromOcrLines,
+  extractWithAliska,
+} = require('../dist/main/visionExtractors.js');
+const {
+  saveExtractedStateTxt,
+  sendTxtToProgramB,
+} = require('../dist/main/programBClient.js');
 
 test('sanitizeConfig는 Gemini 전용 설정·출력 모드·사용자 지정 단축키를 안전하게 검증한다', () => {
   const sanitized = sanitizeConfig({
@@ -250,7 +261,7 @@ test('GeminiWebBridge는 로컬 Long-Poll로 PNG 캡처를 브라우저 확장�
     assert.equal(progressMessages.length, 1);
 
     const statusAfter = await fetch(`${base}/api/bridge/status`).then((r) => r.json());
-    assert.equal(statusAfter.bridgeVersion, '1.3.3');
+    assert.equal(statusAfter.bridgeVersion, '1.4.0');
     assert.equal(statusAfter.lastStage, 'done');
     assert.ok(Array.isArray(statusAfter.recentEvents) && statusAfter.recentEvents.length >= 2);
   } finally {
@@ -270,5 +281,121 @@ test('saveLosslessCapturePng는 네이티브 해상도 태그가 포함된 무�
     assert.deepEqual(diskBuf, samplePng);
   } finally {
     fs.rmSync(tmpDir, { recursive: true, force: true });
+  }
+});
+
+test('모델 오르카·알리스카·쓰레기(.txt 변환기)와 프로그램 ㄴ 로컬 API 연동이 정상 동작한다', async () => {
+  // 1) 오르카/알리스카 프롬프트 및 [상태텍스트] 파서
+  const prompt = buildSnapshotTxtPrompt(null, null);
+  assert.ok(prompt.includes('[상태텍스트]'));
+  const parsedTxt = parseExtractedStateTxt(
+    '**[상태텍스트]** 3-2 6렙 48골드 피 71 내 보드는 징크스 2성 타릭 2성 대검 곡궁 레벨업 할인'
+  );
+  assert.equal(parsedTxt, '3-2 6렙 48골드 피 71 내 보드는 징크스 2성 타릭 2성 대검 곡궁 레벨업 할인');
+
+  // 2) 모델 쓰레기 OCR 라인 → 프로그램 ㄴ용 .txt 변환
+  const root = path.resolve(path.dirname(new URL(import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1')), '..');
+  const intel = loadSet19Intel(root);
+  const trashTxt = buildTrashStateTxtFromOcrLines(
+    [
+      { roi: 'topBar', text: '3-2 레벨업 할인' },
+      { roi: 'bottomLeft', text: '레벨 6' },
+      { roi: 'bottomGold', text: '48' },
+      { roi: 'bottomShop', text: '징크스 타릭 애쉬' },
+      { roi: 'centerModal', text: '거대한 히드라' },
+    ],
+    intel,
+    null
+  );
+  assert.ok(trashTxt.includes('3-2'));
+  assert.ok(trashTxt.includes('6렙'));
+  assert.ok(trashTxt.includes('48골드'));
+  assert.ok(trashTxt.includes('레벨업 할인'));
+
+  // 3) .txt 자동 저장 검증
+  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'tft-txt-save-'));
+  try {
+    const fixedDate = new Date(2026, 11, 30, 0, 45, 10);
+    const txtPath = saveExtractedStateTxt(parsedTxt, tmpDir, 'orca', { modelLabel: '모델 오르카' }, fixedDate);
+    assert.equal(path.basename(txtPath), 'tft-20261230-004510-orca.txt');
+    const savedBody = fs.readFileSync(txtPath, 'utf-8');
+    assert.ok(savedBody.startsWith(parsedTxt));
+  } finally {
+    fs.rmSync(tmpDir, { recursive: true, force: true });
+  }
+
+  // 4) 모델 알리스카 (Mock Ollama Vision API) 통합 테스트
+  const mockOllama = http.createServer((req, res) => {
+    res.setHeader('Content-Type', 'application/json');
+    if (req.url === '/api/tags') {
+      res.end(JSON.stringify({ models: [{ name: 'qwen2.5vl:7b' }] }));
+      return;
+    }
+    if (req.url === '/api/chat') {
+      res.end(JSON.stringify({ message: { content: '[상태텍스트] 4-2 8렙 32골드 피 44 내 보드는 징크스 2성' } }));
+      return;
+    }
+    res.writeHead(404);
+    res.end();
+  });
+  await new Promise((r) => mockOllama.listen(0, '127.0.0.1', r));
+  const ollamaPort = mockOllama.address().port;
+
+  // 5) 프로그램 ㄴ 로컬 브릿지 (Mock /api/program-b/status + /ingest) 통합 테스트
+  const mockProgB = http.createServer((req, res) => {
+    res.setHeader('Content-Type', 'application/json');
+    if (req.url === '/api/program-b/status') {
+      res.end(JSON.stringify({ ok: true, appVersion: '1.1.0', bridgeReady: true, rendererReady: true }));
+      return;
+    }
+    if (req.url === '/api/program-b/ingest') {
+      const chunks = [];
+      req.on('data', (c) => chunks.push(c));
+      req.on('end', () => {
+        const body = JSON.parse(Buffer.concat(chunks).toString('utf-8'));
+        res.end(JSON.stringify({
+          ok: true,
+          parserUsed: 'fallback',
+          receivedText: body.text,
+          advice: {
+            stageSummary: '4-2 · 8렙 · 32골드 · 모델 알리스카 → 프로그램 ㄴ',
+            headline: '추천 1순위 [7 Ionic Spark 징크스]',
+            urgency: 'medium',
+            actionItems: ['구인수+무대 우선 제작'],
+            spokenScript: '지금은 징크스 덱으로 8레벨 리롤하세요.',
+          },
+        }));
+      });
+      return;
+    }
+    res.writeHead(404);
+    res.end();
+  });
+  await new Promise((r) => mockProgB.listen(0, '127.0.0.1', r));
+  const progBPort = mockProgB.address().port;
+
+  try {
+    const samplePng = encodeRgbaToPng(4, 4, new Uint8Array(4 * 4 * 4).fill(150));
+    const aliskaCfg = sanitizeConfig({
+      visionModel: 'aliska',
+      aliskaEndpoint: `http://127.0.0.1:${ollamaPort}`,
+      aliskaModel: 'qwen2.5vl:7b',
+    });
+    const ext = await extractWithAliska(samplePng, aliskaCfg, null, null);
+    assert.equal(ext.model, 'aliska');
+    assert.ok(ext.stateText.includes('4-2 8렙 32골드'));
+
+    const progBRes = await sendTxtToProgramB(`http://127.0.0.1:${progBPort}`, {
+      text: ext.stateText,
+      sourceModel: 'aliska',
+      sourceModelLabel: ext.modelLabel,
+      persona: 'spicy',
+    });
+    assert.equal(progBRes.ok, true);
+    assert.ok(progBRes.advice.headline.includes('징크스'));
+    assert.ok(progBRes.advice.spokenScript.includes('리롤'));
+  } finally {
+    await new Promise((r) => mockOllama.close(r));
+    await new Promise((r) => mockProgB.close(r));
   }
 });

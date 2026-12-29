@@ -14,6 +14,7 @@ import {
   Tray,
 } from 'electron';
 import {
+  AliskaStatus,
   AppConfig,
   CoachingAdvice,
   CoachingEntry,
@@ -24,7 +25,9 @@ import {
   OutputMode,
   OverlayStateSnapshot,
   OverlayStatusEvent,
+  ProgramBBridgeStatus,
   Set19IntelPack,
+  SetLookupDictionary,
   SubtitlePayload,
 } from '../shared/types';
 import { ConfigStore, DEFAULT_CONFIG, normalizeAccelerator } from './configStore';
@@ -35,11 +38,25 @@ import {
 } from './geminiBridge';
 import {
   loadSavedMetaSnapshot,
+  loadSavedSetLookup,
   syncLatestPatchMeta,
 } from './metaCollector';
+import {
+  findProgramBExecutable,
+  probeProgramBStatus,
+  saveExtractedStateTxt,
+  sendTxtToProgramB,
+} from './programBClient';
 import { captureGameScreen, saveLosslessCapturePng } from './screenCapture';
 import { loadSet19Intel } from './set19Intel';
 import { createTrayIcon } from './trayIcon';
+import {
+  VISION_MODEL_LABELS,
+  extractWithAliska,
+  extractWithOrca,
+  extractWithTrash,
+  probeAliskaServer,
+} from './visionExtractors';
 
 const PROJECT_ROOT = path.resolve(__dirname, '../..');
 const EXPANDED_WIDTH = 420;
@@ -65,9 +82,23 @@ let geminiTurnCount = 0;
 let pendingNewGeminiChat = false;
 let metaStorageDir = '';
 let latestMeta: LatestMetaSnapshot | null = null;
+let setLookup: SetLookupDictionary | null = null;
 let set19Intel: Set19IntelPack | null = null;
 let isSyncingMeta = false;
 let lastMetaError: string | undefined;
+let programBStatus: ProgramBBridgeStatus = {
+  connected: false,
+  url: 'http://127.0.0.1:51790',
+  appVersion: '',
+  rendererReady: false,
+};
+let aliskaStatus: AliskaStatus = {
+  connected: false,
+  endpoint: 'http://127.0.0.1:11434',
+  availableModels: [],
+  selectedModel: 'qwen2.5vl:7b',
+};
+let externalPollTimer: NodeJS.Timeout | null = null;
 
 let isClickThrough = false;
 let isCompact = false;
@@ -205,6 +236,8 @@ function getStateSnapshot(): OverlayStateSnapshot {
     turnCount: geminiTurnCount,
     hotkeysRegistered: { ...hotkeysRegistered },
     geminiBridge: getGeminiBridgeStatus(),
+    programBStatus: { ...programBStatus },
+    aliskaStatus: { ...aliskaStatus },
     captureSaveDir: resolveCaptureSaveDir(cfg),
     history: [...history],
     metaSummary: buildMetaSummary(),
@@ -634,12 +667,27 @@ async function refreshMetaInBackground(): Promise<{
   }
 }
 
+async function refreshExternalStatuses(includeAliska = false): Promise<void> {
+  const cfg = configStore.get();
+  const prevB = JSON.stringify(programBStatus);
+  const prevA = JSON.stringify(aliskaStatus);
+
+  programBStatus = await probeProgramBStatus(cfg.programBUrl);
+  if (includeAliska || cfg.visionModel === 'aliska') {
+    aliskaStatus = await probeAliskaServer(cfg.aliskaEndpoint, cfg.aliskaModel);
+  }
+
+  if (JSON.stringify(programBStatus) !== prevB || JSON.stringify(aliskaStatus) !== prevA) {
+    broadcastState();
+  }
+}
+
 async function runCoachingPipeline(): Promise<void> {
   const cfg = configStore.get();
   if (isAnalyzing) {
     emitStatus({
       phase: 'analyzing',
-      message: '이미 Gemini 앱에서 훈수를 분석하는 중입니다...',
+      message: `이미 ${VISION_MODEL_LABELS[cfg.visionModel]}로 분석하는 중입니다...`,
     });
     return;
   }
@@ -665,7 +713,7 @@ async function runCoachingPipeline(): Promise<void> {
   try {
     emitStatus({
       phase: 'capturing',
-      message: '인게임 화면 캡처 중...',
+      message: '인게임 원본 최고화질 화면 캡처 중...',
     });
 
     if (cfg.excludeOverlayFromCapture) {
@@ -717,76 +765,230 @@ async function runCoachingPipeline(): Promise<void> {
     let advice: CoachingAdvice;
     let turnCount = 1;
     let engineLabel = '';
+    let extractedTxt: string | undefined;
+    let savedTxtPath: string | undefined;
 
     const bridgeStatus = getGeminiBridgeStatus();
 
-    if (!bridgeStatus.connected || !geminiBridge) {
-      // 확장 미연결 시: 캡처 이미지를 클립보드에 자동 복사해 바로 Ctrl+V 붙여넣기도 가능하게 지원
-      try {
-        clipboard.writeImage(nativeImage.createFromBuffer(capture.pngBuffer));
-      } catch {
-        // ignore
-      }
-      const promptPreview = buildGeminiCoachPrompt(cfg, latestMeta, set19Intel, {
-        turnCount: geminiTurnCount,
-        startNewChat: pendingNewGeminiChat || geminiTurnCount === 0,
-      });
-      advice = {
-        stageSummary: 'Gemini 앱 브릿지 확장 연결 대기 중 (스크린샷 클립보드 복사됨)',
-        headline: 'Chrome/Edge에 Gemini 브릿지 확장을 1회만 연결하면 완전 자동 업로드됩니다',
-        urgency: 'medium',
-        actionItems: [
-          '지금 캡처된 원본 고화질 화면은 자동 저장되었고 Windows 클립보드에도 복사되었습니다(Gemini 탭에서 Ctrl+V 가능).',
-          `완전 자동(${cfg.hotkeyCapture} → 자동 업로드 → 음성/자막 읽기)을 위해 상단 [📁 확장 폴더] 후 edge://extensions(또는 chrome://extensions)에서 개발자 모드 → 압축을 푼 파일 로드를 1회 실행하세요.`,
-          '브라우저에서 https://gemini.google.com/app 에 로그인된 탭을 열어두면 상단이 🟢 연결됨으로 바뀝니다.',
-        ],
-        spokenScript:
-          '캡처 이미지를 클립보드에 복사해 두었습니다. 크롬이나 엣지에 제미나이 브릿지 확장을 한 번만 연결하면, 단축키만으로 자동 업로드와 음성 훈수가 바로 실행됩니다.',
-      };
-      engineLabel = `Gemini 앱 미연결 · 클립보드 복사됨 (${promptPreview.length}자 프롬프트 준비)`;
-    } else {
-      const startNewChat =
-        pendingNewGeminiChat || (!cfg.rememberMatchContext && geminiTurnCount > 0);
-      const promptText = buildGeminiCoachPrompt(cfg, latestMeta, set19Intel, {
-        turnCount: startNewChat ? 0 : geminiTurnCount,
-        startNewChat,
-      });
+    // === 경로 A: 3종 모델(오르카 / 알리스카 / 쓰레기) → .txt 변환·저장 → 프로그램 ㄴ 자동 입력 → 훈수 ===
+    if (cfg.visionModel !== 'gemini_direct') {
+      let stateText = '';
+      let rawReply = '';
+      let modelLabel = VISION_MODEL_LABELS[cfg.visionModel];
 
+      if (cfg.visionModel === 'orca') {
+        if (!bridgeStatus.connected || !geminiBridge) {
+          try {
+            clipboard.writeImage(nativeImage.createFromBuffer(capture.pngBuffer));
+          } catch {
+            // ignore
+          }
+          throw new Error(
+            '모델 오르카를 사용하려면 Edge/Chrome의 Gemini 브릿지 확장이 연결되어 있어야 합니다. (상단 [📁 확장 폴더] → edge://extensions 1회 등록 또는 모델 쓰레기/알리스카로 전환)'
+          );
+        }
+        emitStatus({
+          phase: 'analyzing',
+          message: '🐋 모델 오르카: Gemini에서 화면 상태를 .txt로 추출 중...',
+          detail: capture.sourceName,
+        });
+        const ext = await extractWithOrca(
+          capture.pngBuffer,
+          geminiBridge,
+          latestMeta,
+          set19Intel,
+          (msg) => {
+            if (seq === activeRequestSeq) {
+              emitStatus({ phase: 'analyzing', message: msg, detail: capture.sourceName });
+            }
+          }
+        );
+        stateText = ext.stateText;
+        rawReply = ext.rawReply;
+        modelLabel = ext.modelLabel;
+      } else if (cfg.visionModel === 'aliska') {
+        emitStatus({
+          phase: 'analyzing',
+          message: `🐻‍❄️ 모델 알리스카(${cfg.aliskaModel}): 로컬 VLM으로 화면 → .txt 추출 중...`,
+          detail: cfg.aliskaEndpoint,
+        });
+        const ext = await extractWithAliska(
+          capture.pngBuffer,
+          cfg,
+          latestMeta,
+          set19Intel,
+          (msg) => {
+            if (seq === activeRequestSeq) {
+              emitStatus({ phase: 'analyzing', message: msg, detail: cfg.aliskaEndpoint });
+            }
+          }
+        );
+        stateText = ext.stateText;
+        rawReply = ext.rawReply;
+        modelLabel = ext.modelLabel;
+      } else {
+        emitStatus({
+          phase: 'analyzing',
+          message: '🗑️ 모델 쓰레기: 초경량 로컬 HUD OCR로 화면 → .txt 추출 중...',
+          detail: capture.sourceName,
+        });
+        const ext = await extractWithTrash(
+          capture.pngBuffer,
+          PROJECT_ROOT,
+          set19Intel,
+          setLookup,
+          (msg) => {
+            if (seq === activeRequestSeq) {
+              emitStatus({ phase: 'analyzing', message: msg, detail: capture.sourceName });
+            }
+          }
+        );
+        stateText = ext.stateText;
+        rawReply = ext.rawReply;
+        modelLabel = ext.modelLabel;
+      }
+
+      if (seq !== activeRequestSeq) return;
+      extractedTxt = stateText;
+
+      // 추출된 .txt 파일 자동 저장
+      if (cfg.autoSaveTxt) {
+        try {
+          savedTxtPath = saveExtractedStateTxt(
+            stateText,
+            resolveCaptureSaveDir(cfg),
+            cfg.visionModel,
+            {
+              modelLabel,
+              capturePath: savedCapturePath,
+              rawReply,
+            }
+          );
+        } catch {
+          // 디스크 저장 실패 시에도 프로그램 ㄴ 전송은 계속 진행
+        }
+      }
+
+      // 추출된 .txt를 프로그램 ㄴ으로 자동 전송해 전술 훈수 수신
       emitStatus({
         phase: 'analyzing',
-        message: '📤 Gemini 앱에 캡처 화면 자동 업로드 중...',
-        detail: `${bridgeStatus.browserLabel || 'Chrome/Edge'} · ${capture.sourceName}`,
+        message: `📡 [${modelLabel}] 추출 완료 → 프로그램 ㄴ에 텍스트 전송 및 전술 계산 중...`,
+        detail: stateText.slice(0, 120),
       });
 
-      const bridgeRes = await geminiBridge.submitScreenshotJob(capture.pngBuffer, promptText, {
-        startNewChat,
-        timeoutMs: 120000,
-        onProgress: (ev) => {
-          if (seq !== activeRequestSeq) return;
-          emitStatus({
-            phase: 'analyzing',
-            message: `🤖 ${ev.message}`,
-            detail: capture.sourceName,
-          });
-        },
+      const progBRes = await sendTxtToProgramB(cfg.programBUrl, {
+        text: stateText,
+        sourceModel: cfg.visionModel,
+        sourceModelLabel: modelLabel,
+        capturePath: savedCapturePath,
+        txtPath: savedTxtPath,
+        persona: cfg.persona,
       });
 
       if (seq !== activeRequestSeq) return;
+      void refreshExternalStatuses(false);
 
-      if (!bridgeRes.ok || !bridgeRes.responseText) {
-        throw new Error(
-          bridgeRes.errorMessage ||
-            'Gemini 앱에서 응답을 가져오지 못했습니다. 브라우저의 Gemini 탭 로그인 상태를 확인해 주세요.'
-        );
+      if (progBRes.ok && progBRes.advice) {
+        advice = progBRes.advice;
+        geminiTurnCount += 1;
+        turnCount = geminiTurnCount;
+        const parserTag = progBRes.parserUsed === 'webllm' ? 'WebLLM ft-v3' : '결정론적 파서';
+        engineLabel = `${modelLabel} → 프로그램 ㄴ (${parserTag})`;
+      } else {
+        // 프로그램 ㄴ 미실행 시에도 추출한 .txt를 클립보드에 자동 복사 + 안내
+        try {
+          clipboard.writeText(stateText);
+        } catch {
+          // ignore
+        }
+        advice = {
+          stageSummary: `${modelLabel} .txt 추출 완료 (프로그램 ㄴ 미연결 · 클립보드 복사됨)`,
+          headline: '프로그램 ㄴ(v1.1.0+)을 실행해 두시면 자동으로 훈수가 계산됩니다',
+          urgency: 'medium',
+          actionItems: [
+            `추출된 .txt: ${stateText}`,
+            savedTxtPath
+              ? `저장된 .txt: ${savedTxtPath}`
+              : '추출된 텍스트가 Windows 클립보드에 복사되었습니다.',
+            progBRes.error ||
+              '상단 [🚀 프로그램 ㄴ 실행] 버튼으로 프로그램 ㄴ을 켜두면 다음 캡처부터 완전 자동으로 훈수가 출력됩니다.',
+          ],
+          spokenScript:
+            '화면 텍스트 추출과 저장은 완료되었습니다. 프로그램 니은을 켜두시면 자동으로 덱 계산과 음성 훈수가 바로 나옵니다.',
+        };
+        geminiTurnCount += 1;
+        turnCount = geminiTurnCount;
+        engineLabel = `${modelLabel} → .txt 저장 완료 (프로그램 ㄴ 대기)`;
       }
+    } else {
+      // === 경로 B: 기존 Gemini 웹 앱 직접 훈수 모드 ===
+      if (!bridgeStatus.connected || !geminiBridge) {
+        try {
+          clipboard.writeImage(nativeImage.createFromBuffer(capture.pngBuffer));
+        } catch {
+          // ignore
+        }
+        const promptPreview = buildGeminiCoachPrompt(cfg, latestMeta, set19Intel, {
+          turnCount: geminiTurnCount,
+          startNewChat: pendingNewGeminiChat || geminiTurnCount === 0,
+        });
+        advice = {
+          stageSummary: 'Gemini 앱 브릿지 확장 연결 대기 중 (스크린샷 클립보드 복사됨)',
+          headline: 'Chrome/Edge에 Gemini 브릿지 확장을 1회만 연결하면 완전 자동 업로드됩니다',
+          urgency: 'medium',
+          actionItems: [
+            '지금 캡처된 원본 고화질 화면은 자동 저장되었고 Windows 클립보드에도 복사되었습니다(Gemini 탭에서 Ctrl+V 가능).',
+            `완전 자동(${cfg.hotkeyCapture} → 자동 업로드 → 음성/자막 읽기)을 위해 상단 [📁 확장 폴더] 후 edge://extensions(또는 chrome://extensions)에서 개발자 모드 → 압축을 푼 파일 로드를 1회 실행하세요.`,
+            '브라우저에서 https://gemini.google.com/app 에 로그인된 탭을 열어두면 상단이 🟢 연결됨으로 바뀝니다.',
+          ],
+          spokenScript:
+            '캡처 이미지를 클립보드에 복사해 두었습니다. 크롬이나 엣지에 제미나이 브릿지 확장을 한 번만 연결하면, 단축키만으로 자동 업로드와 음성 훈수가 바로 실행됩니다.',
+        };
+        engineLabel = `Gemini 앱 미연결 · 클립보드 복사됨 (${promptPreview.length}자 프롬프트 준비)`;
+      } else {
+        const startNewChat =
+          pendingNewGeminiChat || (!cfg.rememberMatchContext && geminiTurnCount > 0);
+        const promptText = buildGeminiCoachPrompt(cfg, latestMeta, set19Intel, {
+          turnCount: startNewChat ? 0 : geminiTurnCount,
+          startNewChat,
+        });
 
-      advice = parseGeminiCoachingReply(bridgeRes.responseText, capture.sourceName);
-      geminiTurnCount = startNewChat ? 1 : geminiTurnCount + 1;
-      pendingNewGeminiChat = false;
-      turnCount = geminiTurnCount;
-      engineLabel = `🤖 Gemini 웹 앱 (${bridgeStatus.browserLabel || '브라우저'}) + ${
-        latestMeta?.anchor.effectivePatch || '19.2b'
-      } 메타`;
+        emitStatus({
+          phase: 'analyzing',
+          message: '📤 Gemini 앱에 캡처 화면 자동 업로드 중...',
+          detail: `${bridgeStatus.browserLabel || 'Chrome/Edge'} · ${capture.sourceName}`,
+        });
+
+        const bridgeRes = await geminiBridge.submitScreenshotJob(capture.pngBuffer, promptText, {
+          startNewChat,
+          timeoutMs: 120000,
+          onProgress: (ev) => {
+            if (seq !== activeRequestSeq) return;
+            emitStatus({
+              phase: 'analyzing',
+              message: `🤖 ${ev.message}`,
+              detail: capture.sourceName,
+            });
+          },
+        });
+
+        if (seq !== activeRequestSeq) return;
+
+        if (!bridgeRes.ok || !bridgeRes.responseText) {
+          throw new Error(
+            bridgeRes.errorMessage ||
+              'Gemini 앱에서 응답을 가져오지 못했습니다. 브라우저의 Gemini 탭 로그인 상태를 확인해 주세요.'
+          );
+        }
+
+        advice = parseGeminiCoachingReply(bridgeRes.responseText, capture.sourceName);
+        geminiTurnCount = startNewChat ? 1 : geminiTurnCount + 1;
+        pendingNewGeminiChat = false;
+        turnCount = geminiTurnCount;
+        engineLabel = `🤖 Gemini 직통 (${bridgeStatus.browserLabel || '브라우저'}) + ${
+          latestMeta?.anchor.effectivePatch || '19.2b'
+        } 메타`;
+      }
     }
 
     if (seq !== activeRequestSeq) return;
@@ -806,6 +1008,9 @@ async function runCoachingPipeline(): Promise<void> {
       captureWidth: capture.width,
       captureHeight: capture.height,
       savedCapturePath,
+      extractedTxt,
+      savedTxtPath,
+      visionModelUsed: cfg.visionModel,
       thumbnailDataUrl: capture.thumbnailDataUrl,
       advice,
       audio,
@@ -842,7 +1047,7 @@ async function runCoachingPipeline(): Promise<void> {
     const detail = err instanceof Error ? err.message : String(err);
     emitStatus({
       phase: 'error',
-      message: 'Gemini 앱 자동 훈수에 실패했습니다.',
+      message: `${VISION_MODEL_LABELS[cfg.visionModel]} 처리에 실패했습니다.`,
       detail,
     });
   } finally {
@@ -1076,6 +1281,27 @@ function setupIpcHandlers(): void {
   ipcMain.handle('overlay:sync-meta', async () => {
     return refreshMetaInBackground();
   });
+
+  ipcMain.handle('overlay:refresh-external-status', async () => {
+    await refreshExternalStatuses(true);
+    return getStateSnapshot();
+  });
+
+  ipcMain.handle('overlay:launch-program-b', async () => {
+    const exePath = findProgramBExecutable();
+    if (!exePath) {
+      return {
+        ok: false,
+        message: 'PC에서 TFT-Program-B 실행 파일을 찾지 못했습니다. GitHub에서 프로그램 ㄴ v1.1.0을 실행해 주세요.',
+      };
+    }
+    const errStr = await shell.openPath(exePath);
+    if (errStr) {
+      return { ok: false, message: `프로그램 ㄴ 실행 실패: ${errStr}` };
+    }
+    setTimeout(() => void refreshExternalStatuses(false), 2500);
+    return { ok: true, message: `프로그램 ㄴ 실행 요청됨 (${path.basename(exePath)})` };
+  });
 }
 
 function setupTray(): void {
@@ -1106,6 +1332,7 @@ if (!gotSingleInstanceLock) {
     stableExtensionDir = ensureStableExtensionDir(userDataDir);
     defaultCaptureSaveDir = path.join(app.getPath('pictures'), 'TFT-Captures');
     latestMeta = loadSavedMetaSnapshot(PROJECT_ROOT, metaStorageDir);
+    setLookup = loadSavedSetLookup(PROJECT_ROOT, metaStorageDir);
     set19Intel = loadSet19Intel(PROJECT_ROOT, metaStorageDir);
 
     geminiBridge = new GeminiWebBridge(
@@ -1123,6 +1350,12 @@ if (!gotSingleInstanceLock) {
     registerGlobalHotkeys();
 
     const cfg = configStore.get();
+    if (process.env.TFT_OVERLAY_SMOKE_TEST !== '1') {
+      void refreshExternalStatuses(true);
+      externalPollTimer = setInterval(() => {
+        void refreshExternalStatuses(false);
+      }, 8000);
+    }
     if (process.env.TFT_OVERLAY_SMOKE_TEST !== '1' && cfg.autoSyncMetaOnStartup) {
       const generatedTs = latestMeta?.generatedAt ? Date.parse(latestMeta.generatedAt) : 0;
       const isStale =
@@ -1163,6 +1396,10 @@ if (!gotSingleInstanceLock) {
   });
 
   app.on('will-quit', () => {
+    if (externalPollTimer) {
+      clearInterval(externalPollTimer);
+      externalPollTimer = null;
+    }
     globalShortcut.unregisterAll();
     void geminiBridge?.stop();
     tray?.destroy();

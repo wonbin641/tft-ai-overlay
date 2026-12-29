@@ -1,54 +1,17 @@
-# 롤토체스(TFT) AI 훈수 PC 오버레이 (`v1.3.0` · Gemini 웹 앱 자동 업로드 전용 + 최고화질 무손실 PNG 자동저장)
+# 롤토체스(TFT) AI 훈수 PC 오버레이 (`v1.4.0` · 모델 오르카/알리스카/쓰레기 `.txt` 변환 → 프로그램 ㄴ 자동 연동)
 
-외부 유료 API 키 없이 **롤토체스 인게임 화면을 원본 최고화질(무손실 PNG)로 캡처·자동 저장 → 로그인된 Edge/Chrome의 Gemini 웹 앱(`gemini.google.com`)에 자동 업로드 → Gemini가 화면을 직접 보고 작성한 훈수를 한국어 음성(TTS) 또는 게임 위 투명 자막으로 즉시 읽어주는** PC 오버레이 프로그램입니다.
-
----
-
-## 주요 기능
-
-### 1) 🤖 Gemini 웹 앱 자동 업로드 & 실시간 훈수 읽기
-- **API 키 불필요 · 추가 과금 0원**: 본인의 Edge / Chrome에 이미 로그인된 `https://gemini.google.com/app`을 그대로 사용합니다.
-- **원본 네이티브 최고화질(무손실 PNG) 캡처 & 자동 저장**:
-  - QHD(`2560×1440`), 4K(`3840×2160`) 등 모니터/게임 창 **원본 물리 해상도를 축소 없이 1:1 무손실 PNG**로 캡처해 Gemini에 그대로 업로드합니다.
-  - 캡처할 때마다 `C:\Users\user\Pictures\TFT-Captures\tft-YYYYMMDD-HHMMSS-<해상도>.png`로 자동 저장되며, 오버레이의 **`📂 캡처 폴더`** 버튼으로 즉시 열어볼 수 있습니다.
-- **원클릭 자동 흐름**: 롤토체스 인게임에서 단축키(기본 `F10`, 자유 변경) → `TFTClient-Win64-Shipping.exe` 게임 창 캡처 → `gemini-bridge-extension`을 통해 Gemini 앱에 스크린샷 + 세트 19(`19.2b`) 최신 메타 프롬프트 자동 첨부·전송 → Gemini 답변 완성 즉시 **Windows 한국어 음성(TTS)으로 낭독** 및/또는 **게임 위 클릭 투과 투명 자막** 출력!
-- **연속 턴 문맥 유지 & 새 판 초기화**: 같은 판 동안은 열린 Gemini 대화창에 이어서 질문해 이전 라운드 흐름을 기억하며, `↺ 새 판` 클릭 시 다음 캡처에서 새 대화를 자동으로 엽니다.
-
-### 2) 🔊 음성 ↔ 💬 오버레이 텍스트 자막 전환 & ⌨ 단축키 자유 변경
-- **`F7`**: `🔊 음성` ↔ `💬 오버레이 텍스트(무음 자막)` ↔ `🔊+💬 동시` 즉시 전환
-- **모든 단축키 자유 변경**: 상단 단축키 배지 클릭 또는 `설정` 탭에서 원하는 키(`F1`~`F12`, `Insert`, `Alt+Q` 등)로 즉시 변경
+인게임에서 단축키(`F4`/`F10`)를 누르면 **원본 최고화질 무손실 PNG 캡처 → 3종 인식 모델(오르카·알리스카·쓰레기)로 게임 상태를 `.txt`로 변환·자동 저장 → [프로그램 ㄴ](https://github.com/wonbin641/tft-program-b)에 자동 입력 → 프로그램 ㄴ이 계산한 세트 19(`19.2b`) 정밀 훈수를 게임 위 투명 자막 및 한국어 음성(TTS)으로 출력**하는 PC 오버레이 프로그램입니다.
 
 ---
 
-## 다운로드 및 10초 설치 방법
+## 3종 화면 인식 → `.txt` 변환 모델 + Gemini 직통 모드
 
-1. [GitHub Releases](https://github.com/wonbin641/tft-ai-overlay/releases)에서 최신 **`TFT-AI-Overlay-1.3.0-Portable.exe`** 다운로드 후 실행
-2. 오버레이 상단 **`[📁 확장 폴더]`** 클릭 (앱 실행 시 `%APPDATA%\tft-ai-overlay\gemini-bridge-extension`에 자동 추출됨)
-3. **Edge** 주소창에 `edge://extensions` (또는 **Chrome**: `chrome://extensions`) 입력 → **개발자 모드 ON** → **압축을 푼 파일 로드** → 위 확장 폴더 선택 (최초 1회)
-4. 오버레이의 **`[🌐 Gemini 열기]`**로 `https://gemini.google.com/app` 로그인 확인 → 상단이 **`🟢 Gemini 앱 연결됨`**으로 바뀌면 끝!
-5. 롤토체스 인게임(테두리 없는 창 모드 권장)에서 단축키를 누르면 원본 PNG 자동 저장 → Gemini 자동 업로드 → 음성/자막 훈수 완료!
+| 모델 | 인식 엔진 | 특징 |
+| :--- | :--- | :--- |
+| **🐋 모델 오르카 (`orca`)** | Gemini 웹 앱 브릿지 (`127.0.0.1:47821`) | 3D 기물·성급(1~3성)·아이템 아이콘·증강·은하계 최고 정확도 `.txt` 추출 → 프로그램 ㄴ 입력 |
+| **🐻‍❄️ 모델 알리스카 (`aliska`)** | 로컬 GPU 비전 LLM (Ollama `qwen2.5vl:7b` / LM Studio / `llama-server`) | 브라우저·인터넷 없이 완전 오프라인 `.txt` 추출 → 프로그램 ㄴ 입력 |
+| **🗑️ 모델 쓰레기 (`trash`)** | 초경량 Windows HUD OCR (`scripts/hud-ocr.ps1`) | GPU·브라우저 없이 1초 미만 초고속 `.txt` 추출 → 프로그램 ㄴ 입력 |
+| **🤖 Gemini 직통 (`gemini_direct`)** | Gemini 웹 앱 브릿지 | 프로그램 ㄴ을 거치지 않고 Gemini가 직접 훈수 작성 |
 
----
-
-## 기본 단축키 (모두 설정 탭에서 변경 가능)
-
-| 기본 단축키 | 동작 |
-| :--- | :--- |
-| `F10` | 인게임 화면 캡처 → Gemini 앱 자동 업로드 → 훈수 음성/자막 출력 |
-| `F7` | 출력 모드 전환 (`🔊 음성` ↔ `💬 오버레이 텍스트` ↔ `🔊+💬 동시`) |
-| `F9` | 클릭 투과 잠금 ON/OFF (잠금 시 마우스 클릭이 게임으로 통과) |
-| `F8` | 오버레이 창 숨기기 / 표시 |
-| `F11` | 재생 중인 음성 및 오버레이 자막 즉시 중지 |
-
----
-
-## 개발 · 데이터 갱신 · 빌드 명령어
-
-```powershell
-npm.cmd start                  # 빌드 및 오버레이 실행
-npm.cmd test                   # 전체 단위·통합 테스트 실행
-npm.cmd run sync:meta          # 5개 TFT 통계 사이트 최신 패치 이후 메타 갱신
-npm.cmd run collect:community  # GitHub & Hugging Face 세트 19 실전 자료 재수집
-npm.cmd run build:intel        # 공식 Riot Data Dragon + 커뮤니티 자료 -> set19-intel.json 빌드
-npm.cmd run pack:win           # Windows 포터블 .exe 및 .zip 패키징
-```
+- 캡처된 원본 PNG와 추출된 `.txt`는 모두 `C:\Users\user\Pictures\TFT-Captures`에 자동 저장됩니다(`tft-YYYYMMDD-HHMMSS-<W>x<H>.png`, `tft-YYYYMMDD-HHMMSS-<model>.txt`).
+- **프로그램 ㄴ (`v1.1.0+`)**이 실행 중이면 `http://127.0.0.1:51790/api/program-b/ingest`로 자동 전송되어 프로그램 ㄴ 화면이 실시간 갱신되고, 계산된 훈수가 오버레이 자막/음성으로 바로 나옵니다.

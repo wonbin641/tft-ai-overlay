@@ -267,7 +267,7 @@ export class GeminiWebBridge {
     port: number,
     extensionDir: string,
     onStatusChange?: (status: GeminiBridgeStatus) => void,
-    bridgeVersion = '1.3.3'
+    bridgeVersion = '1.4.0'
   ) {
     this.port = port;
     this.extensionDir = extensionDir;

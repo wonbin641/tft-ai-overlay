@@ -3,6 +3,11 @@ import * as path from 'node:path';
 import { AppConfig } from '../shared/types';
 
 export const DEFAULT_CONFIG: AppConfig = {
+  visionModel: 'orca',
+  programBUrl: 'http://127.0.0.1:51790',
+  aliskaEndpoint: 'http://127.0.0.1:11434',
+  aliskaModel: 'qwen2.5vl:7b',
+  autoSaveTxt: true,
   geminiBridgePort: 47821,
   geminiNewChatOnReset: true,
   persona: 'spicy',
@@ -47,6 +52,7 @@ export function normalizeAccelerator(raw: unknown, fallback: string): string {
 export function sanitizeConfig(raw: Partial<AppConfig> | null | undefined): AppConfig {
   const input = raw ?? {};
 
+  const validVisionModels = new Set(['orca', 'aliska', 'trash', 'gemini_direct']);
   const validPersonas = new Set(['challenger', 'spicy', 'pro']);
   const validOutputModes = new Set(['voice', 'overlay_text', 'both']);
   const validPositions = new Set(['top', 'bottom']);
@@ -54,6 +60,24 @@ export function sanitizeConfig(raw: Partial<AppConfig> | null | undefined): AppC
   const validCaptureModes = new Set(['auto', 'primary', 'cursor']);
 
   const config: AppConfig = {
+    visionModel:
+      typeof input.visionModel === 'string' && validVisionModels.has(input.visionModel)
+        ? (input.visionModel as AppConfig['visionModel'])
+        : DEFAULT_CONFIG.visionModel,
+    programBUrl:
+      typeof input.programBUrl === 'string' && input.programBUrl.trim()
+        ? input.programBUrl.trim().slice(0, 200)
+        : DEFAULT_CONFIG.programBUrl,
+    aliskaEndpoint:
+      typeof input.aliskaEndpoint === 'string' && input.aliskaEndpoint.trim()
+        ? input.aliskaEndpoint.trim().slice(0, 200)
+        : DEFAULT_CONFIG.aliskaEndpoint,
+    aliskaModel:
+      typeof input.aliskaModel === 'string' && input.aliskaModel.trim()
+        ? input.aliskaModel.trim().slice(0, 120)
+        : DEFAULT_CONFIG.aliskaModel,
+    autoSaveTxt:
+      typeof input.autoSaveTxt === 'boolean' ? input.autoSaveTxt : DEFAULT_CONFIG.autoSaveTxt,
     geminiBridgePort: Math.round(
       clamp(Number(input.geminiBridgePort), 1024, 65535, DEFAULT_CONFIG.geminiBridgePort)
     ),

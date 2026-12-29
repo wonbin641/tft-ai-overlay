@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "TFT 훈수 오버레이 - Gemini 앱 브릿지",
-  "version": "1.3.3",
+  "version": "1.4.0",
   "description": "롤토체스 PC 오버레이에서 캡처한 인게임 화면을 로그인된 Gemini 웹 앱에 자동 업로드하고, Gemini의 훈수 답변을 음성/자막으로 전달합니다.",
   "permissions": [
     "tabs",

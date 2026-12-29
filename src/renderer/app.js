@@ -41,6 +41,19 @@
     statusText: document.getElementById('status-text'),
     statusDetail: document.getElementById('status-detail'),
 
+    visionChips: Array.from(document.querySelectorAll('.vision-chip')),
+    programBBridgeCard: document.getElementById('programb-bridge-card'),
+    programBStatusText: document.getElementById('programb-status-text'),
+    programBLaunchMsg: document.getElementById('programb-launch-msg'),
+    btnLaunchProgramB: document.getElementById('btn-launch-programb'),
+    btnRefreshExtStatus: document.getElementById('btn-refresh-ext-status'),
+    aliskaStatusCard: document.getElementById('aliska-status-card'),
+    aliskaStatusText: document.getElementById('aliska-status-text'),
+    aliskaSetupGuide: document.getElementById('aliska-setup-guide'),
+    btnProbeAliska: document.getElementById('btn-probe-aliska'),
+    btnOpenCapturesAliska: document.getElementById('btn-open-captures-aliska'),
+    trashStatusCard: document.getElementById('trash-status-card'),
+    btnOpenCapturesTrash: document.getElementById('btn-open-captures-trash'),
     geminiBridgeCard: document.getElementById('gemini-bridge-card'),
     bridgeStatusText: document.getElementById('bridge-status-text'),
     bridgeSetupGuide: document.getElementById('bridge-setup-guide'),
@@ -49,6 +62,15 @@
     btnOpenCapturesSettings: document.getElementById('btn-open-captures-settings'),
     savedCaptureRow: document.getElementById('saved-capture-row'),
     savedCapturePath: document.getElementById('saved-capture-path'),
+    extractedTxtBox: document.getElementById('extracted-txt-box'),
+    extractedTxtContent: document.getElementById('extracted-txt-content'),
+    savedTxtPath: document.getElementById('saved-txt-path'),
+    btnCopyExtractedTxt: document.getElementById('btn-copy-extracted-txt'),
+    cfgVisionModel: document.getElementById('cfg-vision-model'),
+    cfgProgramBUrl: document.getElementById('cfg-programb-url'),
+    cfgAliskaEndpoint: document.getElementById('cfg-aliska-endpoint'),
+    cfgAliskaModel: document.getElementById('cfg-aliska-model'),
+    cfgAutoSaveTxt: document.getElementById('cfg-auto-save-txt'),
     cfgAutoSaveCaptures: document.getElementById('cfg-auto-save-captures'),
     cfgCaptureDirLabel: document.getElementById('cfg-capture-dir-label'),
     btnOpenGemini: document.getElementById('btn-open-gemini'),
@@ -464,6 +486,14 @@
     } else {
       el.savedCaptureRow.classList.add('hidden');
     }
+
+    if (entry.extractedTxt) {
+      el.extractedTxtContent.textContent = entry.extractedTxt;
+      el.savedTxtPath.textContent = entry.savedTxtPath ? `💾 .txt: ${entry.savedTxtPath}` : '';
+      el.extractedTxtBox.classList.remove('hidden');
+    } else {
+      el.extractedTxtBox.classList.add('hidden');
+    }
   }
 
   function renderHistory(entries) {
@@ -646,6 +676,11 @@
       btn.textContent = cfg[action] || '-';
     });
 
+    el.cfgVisionModel.value = cfg.visionModel || 'orca';
+    el.cfgProgramBUrl.value = cfg.programBUrl || 'http://127.0.0.1:51790';
+    el.cfgAliskaEndpoint.value = cfg.aliskaEndpoint || 'http://127.0.0.1:11434';
+    el.cfgAliskaModel.value = cfg.aliskaModel || 'qwen2.5vl:7b';
+    el.cfgAutoSaveTxt.checked = cfg.autoSaveTxt !== false;
     el.cfgAutoSaveCaptures.checked = cfg.autoSaveCaptures !== false;
     el.cfgCaptureDirLabel.textContent = state?.captureSaveDir || 'Pictures\\TFT-Captures';
     el.cfgGeminiNewChat.checked = cfg.geminiNewChatOnReset !== false;
@@ -734,6 +769,39 @@
         : '음성 훈수'
     }`;
 
+    const vm = cfg.visionModel || 'orca';
+    el.visionChips.forEach((chip) => {
+      chip.classList.toggle('active', chip.dataset.visionModel === vm);
+    });
+
+    const usesProgramB = vm !== 'gemini_direct';
+    el.programBBridgeCard.classList.toggle('hidden', !usesProgramB);
+    const pb = snapshot.programBStatus;
+    if (pb?.connected) {
+      el.programBStatusText.textContent = `🟢 프로그램 ㄴ 연결됨 (v${pb.appVersion || '1.1.0'})`;
+      el.programBStatusText.className = 'bridge-status-text ok';
+      el.btnLaunchProgramB.classList.add('hidden');
+    } else {
+      el.programBStatusText.textContent = '🟠 프로그램 ㄴ 미실행 (켜면 자동 입력·훈수)';
+      el.programBStatusText.className = 'bridge-status-text warn';
+      el.btnLaunchProgramB.classList.remove('hidden');
+    }
+
+    el.geminiBridgeCard.classList.toggle('hidden', vm !== 'orca' && vm !== 'gemini_direct');
+    el.aliskaStatusCard.classList.toggle('hidden', vm !== 'aliska');
+    el.trashStatusCard.classList.toggle('hidden', vm !== 'trash');
+
+    const al = snapshot.aliskaStatus;
+    if (al?.connected) {
+      el.aliskaStatusText.textContent = `🟢 알리스카 연결됨 (${al.selectedModel || cfg.aliskaModel})`;
+      el.aliskaStatusText.className = 'bridge-status-text ok';
+      el.aliskaSetupGuide.classList.add('hidden');
+    } else {
+      el.aliskaStatusText.textContent = '🟠 모델 알리스카: 로컬 VLM(Ollama/LM Studio) 미실행';
+      el.aliskaStatusText.className = 'bridge-status-text warn';
+      el.aliskaSetupGuide.classList.remove('hidden');
+    }
+
     const br = snapshot.geminiBridge;
     if (br?.connected && br.geminiTabOpen) {
       el.bridgeStatusText.textContent = `🟢 Gemini 앱 연결됨 (${br.browserLabel || '브라우저'})`;
@@ -748,9 +816,24 @@
       el.bridgeStatusText.className = 'bridge-status-text warn';
       el.bridgeSetupGuide.classList.remove('hidden');
     }
-    el.engineHeroBadge.textContent = '🤖 API 키 불필요 · 최고화질 캡처 → Gemini 앱 자동 업로드 → 음성/자막 훈수';
-    el.emptyDesc.textContent =
-      '롤토체스 화면을 원본 최고화질로 자동 저장하고 Edge/Chrome에 로그인된 Gemini 앱에 자동 업로드해 한국어 음성 또는 게임 위 투명 자막으로 읽어줍니다.';
+
+    if (vm === 'orca') {
+      el.engineHeroBadge.textContent = '🐋 모델 오르카: QHD 캡처 → Gemini .txt 변환 → 프로그램 ㄴ 정밀 훈수';
+      el.emptyDesc.textContent =
+        '인게임 화면을 최고화질 PNG로 저장하고 모델 오르카(Gemini)로 .txt 변환 뒤, 프로그램 ㄴ 전술 엔진으로 계산한 훈수를 음성/자막으로 출력합니다.';
+    } else if (vm === 'aliska') {
+      el.engineHeroBadge.textContent = '🐻‍❄️ 모델 알리스카: 로컬 GPU VLM .txt 변환 → 프로그램 ㄴ 오프라인 훈수';
+      el.emptyDesc.textContent =
+        '외부 브라우저 없이 로컬 비전 모델(Ollama/LM Studio)로 화면을 .txt로 변환하고 프로그램 ㄴ에 자동 입력해 완전 오프라인 훈수를 출력합니다.';
+    } else if (vm === 'trash') {
+      el.engineHeroBadge.textContent = '🗑️ 모델 쓰레기: 초경량 Windows HUD OCR (<1초) → .txt → 프로그램 ㄴ';
+      el.emptyDesc.textContent =
+        'GPU·브라우저 없이 초고속 Windows HUD OCR로 스테이지·레벨·골드·기물을 .txt로 변환해 프로그램 ㄴ에 즉시 전달합니다.';
+    } else {
+      el.engineHeroBadge.textContent = '🤖 Gemini 직통: 최고화질 캡처 → Gemini 앱 직접 훈수 → 음성/자막';
+      el.emptyDesc.textContent =
+        '프로그램 ㄴ 없이 Edge/Chrome에 로그인된 Gemini 앱에 원본 캡처를 직접 올려 훈수를 음성/자막으로 읽어줍니다.';
+    }
 
     el.outputModeChips.forEach((chip) => {
       chip.classList.toggle('active', chip.dataset.outputMode === cfg.outputMode);
@@ -828,7 +911,45 @@
     el.hotkeyFeedback.classList.remove('hidden');
   });
 
+  el.visionChips.forEach((chip) => {
+    chip.addEventListener('click', async () => {
+      const nextModel = chip.dataset.visionModel;
+      const updated = await api.updateConfig({ visionModel: nextModel });
+      applyStateSnapshot(updated);
+      const refreshed = await api.refreshExternalStatus();
+      applyStateSnapshot(refreshed);
+    });
+  });
+
+  el.btnRefreshExtStatus.addEventListener('click', async () => {
+    const refreshed = await api.refreshExternalStatus();
+    applyStateSnapshot(refreshed);
+  });
+
+  el.btnProbeAliska.addEventListener('click', async () => {
+    const refreshed = await api.refreshExternalStatus();
+    applyStateSnapshot(refreshed);
+  });
+
+  el.btnLaunchProgramB.addEventListener('click', async () => {
+    const res = await api.launchProgramB();
+    el.programBLaunchMsg.textContent = res.message;
+    el.programBLaunchMsg.classList.remove('hidden');
+    setTimeout(() => el.programBLaunchMsg.classList.add('hidden'), 4000);
+  });
+
+  el.btnCopyExtractedTxt.addEventListener('click', async () => {
+    if (!currentEntry?.extractedTxt) return;
+    await api.copyTextToClipboard(currentEntry.extractedTxt);
+    el.btnCopyExtractedTxt.textContent = '✓ 복사됨';
+    setTimeout(() => {
+      el.btnCopyExtractedTxt.textContent = '📋 복사';
+    }, 1500);
+  });
+
   el.btnOpenCaptures.addEventListener('click', () => void api.openCaptureFolder());
+  el.btnOpenCapturesAliska.addEventListener('click', () => void api.openCaptureFolder());
+  el.btnOpenCapturesTrash.addEventListener('click', () => void api.openCaptureFolder());
   el.btnOpenCapturesInline.addEventListener('click', () => void api.openCaptureFolder());
   el.btnOpenCapturesSettings.addEventListener('click', () => void api.openCaptureFolder());
   el.btnOpenGemini.addEventListener('click', () => void api.openGeminiWebApp());
@@ -928,6 +1049,11 @@
 
   function collectSettingsFromForm() {
     return {
+      visionModel: el.cfgVisionModel.value,
+      programBUrl: el.cfgProgramBUrl.value.trim(),
+      aliskaEndpoint: el.cfgAliskaEndpoint.value.trim(),
+      aliskaModel: el.cfgAliskaModel.value.trim(),
+      autoSaveTxt: el.cfgAutoSaveTxt.checked,
       autoSaveCaptures: el.cfgAutoSaveCaptures.checked,
       geminiNewChatOnReset: el.cfgGeminiNewChat.checked,
       outputMode: el.cfgOutputMode.value,

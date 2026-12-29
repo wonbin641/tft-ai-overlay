@@ -1,5 +1,7 @@
 export type CoachPersona = 'challenger' | 'spicy' | 'pro';
 
+export type VisionPipelineModel = 'orca' | 'aliska' | 'trash' | 'gemini_direct';
+
 export type OutputMode = 'voice' | 'overlay_text' | 'both';
 
 export type OverlayTextPosition = 'top' | 'bottom';
@@ -25,6 +27,11 @@ export interface OverlayBounds {
 }
 
 export interface AppConfig {
+  visionModel: VisionPipelineModel;
+  programBUrl: string;
+  aliskaEndpoint: string;
+  aliskaModel: string;
+  autoSaveTxt: boolean;
   geminiBridgePort: number;
   geminiNewChatOnReset: boolean;
   persona: CoachPersona;
@@ -70,6 +77,9 @@ export interface CoachingEntry {
   captureWidth?: number;
   captureHeight?: number;
   savedCapturePath?: string;
+  extractedTxt?: string;
+  savedTxtPath?: string;
+  visionModelUsed?: VisionPipelineModel;
   thumbnailDataUrl: string;
   advice: CoachingAdvice;
   audio: AudioPayload;
@@ -292,6 +302,22 @@ export interface GeminiBridgeStatus {
   error?: string;
 }
 
+export interface ProgramBBridgeStatus {
+  connected: boolean;
+  url: string;
+  appVersion: string;
+  rendererReady: boolean;
+  error?: string;
+}
+
+export interface AliskaStatus {
+  connected: boolean;
+  endpoint: string;
+  availableModels: string[];
+  selectedModel: string;
+  error?: string;
+}
+
 export interface OverlayStateSnapshot {
   appVersion: string;
   config: AppConfig;
@@ -309,6 +335,8 @@ export interface OverlayStateSnapshot {
     stopSpeech: boolean;
   };
   geminiBridge: GeminiBridgeStatus;
+  programBStatus: ProgramBBridgeStatus;
+  aliskaStatus: AliskaStatus;
   captureSaveDir: string;
   history: CoachingEntry[];
   metaSummary: {

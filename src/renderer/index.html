@@ -18,7 +18,7 @@
         <span id="status-dot" class="status-dot idle" title="대기 중"></span>
         <span class="hex-emblem" aria-hidden="true">◆</span>
         <span class="brand-title">TFT 훈수</span>
-        <span id="app-version-pill" class="version-pill" title="오버레이 프로그램 버전">v1.3.3</span>
+        <span id="app-version-pill" class="version-pill" title="오버레이 프로그램 버전">v1.4.0</span>
         <span id="patch-pill" class="patch-pill hidden" title="연동된 최신 패치">19.2b</span>
         <button id="hotkey-pill" class="hotkey-pill clickable-pill" title="클릭하여 캡처 단축키 변경">F10</button>
       </div>
@@ -76,7 +76,51 @@
 
       <!-- 1. 훈수 탭 -->
       <section id="tab-coach" class="tab-panel active">
-        <!-- Gemini 앱 브릿지 실시간 연결 상태 카드 -->
+        <!-- 3종 인식 모델 (.txt → 프로그램 ㄴ) + Gemini 직통 전환 바 -->
+        <div class="vision-model-bar" title="캡처 인식 모델 선택">
+          <button class="vision-chip active" data-vision-model="orca" title="Gemini 웹 앱으로 화면 → .txt 추출 후 프로그램 ㄴ에 자동 입력 (최고 정확도)">🐋 오르카→ㄴ</button>
+          <button class="vision-chip" data-vision-model="aliska" title="로컬 GPU 비전 LLM(Ollama/llama-server)으로 화면 → .txt 추출 후 프로그램 ㄴ에 자동 입력">🐻‍❄️ 알리스카→ㄴ</button>
+          <button class="vision-chip" data-vision-model="trash" title="초경량 오프라인 Windows HUD OCR로 화면 → .txt 추출 후 프로그램 ㄴ에 자동 입력 (<1초)">🗑️ 쓰레기→ㄴ</button>
+          <button class="vision-chip" data-vision-model="gemini_direct" title="프로그램 ㄴ 없이 Gemini가 직접 훈수 작성">🤖 직통</button>
+        </div>
+
+        <!-- 프로그램 ㄴ 연동 상태 카드 (오르카 / 알리스카 / 쓰레기 모드에서 표시) -->
+        <div id="programb-bridge-card" class="gemini-bridge-card programb-card">
+          <div class="bridge-top-row">
+            <span id="programb-status-text" class="bridge-status-text warn">🟠 프로그램 ㄴ 연결 확인 중...</span>
+            <div class="bridge-btn-group">
+              <button id="btn-launch-programb" class="mini-btn cyan" type="button" title="PC의 프로그램 ㄴ 실행">🚀 프로그램 ㄴ 실행</button>
+              <button id="btn-refresh-ext-status" class="mini-btn" type="button" title="연결 상태 다시 확인">↻ 확인</button>
+            </div>
+          </div>
+          <div id="programb-launch-msg" class="tiny-muted hidden" style="margin-top:4px;"></div>
+        </div>
+
+        <!-- 모델 알리스카 (로컬 VLM) 상태 카드 -->
+        <div id="aliska-status-card" class="gemini-bridge-card hidden">
+          <div class="bridge-top-row">
+            <span id="aliska-status-text" class="bridge-status-text warn">🟠 모델 알리스카 (로컬 VLM) 확인 중...</span>
+            <div class="bridge-btn-group">
+              <button id="btn-open-captures-aliska" class="mini-btn" type="button">📂 캡처·.txt</button>
+              <button id="btn-probe-aliska" class="mini-btn gold" type="button">🔍 모델 탐지</button>
+            </div>
+          </div>
+          <div id="aliska-setup-guide" class="bridge-setup-guide">
+            RTX 4060 오프라인 VLM 준비: PowerShell에서 <code>winget install Ollama.Ollama</code> 후 <code>ollama pull qwen2.5vl:7b</code> 실행 (또는 LM Studio / llama-server)
+          </div>
+        </div>
+
+        <!-- 모델 쓰레기 (초경량 로컬 HUD OCR) 상태 카드 -->
+        <div id="trash-status-card" class="gemini-bridge-card hidden">
+          <div class="bridge-top-row">
+            <span class="bridge-status-text ok">🗑️ 모델 쓰레기 준비됨 (오프라인 Windows HUD OCR → .txt → 프로그램 ㄴ)</span>
+            <div class="bridge-btn-group">
+              <button id="btn-open-captures-trash" class="mini-btn" type="button">📂 캡처·.txt</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Gemini 앱 브릿지 실시간 연결 상태 카드 (오르카 / 직통 모드에서 표시) -->
         <div id="gemini-bridge-card" class="gemini-bridge-card">
           <div class="bridge-top-row">
             <span id="bridge-status-text" class="bridge-status-text warn">🟠 브릿지 확장 연결 대기 중</span>
@@ -193,6 +237,14 @@
               <span id="saved-capture-path" class="tiny-muted"></span>
               <button id="btn-open-captures-inline" class="mini-link-btn" type="button">📂 폴더 열기</button>
             </div>
+            <div id="extracted-txt-box" class="extracted-txt-box hidden">
+              <div class="extracted-txt-head">
+                <span>📄 인식·변환된 .txt (프로그램 ㄴ 입력값)</span>
+                <button id="btn-copy-extracted-txt" class="mini-link-btn" type="button">📋 복사</button>
+              </div>
+              <code id="extracted-txt-content" class="extracted-txt-code"></code>
+              <div id="saved-txt-path" class="tiny-muted"></div>
+            </div>
             <div class="capture-preview-wrap">
               <img id="capture-thumbnail" class="capture-thumbnail" alt="최근 캡처 화면" />
             </div>
@@ -274,6 +326,33 @@
               </div>
             </div>
             <div id="hotkey-feedback" class="hotkey-feedback hidden"></div>
+          </div>
+
+          <!-- 인식 모델 & 프로그램 ㄴ 연동 설정 -->
+          <div class="field-group">
+            <label for="cfg-vision-model">화면 인식 → .txt 변환 모델</label>
+            <select id="cfg-vision-model" class="hex-select">
+              <option value="orca">🐋 모델 오르카 (Gemini → .txt → 프로그램 ㄴ · 최고 정확도)</option>
+              <option value="aliska">🐻‍❄️ 모델 알리스카 (로컬 VLM Ollama/LM Studio → .txt → 프로그램 ㄴ)</option>
+              <option value="trash">🗑️ 모델 쓰레기 (초경량 로컬 HUD OCR → .txt → 프로그램 ㄴ)</option>
+              <option value="gemini_direct">🤖 Gemini 직통 훈수 (프로그램 ㄴ 미사용)</option>
+            </select>
+          </div>
+
+          <div class="field-row-2">
+            <div class="field-group">
+              <label for="cfg-programb-url">프로그램 ㄴ 로컬 주소</label>
+              <input id="cfg-programb-url" class="hex-input" type="text" value="http://127.0.0.1:51790" />
+            </div>
+            <div class="field-group">
+              <label for="cfg-aliska-model">알리스카 로컬 VLM 모델명</label>
+              <input id="cfg-aliska-model" class="hex-input" type="text" value="qwen2.5vl:7b" />
+            </div>
+          </div>
+
+          <div class="field-group">
+            <label for="cfg-aliska-endpoint">알리스카 로컬 VLM 서버 주소 (Ollama / LM Studio)</label>
+            <input id="cfg-aliska-endpoint" class="hex-input" type="text" value="http://127.0.0.1:11434" />
           </div>
 
           <!-- 음성 / 오버레이 텍스트 출력 설정 -->
@@ -366,6 +445,10 @@
               <input id="cfg-auto-save-captures" type="checkbox" checked />
               <span>캡처할 때마다 원본 최고화질(무손실 PNG) 자동 저장</span>
             </label>
+            <label class="checkbox-item">
+              <input id="cfg-auto-save-txt" type="checkbox" checked />
+              <span>인식된 게임 상태 텍스트(.txt)도 캡처 폴더에 함께 자동 저장</span>
+            </label>
             <div class="preview-action-row" style="margin: 2px 0 4px 22px;">
               <span id="cfg-capture-dir-label" class="tiny-muted">Pictures\TFT-Captures</span>
               <button id="btn-open-captures-settings" class="mini-btn" type="button">📂 저장 폴더 열기</button>
@@ -407,7 +490,7 @@
             <button id="btn-quit-app" class="hex-btn danger-outline" type="button">완전 종료</button>
           </div>
           <div id="settings-saved-toast" class="saved-toast hidden">설정이 저장되었습니다.</div>
-          <div id="settings-app-version" class="settings-version-footer">TFT AI 훈수 오버레이 v1.3.3</div>
+          <div id="settings-app-version" class="settings-version-footer">TFT AI 훈수 오버레이 v1.4.0</div>
         </div>
       </section>
     </div>

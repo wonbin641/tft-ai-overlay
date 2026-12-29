@@ -1,3 +1,5 @@
+import type { FlavorProfile } from './flavor';
+
 export type CoachPersona = 'challenger' | 'spicy' | 'pro';
 
 export type VisionPipelineModel = 'orca' | 'aliska' | 'trash' | 'gemini_direct';
@@ -320,6 +322,7 @@ export interface AliskaStatus {
 
 export interface OverlayStateSnapshot {
   appVersion: string;
+  flavor: FlavorProfile;
   config: AppConfig;
   effectiveOpacity: number;
   clickThrough: boolean;

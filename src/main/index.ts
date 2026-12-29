@@ -31,6 +31,7 @@ import {
   SubtitlePayload,
 } from '../shared/types';
 import { ConfigStore, DEFAULT_CONFIG, normalizeAccelerator } from './configStore';
+import { loadActiveFlavor, migrateLegacyConfigIfNeeded } from './flavorLoader';
 import {
   GeminiWebBridge,
   buildGeminiCoachPrompt,
@@ -59,6 +60,7 @@ import {
 } from './visionExtractors';
 
 const PROJECT_ROOT = path.resolve(__dirname, '../..');
+const ACTIVE_FLAVOR = loadActiveFlavor(PROJECT_ROOT);
 const EXPANDED_WIDTH = 420;
 const EXPANDED_HEIGHT = 640;
 const COMPACT_WIDTH = 350;
@@ -166,9 +168,10 @@ function getEffectiveOpacity(): number {
     : cfg.overlayOpacity;
 }
 
-function ensureStableExtensionDir(userDataDir: string): string {
+function ensureStableExtensionDir(appDataRoot: string): string {
   const srcDir = path.join(PROJECT_ROOT, 'gemini-bridge-extension');
-  const destDir = path.join(userDataDir, 'gemini-bridge-extension');
+  // 오르카 / 직통 모두 기존 Edge에 등록된 공통 영구 경로를 그대로 공유해 재설치 불필요
+  const destDir = path.join(appDataRoot, 'tft-ai-overlay', 'gemini-bridge-extension');
   try {
     if (fs.existsSync(srcDir)) {
       fs.mkdirSync(destDir, { recursive: true });
@@ -220,13 +223,14 @@ function getAppVersion(): string {
   } catch {
     // ignore
   }
-  return '1.3.3';
+  return '2.0.0';
 }
 
 function getStateSnapshot(): OverlayStateSnapshot {
   const cfg = configStore.get();
   return {
     appVersion: getAppVersion(),
+    flavor: ACTIVE_FLAVOR,
     config: cfg,
     effectiveOpacity: getEffectiveOpacity(),
     clickThrough: isClickThrough,
@@ -490,7 +494,7 @@ function registerGlobalHotkeys(): void {
   };
 
   if (tray) {
-    tray.setToolTip(`롤토체스 Gemini AI 훈수 오버레이 v${getAppVersion()} (${cfg.hotkeyCapture}: 화면 캡처)`);
+    tray.setToolTip(`${ACTIVE_FLAVOR.displayNameKo} v${getAppVersion()} (${cfg.hotkeyCapture}: 화면 캡처)`);
   }
   broadcastState();
 }
@@ -561,7 +565,7 @@ function updateTrayMenu(): void {
 
   const contextMenu = Menu.buildFromTemplate([
     {
-      label: `TFT AI 훈수 오버레이 v${getAppVersion()}`,
+      label: `${ACTIVE_FLAVOR.emoji} ${ACTIVE_FLAVOR.displayNameKo} v${getAppVersion()}`,
       enabled: false,
     },
     { type: 'separator' },
@@ -672,8 +676,10 @@ async function refreshExternalStatuses(includeAliska = false): Promise<void> {
   const prevB = JSON.stringify(programBStatus);
   const prevA = JSON.stringify(aliskaStatus);
 
-  programBStatus = await probeProgramBStatus(cfg.programBUrl);
-  if (includeAliska || cfg.visionModel === 'aliska') {
+  if (ACTIVE_FLAVOR.usesProgramB) {
+    programBStatus = await probeProgramBStatus(cfg.programBUrl);
+  }
+  if (ACTIVE_FLAVOR.usesAliskaVlm && (includeAliska || ACTIVE_FLAVOR.id === 'aliska')) {
     aliskaStatus = await probeAliskaServer(cfg.aliskaEndpoint, cfg.aliskaModel);
   }
 
@@ -1099,7 +1105,7 @@ function createOverlayWindow(): void {
     skipTaskbar: false,
     focusable: true,
     icon: createTrayIcon(),
-    title: `TFT AI 훈수 오버레이 v${getAppVersion()}`,
+    title: `${ACTIVE_FLAVOR.displayNameKo} v${getAppVersion()}`,
     webPreferences: {
       preload: path.join(__dirname, 'preload.js'),
       contextIsolation: true,
@@ -1148,7 +1154,8 @@ function setupIpcHandlers(): void {
 
   ipcMain.handle('overlay:update-config', (_event, partial: Partial<AppConfig>) => {
     const prev = configStore.get();
-    const updated = configStore.update(partial);
+    // 독립 프로그램이므로 visionModel은 항상 현재 플레이버로 고정 유지
+    const updated = configStore.update({ ...partial, visionModel: ACTIVE_FLAVOR.id });
 
     applyWindowVisualSettings();
 
@@ -1306,7 +1313,7 @@ function setupIpcHandlers(): void {
 
 function setupTray(): void {
   tray = new Tray(createTrayIcon());
-  tray.setToolTip(`롤토체스 Gemini AI 훈수 오버레이 v${getAppVersion()} (${configStore.get().hotkeyCapture}: 화면 캡처)`);
+  tray.setToolTip(`${ACTIVE_FLAVOR.displayNameKo} v${getAppVersion()} (${configStore.get().hotkeyCapture}: 화면 캡처)`);
   tray.on('click', () => {
     toggleOverlayVisibility();
   });
@@ -1314,6 +1321,11 @@ function setupTray(): void {
 }
 
 const isSmokeTest = process.env.TFT_OVERLAY_SMOKE_TEST === '1';
+// 4개 독립 프로그램마다 별도의 앱 이름과 userData 폴더 분리 (서로 충돌 없이 독립 실행 가능)
+app.setName(ACTIVE_FLAVOR.productName);
+const isolatedUserDataDir = path.join(app.getPath('appData'), ACTIVE_FLAVOR.userDataDirName);
+app.setPath('userData', isolatedUserDataDir);
+
 const gotSingleInstanceLock = isSmokeTest ? true : app.requestSingleInstanceLock();
 if (!gotSingleInstanceLock) {
   app.quit();
@@ -1326,22 +1338,32 @@ if (!gotSingleInstanceLock) {
   });
 
   app.whenReady().then(async () => {
+    const appDataRoot = app.getPath('appData');
     const userDataDir = app.getPath('userData');
+    migrateLegacyConfigIfNeeded(appDataRoot, userDataDir, ACTIVE_FLAVOR);
+
     configStore = new ConfigStore(userDataDir);
+    if (configStore.get().visionModel !== ACTIVE_FLAVOR.id) {
+      configStore.update({ visionModel: ACTIVE_FLAVOR.id });
+    }
     metaStorageDir = path.join(userDataDir, 'meta');
-    stableExtensionDir = ensureStableExtensionDir(userDataDir);
+    stableExtensionDir = ACTIVE_FLAVOR.usesGeminiBridge
+      ? ensureStableExtensionDir(appDataRoot)
+      : '';
     defaultCaptureSaveDir = path.join(app.getPath('pictures'), 'TFT-Captures');
     latestMeta = loadSavedMetaSnapshot(PROJECT_ROOT, metaStorageDir);
     setLookup = loadSavedSetLookup(PROJECT_ROOT, metaStorageDir);
     set19Intel = loadSet19Intel(PROJECT_ROOT, metaStorageDir);
 
-    geminiBridge = new GeminiWebBridge(
-      isSmokeTest ? 0 : configStore.get().geminiBridgePort,
-      stableExtensionDir,
-      () => broadcastState(),
-      getAppVersion()
-    );
-    await geminiBridge.start();
+    if (ACTIVE_FLAVOR.usesGeminiBridge) {
+      geminiBridge = new GeminiWebBridge(
+        isSmokeTest ? 0 : configStore.get().geminiBridgePort,
+        stableExtensionDir,
+        () => broadcastState(),
+        getAppVersion()
+      );
+      await geminiBridge.start();
+    }
 
     setupIpcHandlers();
     createOverlayWindow();
@@ -1380,6 +1402,9 @@ if (!gotSingleInstanceLock) {
           console.log(
             JSON.stringify({
               smoke: 'TFT_OVERLAY_SMOKE_OK',
+              flavor: ACTIVE_FLAVOR.id,
+              appName: ACTIVE_FLAVOR.displayNameKo,
+              appVersion: getAppVersion(),
               rendererErrors,
               apiFree: true,
               geminiBridgeRunning: geminiBridge?.getStatus().running ?? false,

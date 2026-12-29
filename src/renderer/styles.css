@@ -1539,39 +1539,7 @@ input[type='range'] {
   margin-top: 6px;
 }
 
-/* ===== v1.4.0 3모델(오르카·알리스카·쓰레기) → 프로그램 ㄴ 연동 UI ===== */
-.vision-model-bar {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 5px;
-  margin-bottom: 7px;
-}
-
-.vision-chip {
-  padding: 5px 4px;
-  border-radius: var(--radius-sm);
-  border: 1px solid var(--border-subtle);
-  background: rgba(16, 26, 46, 0.8);
-  color: var(--text-muted);
-  font-size: 10.5px;
-  font-weight: 700;
-  cursor: pointer;
-  white-space: nowrap;
-  transition: all 0.15s ease;
-}
-
-.vision-chip:hover {
-  border-color: rgba(10, 200, 185, 0.55);
-  color: var(--text-main);
-}
-
-.vision-chip.active {
-  background: linear-gradient(135deg, rgba(10, 200, 185, 0.24), rgba(200, 170, 110, 0.2));
-  border-color: rgba(10, 200, 185, 0.8);
-  color: #ffffff;
-  box-shadow: 0 0 10px rgba(10, 200, 185, 0.2);
-}
-
+/* ===== v2.0.0 프로그램 ㄴ 연동 & .txt 미리보기 UI ===== */
 .programb-card {
   border-color: rgba(10, 200, 185, 0.35);
 }

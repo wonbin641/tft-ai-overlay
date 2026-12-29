@@ -13,6 +13,8 @@
   const el = {
     shell: document.getElementById('overlay-shell'),
     statusDot: document.getElementById('status-dot'),
+    brandEmblem: document.getElementById('brand-emblem'),
+    brandTitle: document.getElementById('brand-title'),
     appVersionPill: document.getElementById('app-version-pill'),
     patchPill: document.getElementById('patch-pill'),
     hotkeyPill: document.getElementById('hotkey-pill'),
@@ -41,7 +43,6 @@
     statusText: document.getElementById('status-text'),
     statusDetail: document.getElementById('status-detail'),
 
-    visionChips: Array.from(document.querySelectorAll('.vision-chip')),
     programBBridgeCard: document.getElementById('programb-bridge-card'),
     programBStatusText: document.getElementById('programb-status-text'),
     programBLaunchMsg: document.getElementById('programb-launch-msg'),
@@ -66,7 +67,10 @@
     extractedTxtContent: document.getElementById('extracted-txt-content'),
     savedTxtPath: document.getElementById('saved-txt-path'),
     btnCopyExtractedTxt: document.getElementById('btn-copy-extracted-txt'),
-    cfgVisionModel: document.getElementById('cfg-vision-model'),
+    settingsProgramBGroup: document.getElementById('settings-programb-group'),
+    settingsAliskaGroup: document.getElementById('settings-aliska-group'),
+    cfgAutoSaveTxtRow: document.getElementById('cfg-auto-save-txt-row'),
+    cfgGeminiNewChatRow: document.getElementById('cfg-gemini-new-chat-row'),
     cfgProgramBUrl: document.getElementById('cfg-programb-url'),
     cfgAliskaEndpoint: document.getElementById('cfg-aliska-endpoint'),
     cfgAliskaModel: document.getElementById('cfg-aliska-model'),
@@ -676,7 +680,6 @@
       btn.textContent = cfg[action] || '-';
     });
 
-    el.cfgVisionModel.value = cfg.visionModel || 'orca';
     el.cfgProgramBUrl.value = cfg.programBUrl || 'http://127.0.0.1:51790';
     el.cfgAliskaEndpoint.value = cfg.aliskaEndpoint || 'http://127.0.0.1:11434';
     el.cfgAliskaModel.value = cfg.aliskaModel || 'qwen2.5vl:7b';
@@ -712,17 +715,28 @@
   function applyStateSnapshot(snapshot) {
     state = snapshot;
     const cfg = snapshot.config;
+    const flavor = snapshot.flavor;
+
+    if (flavor) {
+      if (el.brandEmblem) el.brandEmblem.textContent = flavor.emoji || '◆';
+      if (el.brandTitle) el.brandTitle.textContent = flavor.displayNameKo || 'TFT 훈수';
+      if (el.settingsProgramBGroup) el.settingsProgramBGroup.classList.toggle('hidden', !flavor.usesProgramB);
+      if (el.settingsAliskaGroup) el.settingsAliskaGroup.classList.toggle('hidden', !flavor.usesAliskaVlm);
+      if (el.cfgAutoSaveTxtRow) el.cfgAutoSaveTxtRow.classList.toggle('hidden', !flavor.usesProgramB);
+      if (el.cfgGeminiNewChatRow) el.cfgGeminiNewChatRow.classList.toggle('hidden', !flavor.usesGeminiBridge);
+    }
 
     if (snapshot.appVersion) {
       const verLabel = `v${snapshot.appVersion}`;
+      const titleName = flavor?.displayNameKo || 'TFT AI 훈수 오버레이';
       if (el.appVersionPill) {
         el.appVersionPill.textContent = verLabel;
-        el.appVersionPill.title = `TFT AI 훈수 오버레이 프로그램 버전 (${verLabel})`;
+        el.appVersionPill.title = `${titleName} 버전 (${verLabel})`;
       }
       if (el.settingsAppVersion) {
-        el.settingsAppVersion.textContent = `TFT AI 훈수 오버레이 ${verLabel} · Gemini 앱 자동 연동`;
+        el.settingsAppVersion.textContent = `${flavor?.emoji || ''} ${titleName} ${verLabel}`.trim();
       }
-      document.title = `TFT AI 훈수 오버레이 ${verLabel}`;
+      document.title = `${titleName} ${verLabel}`;
     }
 
     const metaSum = snapshot.metaSummary;
@@ -769,16 +783,16 @@
         : '음성 훈수'
     }`;
 
-    const vm = cfg.visionModel || 'orca';
-    el.visionChips.forEach((chip) => {
-      chip.classList.toggle('active', chip.dataset.visionModel === vm);
-    });
+    const vm = flavor?.id || cfg.visionModel || 'orca';
+    const usesProgramB = flavor ? flavor.usesProgramB : vm !== 'gemini_direct';
+    const usesGemini = flavor ? flavor.usesGeminiBridge : vm === 'orca' || vm === 'gemini_direct';
+    const usesAliska = flavor ? flavor.usesAliskaVlm : vm === 'aliska';
+    const usesTrash = flavor ? flavor.usesHudOcr : vm === 'trash';
 
-    const usesProgramB = vm !== 'gemini_direct';
     el.programBBridgeCard.classList.toggle('hidden', !usesProgramB);
     const pb = snapshot.programBStatus;
     if (pb?.connected) {
-      el.programBStatusText.textContent = `🟢 프로그램 ㄴ 연결됨 (v${pb.appVersion || '1.1.0'})`;
+      el.programBStatusText.textContent = `🟢 프로그램 ㄴ 연결됨 (v${pb.appVersion || '1.1.1'})`;
       el.programBStatusText.className = 'bridge-status-text ok';
       el.btnLaunchProgramB.classList.add('hidden');
     } else {
@@ -787,9 +801,9 @@
       el.btnLaunchProgramB.classList.remove('hidden');
     }
 
-    el.geminiBridgeCard.classList.toggle('hidden', vm !== 'orca' && vm !== 'gemini_direct');
-    el.aliskaStatusCard.classList.toggle('hidden', vm !== 'aliska');
-    el.trashStatusCard.classList.toggle('hidden', vm !== 'trash');
+    el.geminiBridgeCard.classList.toggle('hidden', !usesGemini);
+    el.aliskaStatusCard.classList.toggle('hidden', !usesAliska);
+    el.trashStatusCard.classList.toggle('hidden', !usesTrash);
 
     const al = snapshot.aliskaStatus;
     if (al?.connected) {
@@ -817,22 +831,9 @@
       el.bridgeSetupGuide.classList.remove('hidden');
     }
 
-    if (vm === 'orca') {
-      el.engineHeroBadge.textContent = '🐋 모델 오르카: QHD 캡처 → Gemini .txt 변환 → 프로그램 ㄴ 정밀 훈수';
-      el.emptyDesc.textContent =
-        '인게임 화면을 최고화질 PNG로 저장하고 모델 오르카(Gemini)로 .txt 변환 뒤, 프로그램 ㄴ 전술 엔진으로 계산한 훈수를 음성/자막으로 출력합니다.';
-    } else if (vm === 'aliska') {
-      el.engineHeroBadge.textContent = '🐻‍❄️ 모델 알리스카: 로컬 GPU VLM .txt 변환 → 프로그램 ㄴ 오프라인 훈수';
-      el.emptyDesc.textContent =
-        '외부 브라우저 없이 로컬 비전 모델(Ollama/LM Studio)로 화면을 .txt로 변환하고 프로그램 ㄴ에 자동 입력해 완전 오프라인 훈수를 출력합니다.';
-    } else if (vm === 'trash') {
-      el.engineHeroBadge.textContent = '🗑️ 모델 쓰레기: 초경량 Windows HUD OCR (<1초) → .txt → 프로그램 ㄴ';
-      el.emptyDesc.textContent =
-        'GPU·브라우저 없이 초고속 Windows HUD OCR로 스테이지·레벨·골드·기물을 .txt로 변환해 프로그램 ㄴ에 즉시 전달합니다.';
-    } else {
-      el.engineHeroBadge.textContent = '🤖 Gemini 직통: 최고화질 캡처 → Gemini 앱 직접 훈수 → 음성/자막';
-      el.emptyDesc.textContent =
-        '프로그램 ㄴ 없이 Edge/Chrome에 로그인된 Gemini 앱에 원본 캡처를 직접 올려 훈수를 음성/자막으로 읽어줍니다.';
+    if (flavor) {
+      el.engineHeroBadge.textContent = flavor.taglineKo;
+      el.emptyDesc.textContent = flavor.emptyDescKo;
     }
 
     el.outputModeChips.forEach((chip) => {
@@ -909,16 +910,6 @@
     el.hotkeyFeedback.textContent = `✓ ${res.message}`;
     el.hotkeyFeedback.className = 'hotkey-feedback ok';
     el.hotkeyFeedback.classList.remove('hidden');
-  });
-
-  el.visionChips.forEach((chip) => {
-    chip.addEventListener('click', async () => {
-      const nextModel = chip.dataset.visionModel;
-      const updated = await api.updateConfig({ visionModel: nextModel });
-      applyStateSnapshot(updated);
-      const refreshed = await api.refreshExternalStatus();
-      applyStateSnapshot(refreshed);
-    });
   });
 
   el.btnRefreshExtStatus.addEventListener('click', async () => {
@@ -1049,7 +1040,6 @@
 
   function collectSettingsFromForm() {
     return {
-      visionModel: el.cfgVisionModel.value,
       programBUrl: el.cfgProgramBUrl.value.trim(),
       aliskaEndpoint: el.cfgAliskaEndpoint.value.trim(),
       aliskaModel: el.cfgAliskaModel.value.trim(),

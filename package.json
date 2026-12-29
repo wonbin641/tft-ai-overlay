@@ -1,7 +1,7 @@
 {
   "name": "tft-ai-overlay",
-  "version": "1.4.0",
-  "description": "롤토체스(TFT) 캡처 → Gemini 웹 앱 자동 업로드 · 음성/오버레이 자막 훈수 PC 오버레이",
+  "version": "2.0.0",
+  "description": "롤토체스(TFT) 4종 독립 AI 훈수 오버레이 (프로그램 오르카 · 알리스카 · 쓰레기 · 직통)",
   "main": "dist/main/index.js",
   "scripts": {
     "build": "tsc -p tsconfig.json",
@@ -14,7 +14,8 @@
     "sync:meta": "npm run build && node scripts/sync-latest-meta.mjs",
     "collect:community": "node scripts/collect-community-tft.mjs",
     "build:intel": "node scripts/build-set19-intel.mjs",
-    "pack:win": "npm run build && node scripts/generate-icon.mjs && electron-builder --win portable zip --x64"
+    "pack:win": "npm run build && node scripts/generate-icon.mjs && electron-builder --win portable zip --x64",
+    "pack:all4": "node scripts/build-all-4-programs.mjs"
   },
   "build": {
     "appId": "com.tft.ai.overlay.local",

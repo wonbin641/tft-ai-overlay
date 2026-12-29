@@ -32,6 +32,8 @@ const {
   saveExtractedStateTxt,
   sendTxtToProgramB,
 } = require('../dist/main/programBClient.js');
+const { getFlavorProfile } = require('../dist/shared/flavor.js');
+const { loadActiveFlavor, migrateLegacyConfigIfNeeded } = require('../dist/main/flavorLoader.js');
 
 test('sanitizeConfig는 Gemini 전용 설정·출력 모드·사용자 지정 단축키를 안전하게 검증한다', () => {
   const sanitized = sanitizeConfig({
@@ -261,7 +263,7 @@ test('GeminiWebBridge는 로컬 Long-Poll로 PNG 캡처를 브라우저 확장�
     assert.equal(progressMessages.length, 1);
 
     const statusAfter = await fetch(`${base}/api/bridge/status`).then((r) => r.json());
-    assert.equal(statusAfter.bridgeVersion, '1.4.0');
+    assert.equal(statusAfter.bridgeVersion, '2.0.0');
     assert.equal(statusAfter.lastStage, 'done');
     assert.ok(Array.isArray(statusAfter.recentEvents) && statusAfter.recentEvents.length >= 2);
   } finally {
@@ -397,5 +399,59 @@ test('모델 오르카·알리스카·쓰레기(.txt 변환기)와 프로그램 
   } finally {
     await new Promise((r) => mockOllama.close(r));
     await new Promise((r) => mockProgB.close(r));
+  }
+});
+
+test('4개 독립 프로그램(오르카·알리스카·쓰레기·직통) 플레이버 프로필과 기존 F4 설정 마이그레이션이 정상 동작한다', () => {
+  const orca = getFlavorProfile('orca');
+  const aliska = getFlavorProfile('aliska');
+  const trash = getFlavorProfile('trash');
+  const direct = getFlavorProfile('direct');
+
+  assert.equal(orca.displayNameKo, '프로그램 오르카');
+  assert.equal(orca.usesGeminiBridge, true);
+  assert.equal(orca.usesProgramB, true);
+
+  assert.equal(aliska.displayNameKo, '프로그램 알리스카');
+  assert.equal(aliska.usesGeminiBridge, false);
+  assert.equal(aliska.usesAliskaVlm, true);
+  assert.equal(aliska.usesProgramB, true);
+
+  assert.equal(trash.displayNameKo, '프로그램 쓰레기');
+  assert.equal(trash.usesGeminiBridge, false);
+  assert.equal(trash.usesHudOcr, true);
+  assert.equal(trash.usesProgramB, true);
+
+  assert.equal(direct.displayNameKo, '프로그램 직통');
+  assert.equal(direct.usesGeminiBridge, true);
+  assert.equal(direct.usesProgramB, false);
+
+  // build-flavor.json 로드 및 레거시 config.json(F4 단축키) 승계 검증
+  const tmpRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'tft-flavor-test-'));
+  try {
+    fs.writeFileSync(path.join(tmpRoot, 'build-flavor.json'), JSON.stringify({ flavor: 'trash' }));
+    const prevEnv = process.env.TFT_PROGRAM_FLAVOR;
+    delete process.env.TFT_PROGRAM_FLAVOR;
+    try {
+      const loaded = loadActiveFlavor(tmpRoot);
+      assert.equal(loaded.id, 'trash');
+    } finally {
+      if (prevEnv !== undefined) process.env.TFT_PROGRAM_FLAVOR = prevEnv;
+    }
+
+    const legacyDir = path.join(tmpRoot, 'tft-ai-overlay');
+    const newDir = path.join(tmpRoot, 'tft-program-aliska');
+    fs.mkdirSync(legacyDir, { recursive: true });
+    fs.writeFileSync(
+      path.join(legacyDir, 'config.json'),
+      JSON.stringify({ hotkeyCapture: 'F4', persona: 'spicy', outputMode: 'both' })
+    );
+    const migrated = migrateLegacyConfigIfNeeded(tmpRoot, newDir, aliska);
+    assert.equal(migrated, true);
+    const migratedCfg = JSON.parse(fs.readFileSync(path.join(newDir, 'config.json'), 'utf-8'));
+    assert.equal(migratedCfg.hotkeyCapture, 'F4');
+    assert.equal(migratedCfg.visionModel, 'aliska');
+  } finally {
+    fs.rmSync(tmpRoot, { recursive: true, force: true });
   }
 });

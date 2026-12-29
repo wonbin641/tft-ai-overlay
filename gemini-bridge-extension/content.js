@@ -1,6 +1,7 @@
 (() => {
-  if (window.__TFT_GEMINI_BRIDGE_LOADED__) return;
-  window.__TFT_GEMINI_BRIDGE_LOADED__ = true;
+  const CONTENT_SCRIPT_VERSION = '2.0.1';
+  if (window.__TFT_GEMINI_BRIDGE_LOADED__ === CONTENT_SCRIPT_VERSION) return;
+  window.__TFT_GEMINI_BRIDGE_LOADED__ = CONTENT_SCRIPT_VERSION;
 
   // MV3 Service Worker 절전 방지용 경량 Keepalive 포트 유지
   let keepalivePort = null;
@@ -84,29 +85,47 @@
     return results;
   }
 
-  /**
-   * 백그라운드/최소화 탭에서도 안전하게 DOM 가시성 확인
-   */
-  function isElRenderable(el) {
-    if (!el || !el.isConnected) return false;
+  function isHiddenByAncestor(el) {
+    if (!el || !el.isConnected) return true;
+    // 주의: Angular Material의 mat-icon·img·spinner에는 접근성용 aria-hidden="true"가 흔히 붙으므로 제외하지 않음
+    if (el.closest('[hidden], .ng-hide')) return true;
     const style = window.getComputedStyle(el);
-    if (style.display === 'none' || style.visibility === 'hidden' || style.opacity === '0') {
-      return false;
-    }
-    const rect = el.getBoundingClientRect();
-    // 백그라운드 탭이나 애니메이션 직전 rect가 일시적으로 0일 수 있으므로 display 체크와 병행
-    if (rect.width > 4 && rect.height > 4) return true;
-    return !document.hidden ? false : true;
+    return (
+      style.display === 'none' ||
+      style.visibility === 'hidden' ||
+      style.opacity === '0'
+    );
   }
 
+  /**
+   * 요소가 실제 화면에 크기를 가지고 표시 중인지 엄격 검증
+   * (백그라운드 탭에서 0x0 숨겨진 stop 아이콘 등을 오탐하지 않음)
+   */
   function isStrictlyVisible(el) {
-    if (!el || !el.isConnected) return false;
-    const style = window.getComputedStyle(el);
-    if (style.display === 'none' || style.visibility === 'hidden' || style.opacity === '0') {
-      return false;
-    }
+    if (isHiddenByAncestor(el)) return false;
     const rect = el.getBoundingClientRect();
     return rect.width > 4 && rect.height > 4;
+  }
+
+  /**
+   * 입력창/프리뷰 탐색용 가시성 확인
+   * (애니메이션 직전 작은 요소라도 display/visibility가 살아있고 레이아웃에 참여 중이면 허용하되,
+   *  document.hidden일 때 0x0 숨은 요소를 무조건 true로 통과시키던 기존 버그 제거)
+   */
+  function isElRenderable(el) {
+    if (isHiddenByAncestor(el)) return false;
+    const rect = el.getBoundingClientRect();
+    if (rect.width > 2 && rect.height > 2) return true;
+    const style = window.getComputedStyle(el);
+    if (style.position === 'fixed') return false;
+    return el.offsetParent !== null;
+  }
+
+  function isInsideConversationTurn(el) {
+    if (!el || typeof el.closest !== 'function') return false;
+    return Boolean(
+      el.closest('user-query, model-response, .conversation-turn, response-container')
+    );
   }
 
   /**
@@ -211,13 +230,21 @@
     return null;
   }
 
+  /**
+   * 가장 바깥쪽 입력 컨테이너(input-container / .input-area-container / .bottom-container)를 우선 선택
+   * 주의: closest('input-container, input-area-v2')로 합치면 더 안쪽의 input-area-v2가 반환되어
+   * 형제 요소에 붙는 uploader-file-preview를 놓치는 버그가 발생하므로 반드시 바깥쪽부터 순차 조회
+   */
   function getInputArea(composer) {
     if (!composer) return document.body || document;
     return (
-      composer.closest(
-        'input-container, input-area-v2, .input-area-container, .bottom-container, fieldset, form'
-      ) ||
-      document.querySelector('input-container, input-area-v2, .input-area-container') ||
+      composer.closest('input-container') ||
+      composer.closest('.input-area-container') ||
+      composer.closest('.bottom-container') ||
+      composer.closest('fieldset') ||
+      composer.closest('form') ||
+      composer.closest('input-area-v2') ||
+      document.querySelector('input-container, .input-area-container, input-area-v2') ||
       document.body ||
       document
     );
@@ -244,18 +271,23 @@
   }
 
   /**
-   * 입력창 영역 내부에 첨부된 이미지 미리보기·삭제 버튼·파일명 개수를 측정
-   * (과거 대화 내역의 이미지와 충돌하지 않도록 inputArea로 범위 한정)
+   * 입력창 영역 및 페이지 하단 업로더의 첨부 미리보기 개수를 측정
+   * (대화 내역 user-query / model-response 내부 이미지는 제외)
    */
   function countAttachmentPreviews(inputArea, fileName) {
     const scope = inputArea || document;
-    const selectors = [
+    const globalPreviewSelectors = [
       'uploader-file-preview',
       'file-preview',
       'xap-file-preview',
       '[data-test-id*="image-preview"]',
       '[data-test-id*="file-preview"]',
+      '.file-preview-container',
+    ];
+    const localSelectors = [
       '.file-preview-container img',
+      'uploader-file-preview img',
+      'file-preview img',
       'img[src^="blob:"]',
       'img[src^="data:image/"]',
       'img[src*="googleusercontent.com"]',
@@ -266,10 +298,20 @@
       'button[aria-label*="Delete"]',
       'button[data-test-id*="cancel"]',
     ];
+
     const seen = new Set();
-    for (const sel of selectors) {
+    for (const sel of globalPreviewSelectors) {
+      for (const el of queryAllFast(sel, document)) {
+        if (!isInsideConversationTurn(el) && isElRenderable(el)) {
+          seen.add(el);
+        }
+      }
+    }
+    for (const sel of localSelectors) {
       for (const el of queryAllFast(sel, scope)) {
-        if (isElRenderable(el)) seen.add(el);
+        if (!isInsideConversationTurn(el) && isElRenderable(el)) {
+          seen.add(el);
+        }
       }
     }
     let count = seen.size;
@@ -280,29 +322,104 @@
   }
 
   /**
+   * 직전 실패로 입력창에 남아 있는 미전송 첨부 파일을 제거해 2장 중복 누적을 방지
+   */
+  async function clearStaleAttachments(inputArea) {
+    const scope = inputArea || document;
+    const removeSelectors = [
+      'uploader-file-preview button[aria-label*="삭제"]',
+      'uploader-file-preview button[aria-label*="제거"]',
+      'uploader-file-preview button[aria-label*="Remove"]',
+      'uploader-file-preview button[aria-label*="Delete"]',
+      'uploader-file-preview button[data-test-id*="cancel"]',
+      'file-preview button[aria-label*="삭제"]',
+      'file-preview button[aria-label*="제거"]',
+      'file-preview button[aria-label*="Remove"]',
+      'file-preview button[aria-label*="Delete"]',
+      'xap-file-preview button',
+      'button[aria-label*="파일 삭제"]',
+      'button[aria-label*="이미지 삭제"]',
+      'button[aria-label*="Remove file"]',
+      'button[aria-label*="Remove image"]',
+    ];
+
+    let clicked = 0;
+    for (let pass = 0; pass < 3; pass++) {
+      const buttons = [];
+      const seen = new Set();
+      for (const sel of removeSelectors) {
+        for (const btn of queryAllFast(sel, scope)) {
+          if (!seen.has(btn) && !isInsideConversationTurn(btn) && isElRenderable(btn)) {
+            seen.add(btn);
+            buttons.push(btn);
+          }
+        }
+      }
+      if (buttons.length === 0) break;
+      for (const btn of buttons) {
+        try {
+          btn.click();
+          clicked += 1;
+        } catch {
+          // ignore
+        }
+      }
+      await sleep(220);
+    }
+    return clicked;
+  }
+
+  /**
    * 실제 이미지 업로드 진행 스피너만 감지
    * 주의: [aria-label*="업로드"]는 Gemini의 상시 '+' 파일 업로드 버튼과 일치하므로 절대 사용 금지!
    */
   function hasUploadSpinner(inputArea) {
     const scope = inputArea || document;
-    const spinners = queryAllFast(
-      [
-        'uploader-file-preview mat-progress-bar',
-        'uploader-file-preview mat-spinner',
-        'uploader-file-preview mat-progress-spinner',
-        'uploader-file-preview [role="progressbar"]',
-        'file-preview [role="progressbar"]',
-        '.file-preview-container [role="progressbar"]',
-        '.file-preview-container mat-progress-bar',
-        '.file-preview-container mat-spinner',
-        '[aria-label*="업로드 중"]',
-        '[aria-label*="Uploading"]',
-      ].join(', '),
-      scope
-    ).filter(isElRenderable);
-    return spinners.length > 0;
+    const spinnerSelectors = [
+      'uploader-file-preview mat-progress-bar',
+      'uploader-file-preview mat-spinner',
+      'uploader-file-preview mat-progress-spinner',
+      'uploader-file-preview [role="progressbar"]',
+      'uploader-file-preview [aria-busy="true"]',
+      'file-preview mat-progress-bar',
+      'file-preview mat-spinner',
+      'file-preview mat-progress-spinner',
+      'file-preview [role="progressbar"]',
+      'xap-file-preview [role="progressbar"]',
+      '.file-preview-container [role="progressbar"]',
+      '.file-preview-container mat-progress-bar',
+      '.file-preview-container mat-spinner',
+      '.file-preview-container mat-progress-spinner',
+      '[aria-label*="업로드 중"]',
+      '[aria-label*="Uploading"]',
+    ];
+    for (const sel of spinnerSelectors) {
+      for (const el of queryAllFast(sel, scope)) {
+        if (!isInsideConversationTurn(el) && isElRenderable(el)) {
+          return true;
+        }
+      }
+    }
+    // inputArea 바깥(document)에 붙는 업로더 프리뷰의 진행 바도 추가 검사
+    for (const sel of [
+      'uploader-file-preview [role="progressbar"]',
+      'uploader-file-preview mat-progress-spinner',
+      'uploader-file-preview mat-progress-bar',
+    ]) {
+      for (const el of queryAllFast(sel, document)) {
+        if (!isInsideConversationTurn(el) && isElRenderable(el)) {
+          return true;
+        }
+      }
+    }
+    return false;
   }
 
+  /**
+   * Synthetic paste 이벤트 발행
+   * 반환값 prevented=true 이면 Gemini/Quill 리스너가 preventDefault()를 호출해 이미 파일을 접수한 상태이므로
+   * 절대로 drop / file_input 폴백을 중복 실행하면 안 됨!
+   */
   function dispatchSyntheticPaste(target, file) {
     const dt = new DataTransfer();
     dt.items.add(file);
@@ -313,9 +430,13 @@
         bubbles: true,
         cancelable: true,
       });
-      if (pasteEvent.clipboardData && pasteEvent.clipboardData.files && pasteEvent.clipboardData.files.length > 0) {
-        target.dispatchEvent(pasteEvent);
-        return true;
+      if (
+        pasteEvent.clipboardData &&
+        pasteEvent.clipboardData.files &&
+        pasteEvent.clipboardData.files.length > 0
+      ) {
+        const notCancelled = target.dispatchEvent(pasteEvent);
+        return { dispatched: true, prevented: !notCancelled || pasteEvent.defaultPrevented };
       }
     } catch {
       // fallback below
@@ -328,10 +449,10 @@
         value: dt,
         configurable: true,
       });
-      target.dispatchEvent(fallbackEv);
-      return true;
+      const notCancelled = target.dispatchEvent(fallbackEv);
+      return { dispatched: true, prevented: !notCancelled || fallbackEv.defaultPrevented };
     } catch {
-      return false;
+      return { dispatched: false, prevented: false };
     }
   }
 
@@ -339,6 +460,7 @@
     const dt = new DataTransfer();
     dt.items.add(file);
 
+    let dropPrevented = false;
     for (const type of ['dragenter', 'dragover', 'drop']) {
       let ev;
       try {
@@ -350,63 +472,80 @@
         ev = new Event(type, { bubbles: true, cancelable: true });
         Object.defineProperty(ev, 'dataTransfer', { value: dt, configurable: true });
       }
-      target.dispatchEvent(ev);
+      const notCancelled = target.dispatchEvent(ev);
+      if (type === 'drop' && (!notCancelled || ev.defaultPrevented)) {
+        dropPrevented = true;
+      }
     }
+    return { dispatched: true, prevented: dropPrevented };
   }
 
   async function attachScreenshot(composer, inputArea, file, jobId) {
+    // 0) 직전 실패로 입력창에 잔류한 미전송 이미지가 있으면 먼저 정리 (2장 누적 차단)
+    const cleared = await clearStaleAttachments(inputArea);
+    if (cleared > 0) {
+      reportProgress(jobId, 'uploading', `이전 미전송 첨부 ${cleared}건 정리 후 새 캡처 첨부 중...`);
+    }
+
     const beforeCount = countAttachmentPreviews(inputArea, file.name);
-    const hasAttached = () => countAttachmentPreviews(inputArea, file.name) > beforeCount;
+    const hasAttachedOrUploading = () =>
+      countAttachmentPreviews(inputArea, file.name) > beforeCount || hasUploadSpinner(inputArea);
     let attachMethod = '';
 
     // 방법 1: ClipboardEvent('paste') — Gemini 입력창에서 가장 빠르고 안정적
+    let pasteRes = { dispatched: false, prevented: false };
     try {
       composer.focus();
-      dispatchSyntheticPaste(composer, file);
+      pasteRes = dispatchSyntheticPaste(composer, file);
     } catch {
       // ignore
     }
 
-    if (await waitUntil(hasAttached, 2600, 150, inputArea)) {
+    // 3~4MB 원본 QHD PNG는 백그라운드 탭에서 미리보기 생성까지 3~6초 걸릴 수 있음
+    // paste 이벤트가 preventDefault()로 접수된 경우 최대 9초까지 기다리며 절대로 drop을 중복 발사하지 않음!
+    const pasteWaitMs = pasteRes.prevented ? 9000 : 5500;
+    if (await waitUntil(hasAttachedOrUploading, pasteWaitMs, 160, document.body)) {
       attachMethod = 'paste';
     }
 
-    // 방법 2: DragEvent('drop') 폴백 (xap-file-dropzone / input-area-v2 타깃)
-    if (!attachMethod) {
+    // 방법 2: DragEvent('drop') 폴백 — 오직 paste가 접수되지 않았고(prevented=false) 아무 반응도 없을 때만 1회 시도
+    if (!attachMethod && !pasteRes.prevented) {
       reportProgress(jobId, 'uploading', '드래그 앤 드롭 방식으로 캡처 첨부 재시도 중...');
+      let dropRes = { dispatched: false, prevented: false };
       try {
         const dropTarget =
           document.querySelector('[xapfileselectordropzone], xap-file-dropzone') ||
           inputArea ||
           composer;
-        dispatchSyntheticDrop(dropTarget, file);
+        dropRes = dispatchSyntheticDrop(dropTarget, file);
       } catch {
         // ignore
       }
-      if (await waitUntil(hasAttached, 2600, 150, inputArea)) {
+      const dropWaitMs = dropRes.prevented ? 8500 : 5500;
+      if (await waitUntil(hasAttachedOrUploading, dropWaitMs, 160, document.body)) {
         attachMethod = 'drop';
       }
-    }
 
-    // 방법 3: 숨겨진 <input type="file"> 폴백
-    if (!attachMethod) {
-      reportProgress(jobId, 'uploading', '파일 입력 요소로 캡처 첨부 재시도 중...');
-      try {
-        const inputs = queryAllFast('input[type="file"]', document, true);
-        const imageInput =
-          inputs.find((inp) => /image|\*/i.test(inp.getAttribute('accept') || '')) || inputs[0];
-        if (imageInput) {
-          const dt = new DataTransfer();
-          dt.items.add(file);
-          imageInput.files = dt.files;
-          imageInput.dispatchEvent(new Event('input', { bubbles: true }));
-          imageInput.dispatchEvent(new Event('change', { bubbles: true }));
-          if (await waitUntil(hasAttached, 3000, 180, inputArea)) {
-            attachMethod = 'file_input';
+      // 방법 3: 숨겨진 <input type="file"> 폴백 (drop도 전혀 접수되지 않았을 때만)
+      if (!attachMethod && !dropRes.prevented) {
+        reportProgress(jobId, 'uploading', '파일 입력 요소로 캡처 첨부 재시도 중...');
+        try {
+          const inputs = queryAllFast('input[type="file"]', document, true);
+          const imageInput =
+            inputs.find((inp) => /image|\*/i.test(inp.getAttribute('accept') || '')) || inputs[0];
+          if (imageInput) {
+            const dt = new DataTransfer();
+            dt.items.add(file);
+            imageInput.files = dt.files;
+            imageInput.dispatchEvent(new Event('input', { bubbles: true }));
+            imageInput.dispatchEvent(new Event('change', { bubbles: true }));
+            if (await waitUntil(hasAttachedOrUploading, 6000, 180, document.body)) {
+              attachMethod = 'file_input';
+            }
           }
+        } catch {
+          // ignore
         }
-      } catch {
-        // ignore
       }
     }
 
@@ -414,8 +553,9 @@
       return { attached: false, method: 'none' };
     }
 
-    // 실제 첨부가 확인된 경우에만 업로드 프로그레스 완료 대기 (최대 12초, wall-clock 제한)
-    await waitUntil(() => !hasUploadSpinner(inputArea), 12000, 200, inputArea);
+    // 첨부 직후 스피너가 DOM에 마운트될 찰나 대기 후, 실제 업로드 완료까지 충분히 대기(최대 25초)
+    await sleep(450);
+    await waitUntil(() => !hasUploadSpinner(inputArea), 25000, 220, document.body);
     return { attached: true, method: attachMethod };
   }
 
@@ -491,19 +631,36 @@
     if (!btn) return false;
     if (btn.classList.contains('stop') || btn.classList.contains('stop-button')) return true;
     const label = `${btn.getAttribute('aria-label') || ''} ${btn.getAttribute('mattooltip') || ''} ${btn.getAttribute('data-test-id') || ''}`;
-    return /중지|Stop/i.test(label);
+    if (/중지|Stop/i.test(label)) return true;
+    if (btn.querySelector('mat-icon[fonticon="stop"], mat-icon[data-mat-icon-name="stop"]')) {
+      return true;
+    }
+    return false;
+  }
+
+  function isButtonEnabled(btn) {
+    if (!btn || !btn.isConnected) return false;
+    if (isStopButtonEl(btn)) return false;
+    return !(
+      btn.disabled ||
+      btn.getAttribute('aria-disabled') === 'true' ||
+      btn.classList.contains('disabled')
+    );
   }
 
   function findSendButton(inputArea) {
     const selectors = [
       'button.send-button:not(.stop)',
+      'button.submit:not(.stop)',
       'button[data-test-id*="send"]',
+      'button[data-test-id*="submit"]',
       'button[aria-label*="메시지 보내기"]',
       'button[aria-label*="프롬프트 보내기"]',
       'button[aria-label*="보내기"]',
       'button[aria-label*="전송"]',
       'button[aria-label*="제출"]',
       'button[aria-label*="Send"]',
+      'button[aria-label*="Submit"]',
       'button[mattooltip*="전송"]',
       'button[mattooltip*="보내기"]',
       'button[mattooltip*="Send"]',
@@ -511,20 +668,75 @@
     const scopes = inputArea && inputArea !== document ? [inputArea, document] : [document];
     for (const scope of scopes) {
       for (const sel of selectors) {
-        const btns = queryAllFast(sel, scope).filter(isElRenderable);
+        const btns = queryAllFast(sel, scope).filter(
+          (b) => !isInsideConversationTurn(b) && isElRenderable(b)
+        );
         for (const btn of btns) {
-          if (isStopButtonEl(btn)) continue;
-          const disabled =
-            btn.disabled ||
-            btn.getAttribute('aria-disabled') === 'true' ||
-            btn.classList.contains('disabled');
-          if (!disabled) return btn;
+          if (isButtonEnabled(btn)) return btn;
+        }
+      }
+
+      // 아이콘 역탐색 폴백 (Gemini UI가 버튼 aria-label을 변경해도 send 아이콘이 담긴 활성 button 탐색)
+      const sendIcons = queryAllFast(
+        'mat-icon[fonticon="send"], mat-icon[data-mat-icon-name="send"], .send-button-icon',
+        scope
+      );
+      for (const icon of sendIcons) {
+        const btn = icon.closest('button');
+        if (btn && !isInsideConversationTurn(btn) && isElRenderable(btn) && isButtonEnabled(btn)) {
+          return btn;
         }
       }
     }
     return null;
   }
 
+  function triggerSendButtonClick(btn, fullMouseSequence = false) {
+    if (!btn) return false;
+    try {
+      btn.focus();
+      if (fullMouseSequence) {
+        for (const type of ['pointerdown', 'mousedown', 'pointerup', 'mouseup', 'click']) {
+          btn.dispatchEvent(
+            new MouseEvent(type, {
+              bubbles: true,
+              cancelable: true,
+              view: window,
+              button: 0,
+            })
+          );
+        }
+      } else {
+        btn.click();
+      }
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
+  function triggerComposerEnter(composer, withCtrl = false) {
+    if (!composer) return;
+    composer.focus();
+    const opts = {
+      key: 'Enter',
+      code: 'Enter',
+      keyCode: 13,
+      which: 13,
+      ctrlKey: withCtrl,
+      bubbles: true,
+      cancelable: true,
+      composed: true,
+    };
+    for (const type of ['keydown', 'keypress', 'keyup']) {
+      composer.dispatchEvent(new KeyboardEvent(type, opts));
+    }
+  }
+
+  /**
+   * 실제 응답 생성 중 상태만 엄격히 감지
+   * - 숨겨진 0x0 stop 아이콘이나 과거 pending-response 플레이스홀더 오탐을 원천 차단
+   */
   function isGeminiGenerating() {
     const stopSelectors = [
       'button.send-button.stop',
@@ -538,12 +750,12 @@
       'mat-icon[fonticon="stop"]',
     ];
     for (const sel of stopSelectors) {
-      if (queryAllFast(sel).some(isElRenderable)) return true;
+      if (queryAllFast(sel).some(isStrictlyVisible)) return true;
     }
-    const busy = queryAllFast(
-      'model-response [aria-busy="true"], .response-container [aria-busy="true"], pending-response'
-    );
-    return busy.length > 0;
+    const busyNodes = queryAllFast(
+      'model-response[aria-busy="true"], model-response [aria-busy="true"], .response-container [aria-busy="true"]'
+    ).filter(isStrictlyVisible);
+    return busyNodes.length > 0;
   }
 
   function countUserQueries() {
@@ -707,58 +919,82 @@
       reportProgress(
         job.jobId,
         'sending',
-        `캡처 첨부 완료(${attachRes.method}) · 세트 19 프롬프트 전송 중...`
+        `캡처 첨부 완료(${attachRes.method}) · 업로드 마무리 및 전송 준비 중...`
       );
       insertPromptText(composer, job.promptText);
 
-      // Send 버튼 활성화 대기 후 1회 클릭 (최대 8초, wall-clock 제한)
-      const sendBtn = await waitUntil(() => findSendButton(inputArea), 8000, 150, inputArea);
-      let clickedSendBtn = false;
+      // 이미지 업로드가 완전히 끝나고 전송 버튼이 활성화될 때까지 최대 20초 대기
+      const sendBtn = await waitUntil(
+        () => (!hasUploadSpinner(inputArea) ? findSendButton(inputArea) : null),
+        20000,
+        180,
+        document.body
+      );
+
+      const prevGenerating = isGeminiGenerating();
+      const prevPreviewCount = countAttachmentPreviews(inputArea, file.name);
+
+      // 실제 전송 성공의 물리적 증거만 인정 (숨은 DOM 오탐으로 95초 헛기다림하는 버그 차단)
+      const isComposerCleared = () => (composer.innerText || '').trim().length === 0;
+      const checkSubmitted = () =>
+        countUserQueries() > prevUserQueries ||
+        isComposerCleared() ||
+        (prevPreviewCount > 0 &&
+          countAttachmentPreviews(inputArea, file.name) === 0 &&
+          (composer.innerText || '').trim().length < 15) ||
+        (!prevGenerating && isGeminiGenerating());
+
+      // 1차 전송 시도
       if (sendBtn) {
-        sendBtn.click();
-        clickedSendBtn = true;
+        triggerSendButtonClick(sendBtn, false);
       } else {
-        composer.focus();
-        composer.dispatchEvent(
-          new KeyboardEvent('keydown', {
-            key: 'Enter',
-            code: 'Enter',
-            keyCode: 13,
-            which: 13,
-            bubbles: true,
-            cancelable: true,
-          })
-        );
+        triggerComposerEnter(composer, false);
       }
 
-      // 실제 전송 시작 확인 (Neon 등 추론 모델 전환 직후 지연을 고려해 최대 6초 대기)
-      // 첨부 미리보기가 사라졌거나 입력창이 비었거나 user-query가 늘었거나 생성 시작되면 전송 완료로 판단
-      const checkSubmitted = () =>
-        isGeminiGenerating() ||
-        countUserQueries() > prevUserQueries ||
-        !(composer.innerText || '').trim() ||
-        countAttachmentPreviews(inputArea, file.name) === 0;
+      let submitted = await waitUntil(checkSubmitted, 4000, 180, document.body);
 
-      let submitted = await waitUntil(checkSubmitted, 6000, 200, document.body);
-      // 모든 신호가 전혀 변하지 않고 텍스트·첨부·활성 전송 버튼이 그대로 남아 있을 때만 1회 안전 재시도
-      if (!submitted && (composer.innerText || '').trim()) {
-        const retryBtn = findSendButton(inputArea);
-        if (retryBtn) {
-          retryBtn.click();
-        } else if (!clickedSendBtn) {
+      // 2차 전송 시도 (입력창에 프롬프트가 여전히 남아 있을 때만)
+      if (!submitted && !isComposerCleared()) {
+        reportProgress(job.jobId, 'sending', '전송 버튼 활성화 확인 후 재전송 시도 중...');
+        // Angular/Quill이 백그라운드 입력 변경을 놓쳤을 때를 대비해 input 이벤트 1회 재발행
+        try {
           composer.focus();
-          composer.dispatchEvent(
-            new KeyboardEvent('keydown', {
-              key: 'Enter',
-              code: 'Enter',
-              keyCode: 13,
-              which: 13,
-              bubbles: true,
-              cancelable: true,
-            })
-          );
+          composer.dispatchEvent(new Event('input', { bubbles: true }));
+        } catch {
+          // ignore
         }
-        submitted = await waitUntil(checkSubmitted, 4000, 200, document.body);
+        const retryBtn = await waitUntil(
+          () => (!hasUploadSpinner(inputArea) ? findSendButton(inputArea) : null),
+          6000,
+          180,
+          document.body
+        );
+        if (retryBtn) {
+          triggerSendButtonClick(retryBtn, true);
+        } else {
+          triggerComposerEnter(composer, false);
+        }
+        submitted = await waitUntil(checkSubmitted, 4500, 180, document.body);
+      }
+
+      // 3차 최후 폴백 (Enter + Ctrl+Enter)
+      if (!submitted && !isComposerCleared()) {
+        triggerComposerEnter(composer, false);
+        await sleep(300);
+        if (!checkSubmitted()) {
+          triggerComposerEnter(composer, true);
+        }
+        submitted = await waitUntil(checkSubmitted, 3500, 180, document.body);
+      }
+
+      if (!submitted) {
+        return {
+          ok: false,
+          errorCode: 'SEND_FAILED',
+          errorMessage:
+            '캡처와 프롬프트는 입력되었으나 Gemini 전송 버튼 클릭/엔터가 반영되지 않았습니다. Edge의 Gemini 탭을 새로고침(F5)하거나 로그인/업로드 상태를 확인해 주세요.',
+          elapsedMs: Date.now() - startedAt,
+        };
       }
 
       reportProgress(job.jobId, 'waiting_reply', '전송 완료 · Gemini 응답 대기 중...');
@@ -784,13 +1020,18 @@
   chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
     if (!msg) return false;
     if (msg.type === 'TFT_PING') {
-      sendResponse({ ok: true, url: window.location.href, busy: Boolean(runningJobId) });
+      sendResponse({
+        ok: true,
+        version: CONTENT_SCRIPT_VERSION,
+        url: window.location.href,
+        busy: Boolean(runningJobId),
+      });
       return false;
     }
 
     // v1.2.2+ 비동기 즉시 ACK 방식 (동일 jobId 중복 실행 방지)
     if (msg.type === 'TFT_START_JOB' && msg.job) {
-      sendResponse({ accepted: true });
+      sendResponse({ accepted: true, version: CONTENT_SCRIPT_VERSION });
       if (startedJobIds.has(msg.job.jobId)) {
         return false;
       }

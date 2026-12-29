@@ -223,7 +223,7 @@ function getAppVersion(): string {
   } catch {
     // ignore
   }
-  return '2.0.0';
+  return '2.0.1';
 }
 
 function getStateSnapshot(): OverlayStateSnapshot {
@@ -783,6 +783,9 @@ async function runCoachingPipeline(): Promise<void> {
       let modelLabel = VISION_MODEL_LABELS[cfg.visionModel];
 
       if (cfg.visionModel === 'orca') {
+        if (!bridgeStatus.running && bridgeStatus.error) {
+          throw new Error(bridgeStatus.error);
+        }
         if (!bridgeStatus.connected || !geminiBridge) {
           try {
             clipboard.writeImage(nativeImage.createFromBuffer(capture.pngBuffer));
@@ -790,7 +793,7 @@ async function runCoachingPipeline(): Promise<void> {
             // ignore
           }
           throw new Error(
-            '모델 오르카를 사용하려면 Edge/Chrome의 Gemini 브릿지 확장이 연결되어 있어야 합니다. (상단 [📁 확장 폴더] → edge://extensions 1회 등록 또는 모델 쓰레기/알리스카로 전환)'
+            '모델 오르카를 사용하려면 Edge/Chrome의 Gemini 브릿지 확장이 연결되어 있어야 합니다. (상단 [📁 확장 폴더] → edge://extensions 1회 등록 또는 ↻ 새로고침)'
           );
         }
         emitStatus({
@@ -798,6 +801,7 @@ async function runCoachingPipeline(): Promise<void> {
           message: '🐋 모델 오르카: Gemini에서 화면 상태를 .txt로 추출 중...',
           detail: capture.sourceName,
         });
+        const startNewChat = pendingNewGeminiChat;
         const ext = await extractWithOrca(
           capture.pngBuffer,
           geminiBridge,
@@ -807,8 +811,10 @@ async function runCoachingPipeline(): Promise<void> {
             if (seq === activeRequestSeq) {
               emitStatus({ phase: 'analyzing', message: msg, detail: capture.sourceName });
             }
-          }
+          },
+          { startNewChat }
         );
+        pendingNewGeminiChat = false;
         stateText = ext.stateText;
         rawReply = ext.rawReply;
         modelLabel = ext.modelLabel;
@@ -928,6 +934,9 @@ async function runCoachingPipeline(): Promise<void> {
       }
     } else {
       // === 경로 B: 기존 Gemini 웹 앱 직접 훈수 모드 ===
+      if (!bridgeStatus.running && bridgeStatus.error) {
+        throw new Error(bridgeStatus.error);
+      }
       if (!bridgeStatus.connected || !geminiBridge) {
         try {
           clipboard.writeImage(nativeImage.createFromBuffer(capture.pngBuffer));

@@ -42,10 +42,11 @@ export function buildSnapshotTxtPrompt(
 ): string {
   const patch = meta?.anchor.effectivePatch || intel?.effectivePatch || '19.2b';
   return [
+    '[절대 규칙] 이전 대화의 훈수 형식·번호 매기기·긴 해설을 전부 무시하라. 오직 아래 [상태텍스트]로 시작하는 딱 한 줄만 출력하라.',
     `너는 롤토체스(TFT) 세트 19 프리즘 투어(패치 ${patch}) 인게임 화면 판독기다.`,
     '긴 설명이나 훈수 없이, 첨부된 스크린샷에서 실제로 보이는 게임 상태만 "프로그램 ㄴ" 입력용 한국어 한 줄로 정확히 변환해라.',
     '규칙:',
-    '1) 반드시 [상태텍스트] 로 시작하는 한 줄만 출력한다. 마크다운/별표/해설 금지.',
+    '1) 반드시 [상태텍스트] 로 시작하는 한 줄만 출력한다. 마크다운/별표/해설/번호 목록 금지.',
     '2) 순서: 스테이지(예: 3-2) 레벨(예: 6렙) 골드(예: 48골드) 피 체력(예: 피 71) 내 보드는 <필드 기물과 성급> <보유 조합템> <완성템/유물/상징> <선택된 증강체> <은하계명>',
     '3) 필드 기물은 "징크스 2성 타릭 2성 애쉬 1성"처럼 성급(1성/2성/3성)을 붙여 한국어 공식 이름으로 적는다. 화면에 없는 기물·아이템은 절대 추측해서 지어내지 마라.',
     '4) 조합템은 "대검 곡궁 지팡이 여눈 갑옷 망토 벨트 장갑 뒤집개 프라이팬" 등 공식 약칭으로, 완성템은 "무한의 대검 구인수의 격노검" 등 한국어 이름으로 적는다.',
@@ -95,14 +96,15 @@ export async function extractWithOrca(
   bridge: GeminiWebBridge,
   meta: LatestMetaSnapshot | null,
   intel: Set19IntelPack | null,
-  onProgress?: (message: string) => void
+  onProgress?: (message: string) => void,
+  options: { startNewChat?: boolean } = {}
 ): Promise<VisionExtractResult> {
   const startedAt = Date.now();
   const prompt = buildSnapshotTxtPrompt(meta, intel);
 
   const res = await bridge.submitScreenshotJob(pngBuffer, prompt, {
-    startNewChat: false,
-    timeoutMs: 90000,
+    startNewChat: Boolean(options.startNewChat),
+    timeoutMs: 110000,
     onProgress: (ev) => onProgress?.(`🐋 오르카: ${ev.message}`),
   });
 

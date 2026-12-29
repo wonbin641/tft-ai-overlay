@@ -242,6 +242,7 @@ export class GeminiWebBridge {
   private lastSeenTs = 0;
   private geminiTabOpen = false;
   private browserLabel = '';
+  private extensionVersion = '';
 
   private waitingPolls: WaitingPoll[] = [];
   private pendingJobs = new Map<string, PendingJob>();
@@ -267,7 +268,7 @@ export class GeminiWebBridge {
     port: number,
     extensionDir: string,
     onStatusChange?: (status: GeminiBridgeStatus) => void,
-    bridgeVersion = '2.0.0'
+    bridgeVersion = '2.0.1'
   ) {
     this.port = port;
     this.extensionDir = extensionDir;
@@ -278,12 +279,16 @@ export class GeminiWebBridge {
   getStatus(): GeminiBridgeStatus {
     const now = Date.now();
     const connected = this.lastSeenTs > 0 && now - this.lastSeenTs < CLIENT_ALIVE_TTL_MS;
+    const extVer = connected ? this.extensionVersion : '';
+    const extensionOutdated = connected && extVer !== this.bridgeVersion;
     return {
       running: this.running,
       port: this.port,
       connected,
       geminiTabOpen: connected && this.geminiTabOpen,
       browserLabel: connected ? this.browserLabel || 'Chrome/Edge' : '',
+      extensionVersion: extVer || undefined,
+      extensionOutdated,
       lastSeenAt: this.lastSeenTs > 0 ? new Date(this.lastSeenTs).toISOString() : null,
       extensionDir: this.extensionDir,
       error: this.lastError,
@@ -306,7 +311,7 @@ export class GeminiWebBridge {
         this.running = false;
         this.lastError =
           err.code === 'EADDRINUSE'
-            ? `포트 ${this.port}가 이미 사용 중입니다.`
+            ? `포트 ${this.port}가 이미 다른 프로그램(구버전 TFT 오버레이 또는 프로그램 직통/오르카)에서 사용 중입니다. 기존 오버레이를 종료한 뒤 다시 실행해 주세요.`
             : err.message;
         this.notifyStatus();
         resolve();
@@ -503,13 +508,15 @@ export class GeminiWebBridge {
     if (req.method === 'GET' && pathname === '/api/bridge/poll') {
       const prevConnected = this.getStatus().connected;
       const prevTab = this.geminiTabOpen;
+      const prevExtVer = this.extensionVersion;
 
       this.lastSeenTs = Date.now();
       this.geminiTabOpen = urlObj.searchParams.get('tabOpen') === '1';
       const browser = urlObj.searchParams.get('browser');
       if (browser) this.browserLabel = browser.slice(0, 40);
+      this.extensionVersion = (urlObj.searchParams.get('extVersion') || '').slice(0, 20);
 
-      if (!prevConnected || prevTab !== this.geminiTabOpen) {
+      if (!prevConnected || prevTab !== this.geminiTabOpen || prevExtVer !== this.extensionVersion) {
         this.notifyStatus();
       }
 

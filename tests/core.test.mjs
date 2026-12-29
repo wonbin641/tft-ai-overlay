@@ -218,10 +218,12 @@ test('GeminiWebBridge는 로컬 Long-Poll로 PNG 캡처를 브라우저 확장�
     assert.equal(statusBefore.connected, false);
 
     const base = `http://127.0.0.1:${statusBefore.port}`;
-    const pollPromise = fetch(`${base}/api/bridge/poll?tabOpen=1&browser=Edge`).then((r) => r.json());
+    const pollPromise = fetch(`${base}/api/bridge/poll?tabOpen=1&browser=Edge&extVersion=2.0.1`).then((r) => r.json());
     await new Promise((r) => setTimeout(r, 60));
     assert.equal(bridge.getStatus().connected, true);
     assert.equal(bridge.getStatus().geminiTabOpen, true);
+    assert.equal(bridge.getStatus().extensionVersion, '2.0.1');
+    assert.equal(bridge.getStatus().extensionOutdated, false);
 
     const progressMessages = [];
     const pngSample = encodeRgbaToPng(4, 4, new Uint8Array(4 * 4 * 4).fill(200));
@@ -263,9 +265,40 @@ test('GeminiWebBridge는 로컬 Long-Poll로 PNG 캡처를 브라우저 확장�
     assert.equal(progressMessages.length, 1);
 
     const statusAfter = await fetch(`${base}/api/bridge/status`).then((r) => r.json());
-    assert.equal(statusAfter.bridgeVersion, '2.0.0');
+    assert.equal(statusAfter.bridgeVersion, '2.0.1');
     assert.equal(statusAfter.lastStage, 'done');
     assert.ok(Array.isArray(statusAfter.recentEvents) && statusAfter.recentEvents.length >= 2);
+  } finally {
+    await bridge.stop();
+  }
+});
+
+test('Gemini 브릿지 확장(content.js)은 구버전 확장 감지, 지연 paste 단일 업로드, 스피너 완료 후 Send 클릭을 보장한다', async () => {
+  const root = path.resolve(path.dirname(new URL(import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1')), '..');
+  const contentSrc = fs.readFileSync(path.join(root, 'gemini-bridge-extension', 'content.js'), 'utf-8');
+  const bgSrc = fs.readFileSync(path.join(root, 'gemini-bridge-extension', 'background.js'), 'utf-8');
+  const manifest = JSON.parse(fs.readFileSync(path.join(root, 'gemini-bridge-extension', 'manifest.json'), 'utf-8'));
+
+  assert.equal(manifest.version, '2.0.1');
+  assert.ok(contentSrc.includes("CONTENT_SCRIPT_VERSION = '2.0.1'"));
+  assert.ok(contentSrc.includes('clearStaleAttachments'));
+  assert.ok(contentSrc.includes('!pasteRes.prevented'));
+  assert.ok(contentSrc.includes('!hasUploadSpinner(inputArea) ? findSendButton(inputArea) : null'));
+  assert.ok(!contentSrc.includes('return !document.hidden ? false : true;'), 'document.hidden 0x0 오탐 로직이 남아있으면 안 됨');
+  assert.ok(!contentSrc.includes(', pending-response'), 'pending-response 무조건 busy 오탐이 남아있으면 안 됨');
+  assert.ok(bgSrc.includes('ping.version !== EXT_VERSION'), '구버전 content.js 자동 리로드 가드가 있어야 함');
+
+  // 구버전 extVersion 폴링 시 extensionOutdated=true 플래그 검증
+  const bridge = new GeminiWebBridge(0, 'C:\\ext-mock', undefined, '2.0.1');
+  await bridge.start();
+  try {
+    const port = bridge.getStatus().port;
+    const oldPoll = fetch(`http://127.0.0.1:${port}/api/bridge/poll?tabOpen=1&browser=Edge&extVersion=1.4.0`);
+    await new Promise((r) => setTimeout(r, 50));
+    assert.equal(bridge.getStatus().extensionOutdated, true);
+    assert.equal(bridge.getStatus().extensionVersion, '1.4.0');
+    await bridge.stop();
+    await oldPoll.catch(() => {});
   } finally {
     await bridge.stop();
   }

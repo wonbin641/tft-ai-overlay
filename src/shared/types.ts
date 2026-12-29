@@ -299,6 +299,8 @@ export interface GeminiBridgeStatus {
   connected: boolean;
   geminiTabOpen: boolean;
   browserLabel: string;
+  extensionVersion?: string;
+  extensionOutdated?: boolean;
   lastSeenAt: string | null;
   extensionDir: string;
   error?: string;

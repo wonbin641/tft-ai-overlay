@@ -1,6 +1,7 @@
 const BRIDGE_BASE = 'http://127.0.0.1:47821';
 const GEMINI_APP_URL = 'https://gemini.google.com/app';
 const WATCHDOG_ALARM = 'tft-gemini-bridge-watchdog';
+const EXT_VERSION = (chrome.runtime.getManifest && chrome.runtime.getManifest().version) || '2.0.1';
 
 let pollLoopRunning = false;
 let activeJobId = null;
@@ -111,19 +112,22 @@ function waitForTabComplete(tabId, timeoutMs = 15000, expectReload = false) {
 async function pingContentScript(tabId) {
   try {
     const res = await chrome.tabs.sendMessage(tabId, { type: 'TFT_PING' });
-    return Boolean(res && res.ok);
+    if (!res || !res.ok) return { alive: false, version: '' };
+    return { alive: true, version: String(res.version || '') };
   } catch {
-    return false;
+    return { alive: false, version: '' };
   }
 }
 
 async function waitForContentScriptReady(tabId, maxMs = 10000) {
   const deadline = Date.now() + maxMs;
   while (Date.now() < deadline) {
-    if (await pingContentScript(tabId)) return true;
+    const ping = await pingContentScript(tabId);
+    if (ping.alive && ping.version === EXT_VERSION) return true;
     await new Promise((r) => setTimeout(r, 350));
   }
-  return false;
+  const finalPing = await pingContentScript(tabId);
+  return finalPing.alive;
 }
 
 async function ensureGeminiTab(startNewChat) {
@@ -154,8 +158,10 @@ async function ensureGeminiTab(startNewChat) {
     }
   }
 
-  let alive = await pingContentScript(targetTab.id);
-  if (!alive) {
+  const ping = await pingContentScript(targetTab.id);
+  let alive = ping.alive;
+  // 확장 새로고침 후 기존 열린 Gemini 탭에 구버전 content.js가 남아 있으면 자동 1회 새로고침해 교체
+  if (!alive || ping.version !== EXT_VERSION) {
     await chrome.tabs.reload(targetTab.id);
     await waitForTabComplete(targetTab.id, 15000, true);
     alive = await waitForContentScriptReady(targetTab.id, 8000);
@@ -236,7 +242,7 @@ async function pollLoop() {
       let res;
       try {
         res = await fetch(
-          `${BRIDGE_BASE}/api/bridge/poll?tabOpen=${tabOpen}&browser=${browser}`,
+          `${BRIDGE_BASE}/api/bridge/poll?tabOpen=${tabOpen}&browser=${browser}&extVersion=${encodeURIComponent(EXT_VERSION)}`,
           { signal: controller.signal, cache: 'no-store' }
         );
       } finally {

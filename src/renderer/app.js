@@ -817,8 +817,17 @@
     }
 
     const br = snapshot.geminiBridge;
-    if (br?.connected && br.geminiTabOpen) {
-      el.bridgeStatusText.textContent = `🟢 Gemini 앱 연결됨 (${br.browserLabel || '브라우저'})`;
+    if (br && !br.running && br.error) {
+      el.bridgeStatusText.textContent = `🔴 ${br.error}`;
+      el.bridgeStatusText.className = 'bridge-status-text warn';
+      el.bridgeSetupGuide.classList.add('hidden');
+    } else if (br?.connected && br.extensionOutdated) {
+      const oldTag = br.extensionVersion ? `v${br.extensionVersion}` : '구버전';
+      el.bridgeStatusText.textContent = `🟡 브릿지 연결됨 (${oldTag} 확장 → edge://extensions 에서 ↻ 새로고침 필요)`;
+      el.bridgeStatusText.className = 'bridge-status-text warn';
+      el.bridgeSetupGuide.classList.add('hidden');
+    } else if (br?.connected && br.geminiTabOpen) {
+      el.bridgeStatusText.textContent = `🟢 Gemini 앱 연결됨 (${br.browserLabel || '브라우저'} · v${br.extensionVersion || snapshot.appVersion})`;
       el.bridgeStatusText.className = 'bridge-status-text ok';
       el.bridgeSetupGuide.classList.add('hidden');
     } else if (br?.connected) {
